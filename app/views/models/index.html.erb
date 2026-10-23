@@ -1,0 +1,41 @@
+<% content_for :title, "Models" %>
+
+<div class="space-y-8">
+    <div>
+      <p class="text-sm text-neutral-500">What the model picker offers. Configured in <code class="code">config/llm.yml</code> and <code class="code">config/initializers/ruby_llm.rb</code>.</p>
+    </div>
+
+    <section>
+      <h2 class="mb-2 text-sm font-medium">Providers with an API key</h2>
+      <% if @providers.any? %>
+        <div class="flex flex-wrap gap-2">
+          <% @providers.each do |provider| %>
+            <span class="rounded-full bg-neutral-100 px-3 py-1 text-xs dark:bg-neutral-700"><%= provider %></span>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-neutral-500">None yet. Add a key with <code class="code">bin/rails credentials:edit</code> (e.g. <code class="code">anthropic_api_key: ...</code>) or an environment variable like <code class="code">ANTHROPIC_API_KEY</code>, then restart.</p>
+      <% end %>
+    </section>
+
+    <section>
+      <div class="mb-2 flex items-center justify-between">
+        <h2 class="text-sm font-medium">Your endpoints</h2>
+        <% if @endpoints.any? %>
+          <%= button_to "Sync models", sync_models_path, class: "btn-secondary" %>
+        <% end %>
+      </div>
+      <% if @endpoints.any? %>
+        <div class="divide-y divide-neutral-200 rounded-xl border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
+          <% @endpoints.each do |endpoint| %>
+            <div class="px-4 py-3">
+              <p class="text-sm font-medium"><%= endpoint.name %></p>
+              <p class="text-xs text-neutral-500"><%= endpoint.api_base %></p>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-sm text-neutral-500">OpenAI-compatible servers (vLLM, LM Studio, Ollama, LiteLLM) go under <code class="code">endpoints:</code> in <code class="code">config/llm.yml</code>.</p>
+      <% end %>
+    </section>
+  </div>

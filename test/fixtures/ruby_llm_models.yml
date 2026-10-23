@@ -1,0 +1,12 @@
+# A registry entry so test chats resolve a model without a provider catalog.
+_fixture:
+  model_class: RubyLLM::ActiveRecord::Model
+
+test_model:
+  model_id: test-model
+  provider: openai
+  name: Test model
+  capabilities: ["function_calling", "streaming"]
+  modalities: { input: ["text"], output: ["text"] }
+  pricing: {}
+  metadata: {}

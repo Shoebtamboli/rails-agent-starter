@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@layer components {
+  .btn-primary { @apply rounded-lg bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200; }
+  .btn-secondary { @apply rounded-lg border border-neutral-300 px-3 py-1.5 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-700; }
+  .field { @apply mt-1 block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus:border-neutral-500 focus:outline-none dark:border-neutral-600 dark:bg-neutral-700; }
+  .field-label { @apply block text-sm font-medium; }
+  .field-hint { @apply mt-1 text-xs text-neutral-500; }
+  .code { @apply rounded bg-neutral-100 px-1 py-0.5 font-mono text-[0.85em] dark:bg-neutral-700; }
+  .composer-button { @apply inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800; }
+  .composer-button[aria-pressed="true"] { @apply bg-red-600 text-white hover:bg-red-600; }
+
+  /* Popover menus open above their button (CSS anchor positioning). */
+  .popover-menu {
+    @apply w-72 max-h-80 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-2 text-neutral-900 shadow-lg dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100;
+    position: fixed;
+    inset: auto;
+    bottom: anchor(top);
+    left: anchor(left);
+    margin: 0 0 0.5rem;
+    position-try-fallbacks: flip-block;
+  }
+}
+
+/* Assistant replies rendered from markdown. */
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown p, .markdown ul, .markdown ol, .markdown pre, .markdown table, .markdown blockquote { margin: 0.75rem 0; }
+.markdown h1, .markdown h2, .markdown h3 { font-weight: 600; margin: 1.25rem 0 0.5rem; }
+.markdown ul { list-style: disc; padding-left: 1.25rem; }
+.markdown ol { list-style: decimal; padding-left: 1.25rem; }
+.markdown li { margin: 0.25rem 0; }
+.markdown strong { font-weight: 600; }
+.markdown em { font-style: italic; }
+.markdown a { text-decoration: underline; text-underline-offset: 2px; }
+.markdown code { background: var(--color-neutral-100); border-radius: 0.25rem; padding: 0.1rem 0.3rem; font-size: 0.875em; }
+.markdown pre { background: var(--color-neutral-100); border-radius: 0.5rem; padding: 0.75rem 1rem; overflow-x: auto; white-space: pre; }
+.markdown pre code { background: none; padding: 0; }
+.markdown blockquote { border-left: 2px solid var(--color-neutral-300); padding-left: 0.75rem; color: var(--color-neutral-500); }
+.markdown table { border-collapse: collapse; }
+.markdown th, .markdown td { border: 1px solid var(--color-neutral-200); padding: 0.35rem 0.6rem; text-align: left; }
+
+@media (prefers-color-scheme: dark) {
+  .markdown code, .markdown pre { background: var(--color-neutral-900); }
+  .markdown blockquote { border-left-color: var(--color-neutral-600); }
+  .markdown th, .markdown td { border-color: var(--color-neutral-700); }
+}

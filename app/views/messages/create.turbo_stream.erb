@@ -1,0 +1,3 @@
+<%= turbo_stream.replace "composer" do %>
+  <%= render "chats/composer", chat: @chat, url: chat_messages_path(@chat) %>
+<% end %>

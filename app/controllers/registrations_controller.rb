@@ -1,0 +1,26 @@
+class RegistrationsController < ApplicationController
+  allow_unauthenticated_access
+  before_action :require_open_signups
+  rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_registration_path, alert: "Try again later." }
+
+  def new
+    @user = User.new
+  end
+
+  def create
+    @user = User.new(params.expect(user: %i[email_address password password_confirmation]))
+
+    if @user.save
+      start_new_session_for @user
+      redirect_to root_path
+    else
+      render :new, status: :unprocessable_content
+    end
+  end
+
+  private
+
+  def require_open_signups
+    redirect_to new_session_path, alert: "Sign-ups are closed." unless Rails.configuration.x.allow_signups
+  end
+end

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html class="h-full">
+  <head>
+    <title><%= content_for(:title) || "Rails Agent Starter" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Rails Agent Starter">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="h-full bg-white text-neutral-900 antialiased dark:bg-neutral-800 dark:text-neutral-100">
+    <div class="flex h-dvh">
+      <%= render "shared/sidebar" if authenticated? %>
+
+      <div class="flex min-w-0 flex-1 flex-col">
+        <% if authenticated? %>
+          <div class="flex shrink-0 items-center justify-between border-b border-neutral-200 px-4 py-2 md:hidden dark:border-neutral-700">
+            <%= link_to "Chats", chats_path, class: "text-sm font-medium" %>
+            <div class="flex gap-4">
+              <%= link_to "Settings", settings_path, class: "text-sm text-neutral-600 dark:text-neutral-400" %>
+              <%= link_to "New chat", new_chat_path, class: "text-sm text-neutral-600 dark:text-neutral-400" %>
+            </div>
+          </div>
+        <% end %>
+
+        <% if notice.present? || alert.present? %>
+          <div class="shrink-0 px-4 pt-4">
+            <p class="<%= class_names("mx-auto max-w-3xl rounded-lg px-3 py-2 text-sm", "bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200" => notice.present?, "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" => alert.present?) %>">
+              <%= notice || alert %>
+            </p>
+          </div>
+        <% end %>
+
+        <%= content_for?(:content) ? yield(:content) : yield %>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+# LLM settings for this app. Provider API keys live in credentials or ENV;
+# see config/initializers/ruby_llm.rb.
+shared:
+  # Model for new chats when none is picked. Blank uses RubyLLM's default.
+  default_model: <%= ENV["LLM_DEFAULT_MODEL"] %>
+
+  # Models offered in the picker, as "provider:model_id". Leave empty to offer
+  # every chat model from providers that have an API key, plus endpoint models.
+  models: []
+  #  - anthropic:claude-sonnet-5
+  #  - openai:gpt-5.6
+
+  # Your own OpenAI-compatible servers (vLLM, LM Studio, Ollama, LiteLLM...).
+  # After editing, run `bin/rails llm:sync_endpoints` to register their models.
+  endpoints: []
+  #  - name: local
+  #    api_base: http://localhost:8000/v1
+  #    api_key: optional-key

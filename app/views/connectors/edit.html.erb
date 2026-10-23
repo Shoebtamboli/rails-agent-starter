@@ -1,0 +1,10 @@
+<% content_for :title, "Edit #{@connector.name}" %>
+
+<div class="max-w-xl">
+  <h2 class="mb-6 text-base font-semibold">Edit <%= @connector.name %></h2>
+  <%= render "form", connector: @connector %>
+
+  <%= button_to "Remove connector", connector_path(@connector), method: :delete,
+        form: { data: { turbo_confirm: "Remove #{@connector.name}?" } },
+        class: "mt-8 text-sm text-red-600 hover:underline dark:text-red-400" %>
+</div>

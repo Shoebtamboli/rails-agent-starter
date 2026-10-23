@@ -1,0 +1,64 @@
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = ["input", "files", "chips"]
+
+  connect() {
+    this.resize()
+  }
+
+  // Enter sends, Shift+Enter adds a line. Ignored while an IME is composing.
+  submitOnEnter(event) {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return
+    event.preventDefault()
+    if (this.inputTarget.value.trim()) this.element.requestSubmit()
+  }
+
+  resize() {
+    this.inputTarget.style.height = "auto"
+    this.inputTarget.style.height = `${this.inputTarget.scrollHeight}px`
+  }
+
+  showFiles() {
+    this.chipsTarget.replaceChildren(...[...this.filesTarget.files].map((file, index) => {
+      const chip = document.createElement("li")
+      chip.className = "flex items-center gap-1 rounded-lg border border-neutral-200 py-0.5 pr-1 pl-2 text-xs dark:border-neutral-600"
+      chip.textContent = file.name
+
+      const remove = document.createElement("button")
+      remove.type = "button"
+      remove.textContent = "×"
+      remove.setAttribute("aria-label", `Remove ${file.name}`)
+      remove.className = "rounded px-1 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+      remove.addEventListener("click", () => this.removeFile(index))
+
+      chip.append(remove)
+      return chip
+    }))
+  }
+
+  removeFile(index) {
+    const kept = new DataTransfer()
+    ;[...this.filesTarget.files].forEach((file, i) => { if (i !== index) kept.items.add(file) })
+    this.filesTarget.files = kept.files
+    this.showFiles()
+  }
+
+  // Updates the count badge on a Skills/Connectors button.
+  count(event) {
+    const menu = event.currentTarget
+    const badge = this.element.querySelector(`[data-count-for="${menu.id}"]`)
+    const checked = menu.querySelectorAll("input[type=checkbox]:checked").length
+    badge.textContent = checked
+    badge.hidden = checked === 0
+  }
+
+  // New-chat redirects away; in a conversation the server replaces the form.
+  reset(event) {
+    if (!event.detail.success) return
+    this.inputTarget.value = ""
+    this.filesTarget.value = ""
+    this.showFiles()
+    this.resize()
+  }
+}

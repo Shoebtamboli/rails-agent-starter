@@ -1,0 +1,32 @@
+<% content_for :title, chat_title(@chat) %>
+<%= turbo_stream_from "chat_#{@chat.id}" %>
+
+<header class="flex shrink-0 items-center gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
+  <h1 class="min-w-0 flex-1 truncate text-sm font-medium"><%= chat_title(@chat) %></h1>
+  <% usage = UsageReport.new(@chat.ruby_llm_usages).totals %>
+  <% if usage[:requests].positive? %>
+    <span class="hidden shrink-0 text-xs text-neutral-500 tabular-nums sm:block" title="<%= number_with_delimiter(usage[:input_tokens]) %> input · <%= number_with_delimiter(usage[:output_tokens]) %> output tokens across <%= pluralize(usage[:requests], 'request') %>">
+      <%= compact_tokens(usage[:input_tokens] + usage[:output_tokens]) %> tokens · <%= usage_cost(usage[:cost]) %>
+    </span>
+  <% end %>
+  <span class="hidden shrink-0 rounded-full bg-neutral-100 px-2.5 py-1 text-xs text-neutral-600 sm:block dark:bg-neutral-700 dark:text-neutral-300"><%= @chat.model_id %></span>
+  <%= button_to chat_path(@chat), method: :delete, form: { data: { turbo_confirm: "Delete this chat?" } },
+      class: "shrink-0 rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-red-600 dark:hover:bg-neutral-700", aria: { label: "Delete chat" } do %>
+    <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h12M8 6V4.5h4V6M6.5 6l.5 9.5h6l.5-9.5" /></svg>
+  <% end %>
+</header>
+
+<div class="min-h-0 flex-1 overflow-y-auto" data-controller="scroll">
+  <div id="messages" class="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
+    <% @chat.messages.each do |message| %>
+      <%= render message %>
+    <% end %>
+  </div>
+</div>
+
+<div class="shrink-0 space-y-3 px-4 pb-6">
+  <%= render "chats/status", chat: @chat, approvals: @approvals %>
+  <div class="mx-auto w-full max-w-3xl">
+    <%= render "chats/composer", chat: @chat, url: chat_messages_path(@chat) %>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<% content_for :title, "Usage" %>
+<% totals = @report.totals %>
+
+<div class="space-y-8">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="text-sm text-neutral-500">Every request your chats sent to a model, including tool-call rounds, retries and failed attempts.</p>
+    <div class="flex rounded-full bg-neutral-100 p-0.5 text-xs dark:bg-neutral-700">
+      <% UsagesController::PERIODS.each do |key, label| %>
+        <%= link_to label, usage_path(period: key),
+              class: class_names("rounded-full px-3 py-1", "bg-white shadow-sm dark:bg-neutral-900" => @period == key, "text-neutral-500" => @period != key) %>
+      <% end %>
+    </div>
+  </div>
+
+  <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <% [ [ "Requests", number_with_delimiter(totals[:requests]) ], [ "Input tokens", compact_tokens(totals[:input_tokens]) ],
+         [ "Output tokens", compact_tokens(totals[:output_tokens]) ], [ "Cost", usage_cost(totals[:cost]) ] ].each do |label, value| %>
+      <div class="rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-700">
+        <dt class="text-xs text-neutral-500"><%= label %></dt>
+        <dd class="mt-1 text-xl font-semibold tabular-nums"><%= value %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <% if totals[:requests].zero? %>
+    <p class="rounded-xl border border-dashed border-neutral-300 px-4 py-8 text-center text-sm text-neutral-500 dark:border-neutral-600">No usage <%= @period == "30d" ? "in the last 30 days" : "yet" %>.</p>
+  <% else %>
+    <section>
+      <h2 class="mb-2 text-sm font-medium">By model</h2>
+      <%= render "usages/table", first_column: "Model", rows: @report.by_model.map { |row| [ row[:model], "#{row[:provider]}", row ] } %>
+    </section>
+
+    <section>
+      <h2 class="mb-2 text-sm font-medium">Busiest chats</h2>
+      <%= render "usages/table", first_column: "Chat", rows: @report.by_chat.map { |row|
+            chat = @chats[row[:chat_id]]
+            [ chat ? link_to(chat_title(chat), chat_path(chat), class: "hover:underline") : "Deleted chats", nil, row ] } %>
+    </section>
+  <% end %>
+
+  <p class="text-xs text-neutral-500">
+    Costs use RubyLLM's published prices, so check your provider's bill for exact charges. Models without a public price, such as your own endpoints, show —.
+    Usage from deleted chats is kept here; deleting your account removes it.
+  </p>
+</div>

@@ -1,0 +1,66 @@
+<% content_for :title, "Account" %>
+
+<div class="max-w-xl space-y-10">
+  <% if @user.errors.any? %>
+    <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"><%= @user.errors.full_messages.to_sentence %></p>
+  <% end %>
+
+  <section>
+    <h2 class="text-base font-semibold">Email</h2>
+    <%= form_with model: @user, url: account_path, method: :patch, namespace: "email", class: "mt-3 space-y-3" do |form| %>
+      <div>
+        <%= form.label :email_address, "Email", class: "field-label" %>
+        <%= form.email_field :email_address, required: true, autocomplete: "username", class: "field" %>
+      </div>
+      <div>
+        <%= form.label :password_challenge, "Current password", class: "field-label" %>
+        <%= form.password_field :password_challenge, required: true, autocomplete: "current-password", value: nil, class: "field" %>
+      </div>
+      <%= form.submit "Update email", class: "btn-secondary cursor-pointer" %>
+    <% end %>
+  </section>
+
+  <section>
+    <h2 class="text-base font-semibold">Password</h2>
+    <%= form_with model: @user, url: account_path, method: :patch, namespace: "password", class: "mt-3 space-y-3" do |form| %>
+      <div>
+        <%= form.label :password_challenge, "Current password", class: "field-label" %>
+        <%= form.password_field :password_challenge, required: true, autocomplete: "current-password", value: nil, class: "field" %>
+      </div>
+      <div>
+        <%= form.label :password, "New password", class: "field-label" %>
+        <%= form.password_field :password, required: true, autocomplete: "new-password", minlength: 10, maxlength: 72, class: "field" %>
+        <p class="field-hint">At least 10 characters. Changing it signs you out on other devices.</p>
+      </div>
+      <div>
+        <%= form.label :password_confirmation, "Confirm new password", class: "field-label" %>
+        <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72, class: "field" %>
+      </div>
+      <%= form.submit "Change password", class: "btn-secondary cursor-pointer" %>
+    <% end %>
+  </section>
+
+  <section>
+    <h2 class="text-base font-semibold">Devices</h2>
+    <% others = Current.user.sessions.where.not(id: Current.session.id).count %>
+    <p class="mt-1 text-sm text-neutral-500">
+      <%= others.zero? ? "You're only signed in here." : "You're also signed in on #{pluralize(others, 'other device')}." %>
+    </p>
+    <% if others.positive? %>
+      <%= button_to "Sign out other devices", other_sessions_account_path, method: :delete, class: "btn-secondary mt-3" %>
+    <% end %>
+  </section>
+
+  <section class="rounded-xl border border-red-200 p-4 dark:border-red-900/50">
+    <h2 class="text-base font-semibold text-red-700 dark:text-red-400">Delete account</h2>
+    <p class="mt-1 text-sm text-neutral-500">Permanently deletes your account, chats, connectors and usage history.</p>
+    <%= form_with url: account_path, method: :delete, namespace: "delete", class: "mt-3 flex flex-wrap items-end gap-2",
+          data: { turbo_confirm: "Delete your account and everything in it? This can't be undone." } do |form| %>
+      <div class="min-w-48 flex-1">
+        <%= form.label :password_challenge, "Current password", class: "field-label" %>
+        <%= form.password_field :password_challenge, required: true, autocomplete: "current-password", class: "field" %>
+      </div>
+      <%= form.submit "Delete account", class: "cursor-pointer rounded-lg bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700" %>
+    <% end %>
+  </section>
+</div>

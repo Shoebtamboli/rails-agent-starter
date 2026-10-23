@@ -1,0 +1,24 @@
+<% content_for :title, "Chats" %>
+
+<div class="min-h-0 flex-1 overflow-y-auto px-4 py-10">
+  <div class="mx-auto w-full max-w-3xl">
+    <div class="mb-6 flex items-center justify-between">
+      <h1 class="text-xl font-semibold">Chats</h1>
+      <%= link_to "New chat", new_chat_path, class: "btn-primary" %>
+    </div>
+
+    <div class="divide-y divide-neutral-200 rounded-xl border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
+      <% @chats.each do |chat| %>
+        <%= link_to chat_path(chat), class: "block px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-900" do %>
+          <span class="block truncate text-sm font-medium"><%= chat_title(chat) %></span>
+          <span class="mt-0.5 block truncate text-xs text-neutral-500">
+            <%= chat.model_id %> · <%= chat.mode %> · <%= pluralize(chat.messages.size, "message") %> · <%= chat.created_at.strftime("%b %-d, %Y") %>
+          </span>
+        <% end %>
+      <% end %>
+      <% if @chats.empty? %>
+        <p class="px-4 py-8 text-center text-sm text-neutral-500">No chats yet.</p>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+require "test_helper"
+
+class UsagesTest < ActionDispatch::IntegrationTest
+  setup do
+    @user = users(:one)
+    @chat = @user.chats.create!(model: "test-model", provider: "openai")
+    record(@user, chat: @chat, input_tokens: 1200, output_tokens: 300, total_cost: 0.0042)
+    record(@user, chat: @chat, input_tokens: 800, output_tokens: 200, total_cost: nil) # e.g. your own endpoint
+    record(users(:two), input_tokens: 99_999, output_tokens: 1)
+    sign_in_as @user
+  end
+
+  test "shows only the signed-in user's usage" do
+    get usage_path
+
+    assert_response :success
+    assert_select "dd", text: "2"          # requests
+    assert_select "dd", text: "2k"         # input tokens
+    assert_select "dd", text: "$0.0042"    # unknown prices aren't counted as $0
+    assert_not_includes response.body, "100k"
+  end
+
+  test "usage outlives a deleted chat" do
+    @chat.destroy!
+
+    report = UsageReport.new(@user.ruby_llm_usages).totals
+    assert_equal 2, report[:requests]
+
+    get usage_path
+    assert_includes response.body, "Deleted chats"
+  end
+
+  test "the chat header shows that chat's tokens and cost" do
+    get chat_path(@chat)
+    assert_includes response.body, "2.5k tokens"
+  end
+
+  private
+
+  def record(user, chat: nil, **tokens)
+    RubyLLM::ActiveRecord::Usage.create!(owner: user, chat:, operation: "chat", provider: "openai", model: "test-model", status: "succeeded", **tokens)
+  end
+end

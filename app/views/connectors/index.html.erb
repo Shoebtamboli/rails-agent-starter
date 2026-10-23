@@ -1,0 +1,25 @@
+<% content_for :title, "Connectors" %>
+
+<div class="mb-4 flex items-start justify-between gap-4">
+  <p class="text-sm text-neutral-500">MCP servers whose tools your chats can use. Turn them on per chat from the composer.</p>
+  <%= link_to "Add connector", new_connector_path, class: "btn-primary shrink-0" %>
+</div>
+
+<div class="divide-y divide-neutral-200 rounded-xl border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
+  <% @connectors.each do |connector| %>
+    <div class="flex items-center gap-3 px-4 py-3">
+      <div class="min-w-0 flex-1">
+        <p class="text-sm font-medium">
+          <%= connector.name %>
+          <% unless connector.enabled? %><span class="ml-1 text-xs font-normal text-neutral-500">(disabled)</span><% end %>
+        </p>
+        <p class="truncate text-xs text-neutral-500"><%= connector.url %></p>
+      </div>
+      <%= button_to "Test", check_connector_path(connector), class: "btn-secondary" %>
+      <%= link_to "Edit", edit_connector_path(connector), class: "btn-secondary" %>
+    </div>
+  <% end %>
+  <% if @connectors.empty? %>
+    <p class="px-4 py-8 text-center text-sm text-neutral-500">No connectors yet. Add an MCP server URL to give your chats its tools.</p>
+  <% end %>
+</div>

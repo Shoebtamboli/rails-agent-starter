@@ -1,0 +1,32 @@
+require "test_helper"
+
+class PagesTest < ActionDispatch::IntegrationTest
+  setup { sign_in_as users(:one) }
+
+  test "every page renders" do
+    chat = users(:one).chats.create!(model: "test-model", provider: "openai", assume_model_exists: true)
+
+    [ new_chat_path, chats_path, chat_path(chat), account_path, usage_path, connectors_path, new_connector_path, skills_path, models_path ].each do |path|
+      get path
+      assert_response :success, path
+    end
+  end
+
+  test "connectors can be added and their token stays secret" do
+    post connectors_path, params: { connector: { name: "Docs", url: "https://example.com/mcp", auth_token: "tok", enabled: "1" } }
+    assert_redirected_to connectors_path
+
+    get edit_connector_path(Connector.last)
+    assert_not_includes response.body, "tok\""
+  end
+
+  test "sending a message queues the reply without calling a model" do
+    chat = users(:one).chats.create!(model: "test-model", provider: "openai", assume_model_exists: true)
+
+    assert_enqueued_with(job: ChatResponseJob) do
+      post chat_messages_path(chat), params: { content: "hi", mode: "plan", skill_names: [ "", "concise" ] }, as: :turbo_stream
+    end
+    assert_equal "plan", chat.reload.mode
+    assert_equal [ "concise" ], chat.skill_names
+  end
+end

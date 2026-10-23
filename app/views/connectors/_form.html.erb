@@ -1,0 +1,33 @@
+<%= form_with model: connector, class: "space-y-4" do |form| %>
+  <% if connector.errors.any? %>
+    <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"><%= connector.errors.full_messages.to_sentence %></p>
+  <% end %>
+
+  <div>
+    <%= form.label :name, class: "field-label" %>
+    <%= form.text_field :name, required: true, placeholder: "Linear", class: "field" %>
+    <p class="field-hint">Also prefixes its tool names, e.g. linear_search_issues.</p>
+  </div>
+
+  <div>
+    <%= form.label :url, "Server URL", class: "field-label" %>
+    <%= form.url_field :url, required: true, placeholder: "https://mcp.example.com/mcp", class: "field" %>
+    <p class="field-hint">Streamable HTTP endpoint. HTTPS is required except for localhost.</p>
+  </div>
+
+  <div>
+    <%= form.label :auth_token, "Bearer token", class: "field-label" %>
+    <%= form.password_field :auth_token, value: nil, autocomplete: "off",
+          placeholder: connector.auth_token.present? ? "Saved — leave blank to keep" : "Optional", class: "field" %>
+    <p class="field-hint">Stored encrypted. Sent as Authorization: Bearer.</p>
+  </div>
+
+  <label class="flex items-center gap-2 text-sm">
+    <%= form.check_box :enabled, class: "rounded" %> Enabled
+  </label>
+
+  <div class="flex items-center gap-2 pt-2">
+    <%= form.submit class: "btn-primary" %>
+    <%= link_to "Cancel", connectors_path, class: "btn-secondary" %>
+  </div>
+<% end %>

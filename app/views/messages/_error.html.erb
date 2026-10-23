@@ -1,0 +1,4 @@
+<div id="message_<%= message.id %>" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-900/50 dark:bg-red-950/40">
+  <p class="mb-1 text-xs font-medium text-red-700 dark:text-red-400"><%= title.presence || "Error" %></p>
+  <pre class="text-xs whitespace-pre-wrap text-red-800 dark:text-red-300"><%= error_message %></pre>
+</div>

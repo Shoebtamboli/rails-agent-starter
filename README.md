@@ -1,0 +1,166 @@
+# Rails Agent Starter
+
+A starter for AI agent apps on Rails 8 and [RubyLLM](https://rubyllm.com) 2.1: a ChatGPT-style chat with tools, MCP connectors, approvals and a plan mode. Fork it, plug in a model, and add your own business logic.
+
+- **Any model**: Anthropic, OpenAI, Gemini, and the other providers RubyLLM supports, plus your own OpenAI-compatible servers (vLLM, LM Studio, Ollama, LiteLLM).
+- **Connectors**: add MCP servers in the UI, and chats can use their tools.
+- **Skills**: bundles of instructions and tools, switched on per chat.
+- **Modes**: Auto, Manual (approve each tool call), and Plan (approve a plan first).
+- **Accounts**: sign-up, sign-in and password reset (Rails 8 built-in auth). Chats and connectors belong to the user who created them.
+- **Settings**: account (email, password, devices, delete), usage, connectors, skills and models, under the account menu at the bottom of the sidebar.
+- **Usage**: tokens and cost per model and per chat, so users see what they spend.
+- **Attachments, voice input, streaming replies, markdown**, light and dark themes, works on mobile.
+
+## Quick start
+
+Requires the Ruby in `.ruby-version` and SQLite.
+
+```bash
+git clone <this repo> my_app && cd my_app
+bin/setup
+```
+
+`bin/setup` installs gems, creates the database, loads the model registry, and starts the server at http://localhost:3000. Create an account there; sign-ups are open in development.
+
+Then give it a model. Add a provider key to credentials:
+
+```bash
+bin/rails credentials:edit
+```
+
+```yaml
+anthropic_api_key: sk-ant-...
+openai_api_key: sk-...
+```
+
+…or use environment variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, …). Restart `bin/dev`, and the model picker lists every chat model from providers that have a key.
+
+## Models — `config/llm.yml`
+
+```yaml
+shared:
+  default_model: claude-sonnet-5
+
+  # Curate the picker as "provider:model_id". Empty = everything with a key.
+  models:
+    - anthropic:claude-sonnet-5
+    - openai:gpt-5.6
+
+  # Your own OpenAI-compatible servers.
+  endpoints:
+    - name: local
+      api_base: http://localhost:8000/v1
+      api_key: optional
+```
+
+After adding endpoints, register their models:
+
+```bash
+bin/rails llm:sync_endpoints
+```
+
+Endpoint models show up in the picker under the endpoint's name. Requests go through `/v1/chat/completions`, which every common local server implements. Providers not listed in `config/initializers/ruby_llm.rb` can be added there.
+
+## Accounts
+
+Built on Rails 8's authentication generator, with no extra gems: users, database-backed sessions, password reset, and `Current.user`. Every chat and connector lookup goes through `Current.user`, so one user can't open, message, approve tools in, or attach another user's chats and connectors.
+
+- **Sign-ups** are open by default except in production. Set `ALLOW_SIGNUPS=true` to open them in production, or keep them closed and create users yourself:
+
+  ```bash
+  bin/rails runner 'User.create!(email_address: "you@example.com", password: "a long password")'
+  ```
+
+- **Passwords** need at least 10 characters (`app/models/user.rb`).
+- **Password reset** sends an email. In development nothing is sent: the email, link included, is written to `log/development.log`, and http://localhost:3000/rails/mailers/passwords_mailer/reset previews it with a working link for the first user. In production, set `config.action_mailer.default_url_options` and SMTP settings in `config/environments/production.rb`.
+- **Settings → Account** lets users change their email or password and sign out of other devices; all of these need the current password. Deleting the account also needs it, and removes the user's chats, connectors and usage.
+- **Roles, teams or OAuth sign-in** are business logic: add them on top of `User`.
+
+## Usage
+
+**Settings → Usage** shows requests, input and output tokens, and cost for the last 30 days or all time, broken down by model and by chat. Each chat's header shows its own totals.
+
+It reads RubyLLM's usage ledger (`ruby_llm_usages`), which stores one row for every provider request, including tool-call rounds, retries and failed attempts. `ChatResponseJob` runs inside `RubyLLM.with_usage_owner(chat.user)`, so every row is attributed to a user. Deleting a chat keeps its usage rows, so totals never shrink. Costs come from RubyLLM's published prices; models without one, like your own endpoints, show — rather than $0. To bill users or enforce limits, query `user.ruby_llm_usages`; `UsageReport` in `app/models` shows how to sum it.
+
+## Modes
+
+Pick one in the composer; it's saved per chat.
+
+| Mode | What happens |
+|---|---|
+| **Auto** | Tools run as soon as the model calls them. |
+| **Manual** | Every tool call — skill tools and connector tools — pauses with Approve/Deny buttons. Denials go back to the model. |
+| **Plan** | Only read-only tools are available, and the model replies with a plan. **Approve plan** switches the chat to Auto and carries it out. |
+
+Read-only tools are MCP tools whose server marks them `readOnlyHint`, and Ruby tools that call `read_only` (see below).
+
+## Skills — `app/skills`
+
+A skill is a folder with a `SKILL.md`: YAML frontmatter, then instructions for the model.
+
+```markdown
+---
+name: Timekeeper
+description: Answers questions about the current date and time.
+tools: [current_time]
+---
+You cannot know the current date or time on your own. Whenever a question
+depends on it, call the current_time tool first.
+```
+
+`tools:` names classes in `app/tools` by file name. Skills appear in the composer's **Skills** menu automatically; nothing to register.
+
+## Tools — `app/tools`
+
+Tools are RubyLLM tools. Inherit from `ApplicationTool`:
+
+```ruby
+class LookupOrder < ApplicationTool
+  description "Finds an order by number. Use when the user mentions an order."
+  parameter :number, description: "Order number, e.g. A-1042"
+  read_only # keep it available in Plan mode
+
+  def execute(number:)
+    order = Order.find_by(number:)
+    order ? order.slice(:number, :status, :total) : { error: "No order #{number}" }
+  end
+end
+```
+
+Then list it in a skill's `tools:`. Treat every argument as untrusted input, and return `{ error: ... }` for failures the model can recover from.
+
+## Connectors — MCP servers
+
+**Connectors → Add connector**, enter a Streamable HTTP URL and an optional bearer token (stored encrypted). **Test** lists the server's tools. Turn a connector on per chat from the composer's **Connectors** menu. Tool names are prefixed with the connector name to avoid clashes.
+
+HTTPS is required except for localhost. Local `stdio` servers aren't exposed in the UI on purpose, because they run commands on your server. Define them in code with `RubyLLM.mcp(command: ...)` if you need them.
+
+## Attachments and voice
+
+- **Attachments**: up to 25 MB each (`MAX_ATTACHMENT_SIZE` in `ApplicationController`), stored with Active Storage. What a model can read depends on the provider.
+- **Voice**: the mic uses the browser's Web Speech API to dictate into the message box. Works in Chrome, Edge and Safari; the button is hidden where it isn't supported.
+
+## Where your code goes
+
+| You want to… | Look at |
+|---|---|
+| Let the model do something | `app/tools/` |
+| Package instructions + tools | `app/skills/` |
+| Change how a chat is assembled (tools, MCP, instructions, routing) | `Chat#prepare` in `app/models/chat.rb` |
+| Change the run loop, streaming, error handling | `app/jobs/chat_response_job.rb` |
+| Change the composer | `app/views/chats/_composer.html.erb` |
+| Add roles, teams, or what a user can see | `app/models/user.rb` and the `Current.user` lookups in the controllers |
+
+RubyLLM's [docs](https://rubyllm.com) cover agents, structured output, embeddings and more. `app/agents`, `app/schemas` and `app/prompts` are ready for them.
+
+## Tests
+
+```bash
+bin/rails test
+```
+
+The tests cover modes, approvals, skills, connector validation, sign-up and sign-in, keeping each user's data separate, and every page, without calling a model.
+
+## Deploying
+
+The app is a standard Rails 8 app: SQLite, Solid Queue for jobs, Solid Cable for streaming, Kamal config in `config/deploy.yml`. Decide on `ALLOW_SIGNUPS` and configure email for password reset before going live. Run `bin/rails credentials:edit` once to create your own credentials and `config/master.key`, and keep the key out of git. Connector tokens use keys derived from `secret_key_base` unless you run `bin/rails db:encryption:init` and store your own.
