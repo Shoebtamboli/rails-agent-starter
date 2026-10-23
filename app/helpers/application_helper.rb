@@ -1,5 +1,4 @@
 module ApplicationHelper
-  # A chat's title, or its opening message until it has one.
   def chat_title(chat)
     return chat.title if chat.title.present?
 
@@ -11,14 +10,12 @@ module ApplicationHelper
     number_to_human(count, units: { unit: "", thousand: "k", million: "M", billion: "B" }, format: "%n%u", precision: 3)
   end
 
-  # Unknown prices (e.g. your own endpoints) show as a dash, not $0.
   def usage_cost(cost)
     return "—" if cost.nil?
 
     number_to_currency(cost, precision: cost.positive? && cost < 0.01 ? 4 : 2)
   end
 
-  # Models for the picker, grouped by provider or endpoint. See config/llm.yml.
   def grouped_model_options(selected)
     allowed = Array(Rails.application.config_for(:llm)[:models])
     endpoints = LlmEndpoint.all.map(&:name)
@@ -37,5 +34,17 @@ module ApplicationHelper
     end
 
     grouped_options_for_select(groups.transform_values { |options| options.sort_by(&:first) }.sort.to_h, selected)
+  end
+
+  def context_usage_label(chat)
+    fill, window, limit = chat.context_fill.to_f, chat.context_window, chat.summarize_at
+
+    label =
+      if chat.new_record? then "Context: empty. The ring fills as the chat uses the model's context window."
+      elsif window then "Context: #{compact_tokens(chat.context_tokens.to_i)} of #{compact_tokens(window)} tokens (#{(fill * 100).round}%)."
+      else "Context: #{compact_tokens(chat.context_tokens.to_i)} tokens. This model's window size is unknown."
+      end
+
+    window && limit ? "#{label} Older messages are summarized at #{(limit * 100).round}%." : label
   end
 end

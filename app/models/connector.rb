@@ -1,5 +1,4 @@
-# An MCP server reached over Streamable HTTP. Its tools become available in
-# chats that enable it.
+# An MCP server reached over Streamable HTTP.
 class Connector < ApplicationRecord
   belongs_to :user
 

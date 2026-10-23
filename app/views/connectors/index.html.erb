@@ -15,7 +15,7 @@
         </p>
         <p class="truncate text-xs text-neutral-500"><%= connector.url %></p>
       </div>
-      <%= button_to "Test", check_connector_path(connector), class: "btn-secondary" %>
+      <%= button_to "Test", connector_check_path(connector), class: "btn-secondary" %>
       <%= link_to "Edit", edit_connector_path(connector), class: "btn-secondary" %>
     </div>
   <% end %>

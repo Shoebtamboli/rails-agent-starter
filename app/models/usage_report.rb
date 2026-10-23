@@ -1,9 +1,4 @@
-# Sums RubyLLM's usage ledger (one row per provider request) for display.
-#
-#   UsageReport.new(user.ruby_llm_usages.where(created_at: 30.days.ago..)).totals
-#   # => { requests: 12, input_tokens: 5310, output_tokens: 980, cost: 0.0213 }
-#
-# cost is nil when no row has a price, e.g. models on your own endpoints.
+# Sums RubyLLM's usage ledger. cost is nil when no row has a price, e.g. your own endpoints.
 class UsageReport
   SUMS = {
     requests: "COUNT(*)",
@@ -24,7 +19,7 @@ class UsageReport
     rows(@scope.group(:provider, :model).order(Arel.sql("COUNT(*) DESC")), :provider, :model)
   end
 
-  # Busiest chats first. chat_id is nil for chats that were deleted.
+  # chat_id is nil for deleted chats.
   def by_chat(limit: 10)
     rows(@scope.group(:chat_id).order(Arel.sql("COALESCE(SUM(input_tokens), 0) + COALESCE(SUM(output_tokens), 0) DESC")).limit(limit), :chat_id)
   end

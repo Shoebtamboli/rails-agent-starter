@@ -1,5 +1,3 @@
-# A user's own API key for a hosted provider. It overrides any server-wide
-# key for that user's chats (see Chat#prepare).
 class ProviderKey < ApplicationRecord
   belongs_to :user
   encrypts :api_key

@@ -49,4 +49,8 @@ module Authentication
       Current.session.destroy
       cookies.delete(:session_id)
     end
+
+    def terminate_other_sessions
+      Current.user.sessions.excluding(Current.session).destroy_all
+    end
 end

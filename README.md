@@ -86,15 +86,15 @@ Built on Rails 8's authentication generator, with no extra gems: users, database
 
 **Settings → Usage** shows requests, input and output tokens, and cost for the last 30 days or all time, broken down by model and by chat.
 
-It reads RubyLLM's usage ledger (`ruby_llm_usages`), which stores one row for every provider request, including tool-call rounds, retries and failed attempts. `ChatResponseJob` runs inside `RubyLLM.with_usage_owner(chat.user)`, so every row is attributed to a user. Deleting a chat keeps its usage rows, so totals never shrink. Costs come from RubyLLM's published prices; models without one, like your own endpoints, show — rather than $0. To bill users or enforce limits, query `user.ruby_llm_usages`; `UsageReport` in `app/models` shows how to sum it.
+It reads RubyLLM's usage ledger (`ruby_llm_usages`), which stores one row for every provider request, including tool-call rounds, retries and failed attempts. `Chat#respond` runs inside `RubyLLM.with_usage_owner(user)`, so every row is attributed to a user. Deleting a chat keeps its usage rows, so totals never shrink. Costs come from RubyLLM's published prices; models without one, like your own endpoints, show — rather than $0. To bill users or enforce limits, query `user.ruby_llm_usages`; `UsageReport` in `app/models` shows how to sum it.
 
 ## Context
 
 The ring next to the send button shows how much of the model's context window the chat's last request used (hover or tap it for the numbers). It reads the last request's input, cached and output tokens from the usage ledger, and the window from the model registry. It stays empty until the first reply.
 
-When the last request used `summarize_at` of the window (`config/llm.yml`, default 0.75), `ChatResponseJob` first asks the chat's model to summarize everything before the latest user turn (one extra request, on the user's usage). From then on the model gets the summary as instructions plus only the newer messages. The transcript keeps every message; a divider marks where the summary starts, and clicking it shows the summary. Remove `summarize_at` to turn this off.
+When the last request used `summarize_at` of the window (`config/llm.yml`, default 0.75), the chat first asks its model to summarize everything before the latest user turn (one extra request, on the user's usage). From then on the model gets the summary as instructions plus only the newer messages. The transcript keeps every message; a divider marks where the summary starts, and clicking it shows the summary. Remove `summarize_at` to turn this off.
 
-The trimming lives in `Chat#eager_load_messages`, which overrides the RubyLLM method that loads a chat's messages for each request; `ChatTest` fails if a RubyLLM upgrade changes that.
+The trimming lives in `Chat#eager_load_messages` (`app/models/chat/summarizable.rb`), which overrides the RubyLLM method that loads a chat's messages for each request; `ChatTest` fails if a RubyLLM upgrade changes that.
 
 Ollama runs models with a smaller context than the maximum `/api/show` reports unless you raise `num_ctx` (or `OLLAMA_CONTEXT_LENGTH`), so a local chat can run out before the ring fills up.
 
@@ -185,8 +185,8 @@ HTTPS is required except for localhost. Local `stdio` servers aren't exposed in 
 |---|---|
 | Let the model do something | `app/tools/` |
 | Package instructions + tools | `app/skills/` |
-| Change how a chat is assembled (tools, MCP, instructions, routing) | `Chat#prepare` in `app/models/chat.rb` |
-| Change the run loop, streaming, error handling | `app/jobs/chat_response_job.rb` |
+| Change how a chat is assembled (tools, MCP, instructions, routing) | `Chat#prepare` in `app/models/chat/configurable.rb` |
+| Change the run loop, streaming, error handling | `Chat#respond` in `app/models/chat/respondable.rb` |
 | Change the composer | `app/views/chats/_composer.html.erb` |
 | Add roles, teams, or what a user can see | `app/models/user.rb` and the `Current.user` lookups in the controllers |
 

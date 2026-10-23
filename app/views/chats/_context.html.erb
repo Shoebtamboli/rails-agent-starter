@@ -1,22 +1,11 @@
 <%# locals: (chat:) %>
-<%
-  fill = chat.context_fill.to_f
-  window = chat.context_window if chat.persisted?
-  limit = Rails.application.config_for(:llm)[:summarize_at]
-  tokens = ->(n) { number_to_human(n.to_i, units: { unit: "", thousand: "k", million: "M" }, format: "%n%u", precision: 3) }
-  label =
-    if chat.new_record? then "Context: empty. The ring fills as the chat uses the model's context window."
-    elsif window then "Context: #{tokens[chat.context_tokens]} of #{tokens[window]} tokens (#{(fill * 100).round}%)."
-    else "Context: #{tokens[chat.context_tokens]} tokens. This model's window size is unknown."
-    end
-  label += " Older messages are summarized at #{(limit * 100).round}%." if window && limit
-%>
+<% label = context_usage_label(chat) %>
 <span id="chat_context" class="group relative">
   <button type="button" aria-label="<%= label %>"
-          class="<%= class_names("composer-button", limit && fill >= limit ? "text-amber-500" : "text-neutral-500") %>">
+          class="<%= class_names("composer-button", chat.summarize_at && chat.context_fill.to_f >= chat.summarize_at ? "text-amber-500" : "text-neutral-500") %>">
     <svg class="size-4 -rotate-90" viewBox="0 0 20 20" fill="none" stroke-width="3" aria-hidden="true">
       <circle cx="10" cy="10" r="8" class="stroke-neutral-300 dark:stroke-neutral-500" />
-      <circle cx="10" cy="10" r="8" stroke="currentColor" pathLength="100" stroke-dasharray="<%= (fill * 100).clamp(0, 100).round(1) %> 100" />
+      <circle cx="10" cy="10" r="8" stroke="currentColor" pathLength="100" stroke-dasharray="<%= (chat.context_fill.to_f * 100).clamp(0, 100).round(1) %> 100" />
     </svg>
   </button>
   <span role="tooltip"

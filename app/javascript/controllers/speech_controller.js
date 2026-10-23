@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Dictation through the browser's Web Speech API. The mic button stays hidden
-// where the API is missing (e.g. Firefox).
+// Web Speech API dictation; the mic stays hidden where it's missing (e.g. Firefox).
 export default class extends Controller {
   static targets = ["button", "input"]
 

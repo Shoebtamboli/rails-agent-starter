@@ -7,31 +7,29 @@ Rails.application.routes.draw do
   resources :chats, only: %i[index new create show update destroy] do
     resources :messages, only: :create
     resources :approvals, only: :update
-    member do
-      post :run_plan
-      post :cancel
-      post :regenerate
+
+    scope module: :chats do
+      resource :cancellation, only: :create
+      resource :regeneration, only: :create
+      resource :plan_approval, only: :create
     end
   end
 
   get "settings", to: redirect("/settings/account"), as: :settings
   scope "settings" do
     resource :account, only: %i[show update destroy] do
-      delete :other_sessions
+      resource :other_sessions, only: :destroy, module: :accounts
     end
     resource :usage, only: :show
 
     resources :connectors, except: :show do
-      post :check, on: :member
+      resource :check, only: :create, module: :connectors
     end
 
     resources :skills, only: :index
-
     resources :provider_keys, only: %i[create destroy]
-
-    resources :models, only: :index do
-      post :sync, on: :collection
-    end
+    resources :models, only: :index
+    resource :endpoint_sync, only: :create
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

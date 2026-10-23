@@ -1,5 +1,4 @@
 module MessagesHelper
-  # filter_html strips raw HTML, so model output can't inject markup.
   MARKDOWN = Redcarpet::Markdown.new(
     Redcarpet::Render::HTML.new(filter_html: true, hard_wrap: true, link_attributes: { target: "_blank", rel: "noopener" }),
     fenced_code_blocks: true, tables: true, autolink: true, strikethrough: true, no_intra_emphasis: true
@@ -8,8 +7,7 @@ module MessagesHelper
   def markdown(text)
     return "" if text.blank?
 
-    # The container is whitespace-pre-wrap so streamed chunks keep their line
-    # breaks; newlines between rendered tags would otherwise add blank lines.
+    # Newlines between tags would show as blank lines in the whitespace-pre-wrap container.
     MARKDOWN.render(text).gsub(/>\n+</, "><").html_safe
   end
 

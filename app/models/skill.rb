@@ -1,14 +1,4 @@
-# A skill is a folder in app/skills with a SKILL.md: YAML frontmatter
-# (name, description, optional tools) followed by instructions for the model.
-#
-#   ---
-#   name: Timekeeper
-#   description: Answers questions about the current date and time.
-#   tools: [current_time]
-#   ---
-#   Always check the clock with the current_time tool before answering.
-#
-# Tools are RubyLLM::Tool classes in app/tools, referenced by file name.
+# A folder in app/skills with a SKILL.md: YAML frontmatter (name, description, tools), then instructions.
 class Skill
   ROOT = Rails.root.join("app/skills")
 

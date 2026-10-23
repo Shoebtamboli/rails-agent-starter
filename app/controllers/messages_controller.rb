@@ -1,11 +1,10 @@
 class MessagesController < ApplicationController
-  def create
-    @chat = Current.user.chats.find(params[:chat_id])
+  include ChatScoped
 
-    # One reply at a time: a message sent while the model is still answering is ignored.
+  def create
     if message_content.present? && !@chat.responding?
       @chat.apply_settings(**composer_settings)
-      @chat.send_message(message_content, files: uploaded_files)
+      @chat.respond_later(message_content, files: uploaded_files)
       @sent = true
     end
 

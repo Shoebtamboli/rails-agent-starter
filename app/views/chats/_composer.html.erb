@@ -29,7 +29,6 @@
             options: chat.user.connectors.enabled.order(:name).map { |connector| [ connector.id.to_s, connector.name, connector.url ] },
             selected: chat.connector_ids.map(&:to_s), empty: "No connectors yet.", manage: connectors_path %>
 
-      <%# Shown only when the selected model can search the web (see WebSearch). %>
       <input type="hidden" name="web_search" value="0">
       <label data-composer-target="webSearch" hidden title="Let the model search the web"
              class="composer-button cursor-pointer gap-1 px-2.5 text-xs has-checked:bg-neutral-900 has-checked:text-white dark:has-checked:bg-white dark:has-checked:text-neutral-900">
@@ -70,8 +69,7 @@
         </button>
 
         <% if chat.persisted? %>
-          <%# Submits this same form to the cancel action instead (HTML formaction). %>
-          <button type="submit" formaction="<%= cancel_chat_path(chat) %>" formmethod="post" formnovalidate data-stop aria-label="Stop responding" title="Stop"
+          <button type="submit" formaction="<%= chat_cancellation_path(chat) %>" formmethod="post" formnovalidate data-stop aria-label="Stop responding" title="Stop"
                   class="stop-button size-8 shrink-0 place-items-center rounded-full bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200">
             <svg class="size-3" viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2" fill="currentColor" /></svg>
           </button>

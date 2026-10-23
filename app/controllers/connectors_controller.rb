@@ -1,7 +1,7 @@
 class ConnectorsController < ApplicationController
   layout "settings"
 
-  before_action :set_connector, only: %i[edit update destroy check]
+  before_action :set_connector, only: %i[edit update destroy]
 
   def index
     @connectors = Current.user.connectors.order(:name)
@@ -24,9 +24,8 @@ class ConnectorsController < ApplicationController
   end
 
   def update
-    # A blank token field keeps the saved token.
     attributes = connector_params
-    attributes = attributes.except(:auth_token) if attributes[:auth_token].blank?
+    attributes.delete(:auth_token) if attributes[:auth_token].blank?
 
     if @connector.update(attributes)
       redirect_to connectors_path, notice: "Saved #{@connector.name}."
@@ -38,14 +37,6 @@ class ConnectorsController < ApplicationController
   def destroy
     @connector.destroy!
     redirect_to connectors_path, notice: "Removed #{@connector.name}.", status: :see_other
-  end
-
-  # Connects to the server and lists its tools.
-  def check
-    tools = @connector.mcp.tools
-    redirect_to connectors_path, notice: "#{@connector.name}: #{helpers.pluralize(tools.size, 'tool')} — #{tools.map(&:name).first(8).join(', ')}"
-  rescue => error
-    redirect_to connectors_path, alert: "#{@connector.name}: #{error.message}"
   end
 
   private

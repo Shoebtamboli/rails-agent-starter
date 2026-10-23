@@ -7,8 +7,7 @@ export default class extends Controller {
     try {
       await navigator.clipboard.writeText(this.textValue)
     } catch {
-      // The Clipboard API needs a secure page (HTTPS or localhost) and
-      // permission, e.g. not when the app is opened over plain http on a LAN.
+      // The Clipboard API needs HTTPS or localhost.
       if (!this.copyWithSelection()) return this.flash("Couldn't copy")
     }
     this.flash("Copied", true)

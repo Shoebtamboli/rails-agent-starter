@@ -22,7 +22,7 @@ class ApprovalsTest < ActionDispatch::IntegrationTest
   end
 
   test "approving records the decision and resumes the chat" do
-    assert_enqueued_with(job: ChatResponseJob, args: [ @chat.id ]) do
+    assert_enqueued_with(job: ChatResponseJob, args: [ @chat, nil, [] ]) do
       patch chat_approval_path(@chat, @tool_call), params: { decision: "approve" }
     end
 

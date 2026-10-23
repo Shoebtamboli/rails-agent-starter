@@ -8,13 +8,12 @@ export default class extends Controller {
     this.updateWebSearch()
   }
 
-  // The Search toggle only appears for models whose provider offers web search.
   updateWebSearch() {
     if (!this.hasModelTarget || !this.hasWebSearchTarget) return
     this.webSearchTarget.hidden = this.modelTarget.selectedOptions[0]?.dataset.webSearch !== "true"
   }
 
-  // Enter sends, Shift+Enter adds a line. Ignored while an IME is composing.
+  // Shift+Enter adds a line; Enter during IME composition picks a candidate.
   submitOnEnter(event) {
     if (event.key !== "Enter" || event.shiftKey || event.isComposing) return
     event.preventDefault()
@@ -51,7 +50,6 @@ export default class extends Controller {
     this.showFiles()
   }
 
-  // Updates the count badge on a Skills/Connectors button.
   count(event) {
     this.updateCount(event.currentTarget)
   }
@@ -63,7 +61,6 @@ export default class extends Controller {
     badge.hidden = checked === 0
   }
 
-  // A starter prompt: fills in the message and its settings, but doesn't send.
   suggest({ params: { prompt, skills = [], connectors = [], mode = "auto", attach = false } }) {
     this.inputTarget.value = prompt
     this.check("skill_names[]", skills)
@@ -88,8 +85,7 @@ export default class extends Controller {
     return document.querySelector("#chat_status [data-responding]") !== null
   }
 
-  // New-chat redirects away; in a conversation the server replaces the form.
-  // Stop submits this form too, but must keep whatever the user is typing.
+  // Stop submits this form too, and must keep what the user is typing.
   reset(event) {
     if (!event.detail.success || event.detail.formSubmission?.submitter?.hasAttribute("data-stop")) return
     this.inputTarget.value = ""

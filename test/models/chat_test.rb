@@ -71,8 +71,13 @@ class ChatTest < ActiveSupport::TestCase
   end
 
   test "below the threshold nothing is summarized" do
+    @chat.messages.create!(role: :user, content: "Hi")
+    @chat.messages.create!(role: :assistant, content: "Hello")
+    @chat.messages.create!(role: :user, content: "Again")
     record_usage(input_tokens: 100)
-    assert_not @chat.summarize_context!
+
+    @chat.summarize_if_nearly_full
+    assert_not @chat.summarized?
   end
 
   test "near the limit older turns become a summary and stop being sent" do
@@ -82,7 +87,7 @@ class ChatTest < ActiveSupport::TestCase
     record_usage(input_tokens: 800)
 
     sent = nil
-    with_side_chat(->(text) { sent = text; "The user is Ada." }) { assert @chat.summarize_context! }
+    with_side_chat(->(text) { sent = text; "The user is Ada." }) { @chat.summarize_if_nearly_full }
 
     assert_includes sent, "user: My name is Ada."
     assert_equal old_reply.id, @chat.summarized_through_id
@@ -92,6 +97,21 @@ class ChatTest < ActiveSupport::TestCase
     assert_equal [ "What's my name?" ], llm_messages.select { |m| m.role == :user }.map(&:content)
     assert_includes llm_messages.find { |m| m.role == :system }.content, "The user is Ada."
     assert_not_includes llm_messages.map(&:content), old_question.content
+  end
+
+  test "a title comes from the opening message, cleaned up" do
+    @chat.messages.create!(role: :user, content: "Plan a trip to Lisbon")
+
+    assert_turbo_stream_broadcasts(@chat, count: 2) do
+      with_side_chat(->(_) { "Title: **Lisbon Trip Plan**" }) { @chat.generate_title }
+    end
+    assert_equal "Lisbon Trip Plan", @chat.title
+  end
+
+  test "streamed chunks go to the chat's page" do
+    reply = @chat.messages.create!(role: :assistant, content: "")
+
+    assert_turbo_stream_broadcasts(@chat, count: 1) { reply.broadcast_append_chunk("Hi") }
   end
 
   private

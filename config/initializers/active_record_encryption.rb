@@ -1,6 +1,4 @@
-# Connector tokens are encrypted. Keys come from credentials when present
-# (bin/rails db:encryption:init); otherwise they are derived from
-# secret_key_base, so a fresh clone works without extra setup.
+# Without keys from bin/rails db:encryption:init, derive them from secret_key_base so a fresh clone works.
 unless Rails.application.credentials.active_record_encryption.present?
   generator = Rails.application.key_generator
 

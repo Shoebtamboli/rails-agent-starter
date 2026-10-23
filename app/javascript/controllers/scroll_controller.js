@@ -1,7 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Keeps the conversation pinned to the newest message, including while
-// assistant chunks stream in over Turbo.
 export default class extends Controller {
   connect() {
     this.toBottom()

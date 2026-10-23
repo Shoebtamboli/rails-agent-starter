@@ -1,5 +1,5 @@
 <% content_for :title, chat_title(@chat) %>
-<%= turbo_stream_from "chat_#{@chat.id}" %>
+<%= turbo_stream_from @chat %>
 
 <header class="flex shrink-0 items-center gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
   <%= render "chats/title", chat: @chat %>

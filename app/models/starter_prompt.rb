@@ -1,7 +1,4 @@
-# A suggestion shown under an empty chat, from `prompts:` in config/starter.yml.
 StarterPrompt = Data.define(:title, :feature, :prompt, :skills, :connector_ids, :mode, :attach) do
-  # The suggestions this user can actually use: ones needing a missing skill
-  # or connector are left out.
   def self.for(user)
     skill_slugs = Skill.all.map(&:slug)
     connectors = user.connectors.enabled.pluck(:name, :id).to_h

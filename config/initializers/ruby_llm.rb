@@ -1,7 +1,4 @@
-# Hosted providers people can add a key for. Server-wide keys come from
-# credentials (bin/rails credentials:edit) or ENV, e.g. `anthropic_api_key: ...`
-# or ANTHROPIC_API_KEY; users can also add their own in Settings → Models.
-# Any provider RubyLLM supports can be added here.
+# Providers users can add a key for. Server-wide keys: credentials (anthropic_api_key) or ENV (ANTHROPIC_API_KEY).
 Rails.application.config.x.llm_providers = {
   "openai" => "OpenAI",
   "anthropic" => "Anthropic",

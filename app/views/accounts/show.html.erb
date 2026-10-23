@@ -47,7 +47,7 @@
       <%= others.zero? ? "You're only signed in here." : "You're also signed in on #{pluralize(others, 'other device')}." %>
     </p>
     <% if others.positive? %>
-      <%= button_to "Sign out other devices", other_sessions_account_path, method: :delete, class: "btn-secondary mt-3" %>
+      <%= button_to "Sign out other devices", account_other_sessions_path, method: :delete, class: "btn-secondary mt-3" %>
     <% end %>
   </section>
 

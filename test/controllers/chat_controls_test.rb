@@ -39,15 +39,27 @@ class ChatControlsTest < ActionDispatch::IntegrationTest
     assert_select "#chat_context [role=tooltip]", text: /Context: empty/
   end
 
+  test "approving a plan switches to auto and carries it out, once" do
+    @chat.update!(mode: "plan")
+    @chat.messages.create!(role: "assistant", content: "1. Look things up")
+
+    assert_enqueued_with(job: ChatResponseJob, args: [ @chat, Chat::PLAN_APPROVED, [] ]) do
+      post chat_plan_approval_path(@chat)
+    end
+    assert_equal "auto", @chat.reload.mode
+
+    assert_no_enqueued_jobs { post chat_plan_approval_path(@chat) }
+  end
+
   test "Stop is offered while a reply is being written and records the request" do
     @chat.messages.create!(role: "assistant", content: "")
     assert @chat.responding?
 
     get chat_path(@chat)
     assert_select "#chat_status [data-responding]"
-    assert_select "button[data-stop][formaction=?]", cancel_chat_path(@chat)
+    assert_select "button[data-stop][formaction=?]", chat_cancellation_path(@chat)
 
-    post cancel_chat_path(@chat)
+    post chat_cancellation_path(@chat)
     assert_response :no_content
     assert @chat.reload.cancelled
   end
@@ -57,8 +69,8 @@ class ChatControlsTest < ActionDispatch::IntegrationTest
     usage = RubyLLM::ActiveRecord::Usage.create!(owner: users(:one), chat: @chat, message: reply,
                                                  operation: "chat", provider: "openai", model: "test-model", status: "succeeded")
 
-    assert_enqueued_with(job: ChatResponseJob, args: [ @chat.id ]) do
-      post regenerate_chat_path(@chat)
+    assert_enqueued_with(job: ChatResponseJob, args: [ @chat, nil, [] ]) do
+      post chat_regeneration_path(@chat)
     end
 
     assert_equal [ @question.id ], @chat.messages.pluck(:id)
@@ -85,17 +97,17 @@ class ChatControlsTest < ActionDispatch::IntegrationTest
   test "regenerate does nothing while a reply is still being written" do
     @chat.messages.create!(role: "assistant", content: "")
 
-    assert_no_enqueued_jobs { post regenerate_chat_path(@chat) }
+    assert_no_enqueued_jobs { post chat_regeneration_path(@chat) }
   end
 
   test "another user's chat can't be stopped, renamed or regenerated" do
     other = users(:two).chats.create!(model: "test-model", provider: "openai")
 
-    post cancel_chat_path(other)
+    post chat_cancellation_path(other)
     assert_response :not_found
     patch chat_path(other), params: { chat: { title: "mine now" } }
     assert_response :not_found
-    post regenerate_chat_path(other)
+    post chat_regeneration_path(other)
     assert_response :not_found
   end
 end

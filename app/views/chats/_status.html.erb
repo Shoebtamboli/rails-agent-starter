@@ -1,5 +1,5 @@
 <%# locals: (chat:, approvals:, responding: false) %>
-<%# While responding, an invisible marker turns the composer's send button into Stop (see application.css). %>
+<%# data-responding swaps Send for Stop (application.css). %>
 <div id="chat_status" class="mx-auto w-full max-w-3xl space-y-2 empty:hidden"><% if chat.persisted? && chat.tools_unsupported? %>
   <% switched_off = chat.skills.select { |skill| skill.tools.any? }.map(&:name) + chat.connectors.pluck(:name) %>
   <p class="flex items-start gap-2 rounded-xl bg-neutral-100 px-3 py-2 text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
@@ -25,7 +25,7 @@
 <% elsif chat.plan_ready? %>
   <div class="flex items-center justify-between gap-3 rounded-2xl border border-neutral-300 px-4 py-3 dark:border-neutral-600">
     <p class="text-sm">Happy with this plan? Approving switches the chat to auto and carries it out.</p>
-    <%= button_to "Approve plan", run_plan_chat_path(chat),
+    <%= button_to "Approve plan", chat_plan_approval_path(chat),
           class: "shrink-0 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900" %>
   </div>
 <% end %></div>
