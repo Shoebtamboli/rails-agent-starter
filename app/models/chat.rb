@@ -21,6 +21,12 @@ class Chat < ApplicationRecord
     the steps you would take and ask the user to approve it.
   TEXT
 
+  SUMMARY_PROMPT = <<~TEXT.squish
+    Summarize this conversation so it can continue without the original messages.
+    Keep facts, decisions, names, numbers, tool results that matter, open questions
+    and the user's preferences. Write concise notes, not a narrative.
+  TEXT
+
   validates :mode, inclusion: { in: MODES.keys }
 
   def skills
@@ -94,6 +100,51 @@ class Chat < ApplicationRecord
 
   def self.clean_title(text)
     text.to_s.lines.first.to_s.sub(/\A\W*title\s*:\s*/i, "").delete("\"*#`").squish.truncate(60).presence
+  end
+
+  # Tokens the last request used: the prompt the provider counted (including
+  # cached parts) plus its reply, which together are where the next request
+  # starts. nil before the first reply.
+  def context_tokens
+    last = ruby_llm_usages.where(operation: "chat", status: "succeeded").reorder(id: :desc).first
+    last && [ last.input_tokens, last.cache_read_tokens, last.cache_write_tokens, last.output_tokens ].sum(&:to_i)
+  end
+
+  def context_window
+    return unless model_id
+
+    RubyLLM.models.find(model_id, provider: provider&.to_sym).context_window
+  rescue RubyLLM::ModelNotFoundError
+    nil
+  end
+
+  # How full the context window is, 0.0 to 1.0, or nil when unknown.
+  def context_fill
+    used, window = context_tokens, context_window
+    used.to_f / window if used && window.to_i.positive?
+  end
+
+  def summarized?
+    summarized_through_id.present?
+  end
+
+  # When the last request filled +summarize_at+ of the context window, folds
+  # everything before the latest user turn into context_summary, with one extra
+  # request to the chat's model. The transcript keeps every message; only what
+  # is sent shrinks (see eager_load_messages). Returns true if it summarized.
+  def summarize_context!
+    threshold = Rails.application.config_for(:llm)[:summarize_at]
+    fill = context_fill
+    return false unless threshold && fill && fill >= threshold
+
+    latest_turn = messages.where(role: "user").maximum(:id)
+    older = latest_turn ? messages.where(id: (summarized_through_id.to_i + 1)...latest_turn).order(:id).to_a : []
+    return false if older.empty?
+
+    notes = older.filter_map { |message| "#{message.role}: #{message.content.truncate(4_000)}" if message.content.present? }
+    notes.unshift("Summary of the conversation before this:\n#{context_summary}") if context_summary.present?
+    summary = side_chat.with_instructions(SUMMARY_PROMPT).ask(notes.join("\n\n")).content
+    update!(context_summary: summary, summarized_through_id: older.last.id)
   end
 
   # Whether the chat's model can call tools, per the model registry. Models
@@ -172,7 +223,20 @@ class Chat < ApplicationRecord
   end
 
   def instructions
-    [ *skills.map(&:instructions), (PLAN_INSTRUCTIONS if mode == "plan") ].compact.join("\n\n")
+    summary = <<~TEXT.strip if context_summary.present?
+      Earlier messages in this conversation were summarized to fit your context window. Summary:
+
+      #{context_summary}
+    TEXT
+    [ *skills.map(&:instructions), (PLAN_INSTRUCTIONS if mode == "plan"), summary ].compact.join("\n\n")
+  end
+
+  # RubyLLM's Rails layer builds every request from this list (sync_messages),
+  # so leaving out summarized messages here shortens what is sent while the
+  # transcript keeps them. It overrides a RubyLLM internal; ChatTest pins it.
+  def eager_load_messages
+    records = super
+    summarized? ? records.reject { |message| message.id <= summarized_through_id } : records
   end
 
   def skill_tools

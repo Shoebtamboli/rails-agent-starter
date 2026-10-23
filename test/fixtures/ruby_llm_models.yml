@@ -6,6 +6,7 @@ test_model:
   model_id: test-model
   provider: openai
   name: Test model
+  context_window: 1000
   capabilities: ["function_calling", "streaming"]
   modalities: { input: ["text"], output: ["text"] }
   pricing: {}

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_23_130727) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_23_135530) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -50,6 +50,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_130727) do
     t.integer "user_id", null: false
     t.string "title"
     t.boolean "web_search", default: false, null: false
+    t.text "context_summary"
+    t.integer "summarized_through_id"
     t.index ["ruby_llm_model_id"], name: "index_chats_on_ruby_llm_model_id"
     t.index ["user_id"], name: "index_chats_on_user_id"
   end

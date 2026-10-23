@@ -17,6 +17,28 @@ class ChatControlsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'value="First question"'
   end
 
+  test "the chat shows how full the context is and where messages were summarized" do
+    reply = @chat.messages.create!(role: "assistant", content: "First answer")
+    @chat.messages.create!(role: "user", content: "Second question")
+    @chat.update!(context_summary: "They asked one question.", summarized_through_id: reply.id)
+    RubyLLM::ActiveRecord::Usage.create!(owner: users(:one), chat: @chat, operation: "chat", provider: "openai",
+      model: "test-model", status: "succeeded", input_tokens: 420)
+
+    get chat_path(@chat)
+    assert_select "#chat_context [role=tooltip]", text: /Context: 420 of 1k tokens \(42%\)/
+    assert_select "#chat_context button[aria-label^=?]", "Context: 420 of 1k tokens (42%)"
+    assert_select "#context_divider + #message_#{reply.id + 1}"
+    assert_select "#context_divider", text: /They asked one question/
+  end
+
+  test "the context ring shows before the first reply too" do
+    get chat_path(@chat)
+    assert_select "#chat_context [role=tooltip]", text: /Context: 0 of 1k tokens \(0%\)/
+
+    get new_chat_path
+    assert_select "#chat_context [role=tooltip]", text: /Context: empty/
+  end
+
   test "Stop is offered while a reply is being written and records the request" do
     @chat.messages.create!(role: "assistant", content: "")
     assert @chat.responding?

@@ -62,7 +62,53 @@ class ChatTest < ActiveSupport::TestCase
     assert_operator Chat.clean_title("word " * 40).length, :<=, 60
   end
 
+  test "context fill comes from the last request's tokens" do
+    assert_nil @chat.context_fill, "no reply yet"
+
+    record_usage(input_tokens: 600, cache_read_tokens: 100, output_tokens: 50)
+    assert_equal 750, @chat.context_tokens
+    assert_in_delta 0.75, @chat.context_fill
+  end
+
+  test "below the threshold nothing is summarized" do
+    record_usage(input_tokens: 100)
+    assert_not @chat.summarize_context!
+  end
+
+  test "near the limit older turns become a summary and stop being sent" do
+    old_question = @chat.messages.create!(role: :user, content: "My name is Ada.")
+    old_reply = @chat.messages.create!(role: :assistant, content: "Hi Ada!")
+    @chat.messages.create!(role: :user, content: "What's my name?")
+    record_usage(input_tokens: 800)
+
+    sent = nil
+    with_side_chat(->(text) { sent = text; "The user is Ada." }) { assert @chat.summarize_context! }
+
+    assert_includes sent, "user: My name is Ada."
+    assert_equal old_reply.id, @chat.summarized_through_id
+    assert_equal 3, @chat.messages.count, "the transcript keeps every message"
+
+    llm_messages = @chat.prepare.to_llm.messages
+    assert_equal [ "What's my name?" ], llm_messages.select { |m| m.role == :user }.map(&:content)
+    assert_includes llm_messages.find { |m| m.role == :system }.content, "The user is Ada."
+    assert_not_includes llm_messages.map(&:content), old_question.content
+  end
+
   private
+
+  def record_usage(**tokens)
+    RubyLLM::ActiveRecord::Usage.create!(owner: users(:one), chat: @chat, operation: "chat",
+      provider: "openai", model: "test-model", status: "succeeded", **tokens)
+  end
+
+  # Stands in for the model: side_chat answers with whatever +reply+ returns.
+  def with_side_chat(reply)
+    fake = Object.new
+    fake.define_singleton_method(:with_instructions) { |_| self }
+    fake.define_singleton_method(:ask) { |text| Data.define(:content).new(reply.call(text)) }
+    @chat.define_singleton_method(:side_chat) { fake }
+    yield
+  end
 
   def registered_tools
     @chat.prepare.to_llm.tools
