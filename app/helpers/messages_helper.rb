@@ -7,8 +7,7 @@ module MessagesHelper
   def markdown(text)
     return "" if text.blank?
 
-    # Newlines between tags would show as blank lines in the whitespace-pre-wrap container.
-    MARKDOWN.render(text).gsub(/>\n+</, "><").html_safe
+    MARKDOWN.render(text).html_safe
   end
 
   def default_model_display_name

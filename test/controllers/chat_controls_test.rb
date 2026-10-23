@@ -51,6 +51,11 @@ class ChatControlsTest < ActionDispatch::IntegrationTest
     assert_no_enqueued_jobs { post chat_plan_approval_path(@chat) }
   end
 
+  test "the chat page catches up after its live connection drops" do
+    get chat_path(@chat)
+    assert_select "turbo-cable-stream-source[data-controller=resync]"
+  end
+
   test "Stop is offered while a reply is being written and records the request" do
     @chat.messages.create!(role: "assistant", content: "")
     assert @chat.responding?

@@ -2,6 +2,7 @@ module Chat::Respondable
   extend ActiveSupport::Concern
 
   PLAN_APPROVED = "The plan is approved. Carry it out now."
+  STREAM_INTERVAL = 0.1 # seconds between re-rendering a streaming reply
 
   def respond_later(content = nil, files: [])
     blobs = files.map do |file|
@@ -87,12 +88,18 @@ module Chat::Respondable
   end
 
   def stream(chunk)
-    if chunk.content.present?
+    unless chunk.content.to_s.empty? # not blank?: a "\n\n" chunk separates paragraphs
       reply = messages.last
-      @streamed_text = +"" unless @streamed_reply_id == reply&.id
-      @streamed_reply_id = reply&.id
+      if @streamed_reply_id != reply&.id
+        @streamed_reply_id, @streamed_text, @streamed_at = reply&.id, +"", nil
+      end
       @streamed_text << chunk.content
-      reply&.broadcast_append_chunk(chunk.content)
+
+      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      if @streamed_at.nil? || now - @streamed_at >= STREAM_INTERVAL
+        @streamed_at = now
+        reply&.broadcast_content(@streamed_text)
+      end
     end
   end
 

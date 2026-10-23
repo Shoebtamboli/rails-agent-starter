@@ -108,10 +108,29 @@ class ChatTest < ActiveSupport::TestCase
     assert_equal "Lisbon Trip Plan", @chat.title
   end
 
-  test "streamed chunks go to the chat's page" do
+  test "new messages reach the page right away, in order" do
+    broadcasts = capture_turbo_stream_broadcasts(@chat) do
+      @chat.messages.create!(role: :user, content: "Question")
+      @chat.messages.create!(role: :assistant, content: "")
+    end
+
+    assert_equal %w[append append], broadcasts.map { |stream| stream["action"] }
+    assert_includes broadcasts.first.to_html, "Question"
+  end
+
+  test "streaming keeps chunks that are only line breaks" do
+    @chat.messages.create!(role: :assistant, content: "")
+
+    [ "## Tips", "\n\n", "Body" ].each { |text| @chat.send(:stream, Data.define(:content).new(text)) }
+    assert_equal "## Tips\n\nBody", @chat.instance_variable_get(:@streamed_text)
+  end
+
+  test "a streaming reply is shown as rendered markdown" do
     reply = @chat.messages.create!(role: :assistant, content: "")
 
-    assert_turbo_stream_broadcasts(@chat, count: 1) { reply.broadcast_append_chunk("Hi") }
+    html = capture_turbo_stream_broadcasts(@chat) { reply.broadcast_content("**Hi** <script>x</script>") }.sole.to_html
+    assert_includes html, "<strong>Hi</strong>"
+    assert_not_includes html, "<script>"
   end
 
   private

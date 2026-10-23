@@ -6,8 +6,12 @@ require_relative "test_helpers/session_test_helper"
 # Building a chat needs a configured provider. Tests never send requests.
 RubyLLM.configure { |config| config.openai_api_key ||= "test-key" }
 
+require "turbo/broadcastable/test_helper"
+
 module ActiveSupport
   class TestCase
+    include Turbo::Broadcastable::TestHelper
+
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 
