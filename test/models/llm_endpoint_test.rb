@@ -28,7 +28,35 @@ class LlmEndpointTest < ActiveSupport::TestCase
     LlmEndpoint.define_singleton_method(:all, original_all)
   end
 
+  test "sync reads each model's real capabilities from Ollama" do
+    endpoint = with_models(LlmEndpoint.find("ollama"), [ { "id" => "gemma-test" }, { "id" => "embed-test" }, { "id" => "plain-test" } ])
+    endpoint.define_singleton_method(:http) do
+      FakeHttp.new({
+        "gemma-test" => { "capabilities" => %w[completion vision], "model_info" => { "gemma3.context_length" => 131_072 } },
+        "embed-test" => { "capabilities" => %w[embedding] }
+      })
+    end
+
+    endpoint.sync!
+    RubyLLM.models.load_from_store
+
+    gemma = RubyLLM.models.find("gemma-test", provider: :openai)
+    assert_not gemma.supports?(:function_calling), "Ollama said no tools"
+    assert gemma.supports?(:vision)
+    assert_equal 131_072, gemma.context_window
+    assert_equal :embedding, RubyLLM.models.find("embed-test", provider: :openai).type, "embedding models stay out of the chat picker"
+    assert RubyLLM.models.find("plain-test", provider: :openai).supports?(:function_calling), "no details: assume tools work"
+  end
+
   private
+
+  # Answers /api/show the way Ollama does; anything unknown is a 404.
+  FakeHttp = Struct.new(:details) do
+    def post(_url, body, _headers)
+      found = details[JSON.parse(body)["model"]]
+      Struct.new(:success?, :body).new(!found.nil?, found.to_json)
+    end
+  end
 
   def with_models(endpoint, models)
     endpoint.tap { |e| e.define_singleton_method(:fetch_models) { models } }

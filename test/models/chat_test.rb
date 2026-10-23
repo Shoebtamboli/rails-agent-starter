@@ -46,6 +46,22 @@ class ChatTest < ActiveSupport::TestCase
     assert_not @chat.plan_ready?
   end
 
+  test "a model that can't call tools gets none, and the chat says so" do
+    chat = users(:one).chats.create!(model: "small-test", provider: "openai")
+    chat.update!(skill_names: [ "timekeeper" ])
+
+    assert_empty chat.prepare.to_llm.tools
+    assert chat.tools_unsupported?
+    assert_not @chat.tools_unsupported?, "test-model supports tools"
+  end
+
+  test "clean_title turns a model reply into a short title" do
+    assert_equal "Lisbon Food and History Trip", Chat.clean_title("Title: \"Lisbon Food and History Trip\"\nHope that helps!")
+    assert_equal "Azure Blob Tiers", Chat.clean_title("**Azure Blob Tiers**")
+    assert_nil Chat.clean_title("   ")
+    assert_operator Chat.clean_title("word " * 40).length, :<=, 60
+  end
+
   private
 
   def registered_tools

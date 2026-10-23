@@ -10,4 +10,18 @@
       <%= render tool_call_partial(tool_call), message: assistant, tool_call: %>
     <% end %>
   <% end %>
+
+  <% if assistant.content.present? %>
+    <div class="reply-actions ml-11 flex items-center gap-0.5">
+      <button type="button" class="reply-action" aria-label="Copy reply" title="Copy"
+              data-controller="clipboard" data-clipboard-text-value="<%= assistant.content %>" data-action="clipboard#copy">
+        <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="6.5" y="6.5" width="10" height="10" rx="2" /><path d="M13.5 6.5V5a1.5 1.5 0 00-1.5-1.5H5A1.5 1.5 0 003.5 5v7A1.5 1.5 0 005 13.5h1.5" /></svg>
+      </button>
+      <%# Only the newest reply can be regenerated; CSS hides the button on older ones. %>
+      <%= button_to regenerate_chat_path(assistant.chat_id), class: "reply-action regenerate", form_class: "regenerate-form",
+            aria: { label: "Regenerate reply" }, title: "Regenerate" do %>
+        <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a6 6 0 11-1.8-4.3M16 4v3.5h-3.5" /></svg>
+      <% end %>
+    </div>
+  <% end %>
 </div>

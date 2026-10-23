@@ -1,3 +1,6 @@
 <%= turbo_stream.replace "composer" do %>
   <%= render "chats/composer", chat: @chat, url: chat_messages_path(@chat) %>
 <% end %>
+<% if @sent %>
+  <%= turbo_stream.replace "chat_status", partial: "chats/status", locals: { chat: @chat, approvals: [], responding: true } %>
+<% end %>

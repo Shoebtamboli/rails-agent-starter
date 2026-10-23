@@ -1,6 +1,8 @@
 module ApplicationHelper
-  # Chats have no title column, so they are named after the opening message.
+  # A chat's title, or its opening message until it has one.
   def chat_title(chat)
+    return chat.title if chat.title.present?
+
     opener = chat.messages.find { |message| message.role.to_s == "user" }
     opener&.content.presence&.truncate(40) || "New chat"
   end

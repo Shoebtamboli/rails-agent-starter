@@ -4,7 +4,7 @@ class ModelSetupTest < ActionDispatch::IntegrationTest
   setup { sign_in_as users(:one) }
 
   test "with no model available, new chat shows the setup card instead of the composer" do
-    ruby_llm_models(:ollama_model).update!(unlisted_at: Time.current)
+    ruby_llm_models(:ollama_model, :no_tools_model).each { |model| model.update!(unlisted_at: Time.current) }
     RubyLLM.models.load_from_store
 
     without_server_keys do
@@ -36,6 +36,37 @@ class ModelSetupTest < ActionDispatch::IntegrationTest
   test "endpoint models are routed to their server" do
     chat = users(:one).chats.create!(model: "llama-test", provider: "openai")
     assert_equal LlmEndpoint::LOCAL["ollama"], chat.prepare.context.config.openai_api_base
+  end
+
+  test "starting a chat on a local model works without any OpenAI key" do
+    without_server_keys do
+      assert_enqueued_with(job: ChatResponseJob) do
+        post chats_path, params: { content: "hi", model: "openai:llama-test", mode: "auto" }
+      end
+
+      chat = users(:one).chats.last
+      assert_redirected_to chat_path(chat)
+      assert_equal "llama-test", chat.model_id
+      assert_equal LlmEndpoint::LOCAL["ollama"], chat.prepare.context.config.openai_api_base
+    end
+  end
+
+  test "switching an existing chat to a local model works without any OpenAI key" do
+    chat = users(:one).chats.create!(model: "test-claude", provider: "anthropic")
+
+    without_server_keys do
+      post chat_messages_path(chat), params: { content: "hi", model: "openai:llama-test" }, as: :turbo_stream
+      assert_response :success
+      assert_equal "llama-test", chat.reload.model_id
+    end
+  end
+
+  test "the chat explains when its model can't use the switched-on tools" do
+    chat = users(:one).chats.create!(model: "small-test", provider: "openai")
+    chat.update!(skill_names: [ "timekeeper" ])
+
+    get chat_path(chat)
+    assert_includes response.body, "can't use tools, so Timekeeper is off in this chat"
   end
 
   test "keys can be removed, but not another user's" do

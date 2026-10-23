@@ -10,6 +10,9 @@
   .composer-button { @apply inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800; }
   .composer-button[aria-pressed="true"] { @apply bg-red-600 text-white hover:bg-red-600; }
 
+  .reply-action { @apply grid size-7 cursor-pointer place-items-center rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200; }
+  .reply-action[data-copied] { @apply text-green-600 dark:text-green-400; }
+
   /* Popover menus open above their button (CSS anchor positioning). */
   .popover-menu {
     @apply w-72 max-h-80 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-2 text-neutral-900 shadow-lg dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100;
@@ -45,3 +48,12 @@
   .markdown blockquote { border-left-color: var(--color-neutral-600); }
   .markdown th, .markdown td { border-color: var(--color-neutral-700); }
 }
+
+/* Regenerate only on the newest reply; older replies keep their copy button. */
+.regenerate-form { display: none; }
+#messages > :last-child .regenerate-form { display: block; }
+
+/* While a reply is being written, Stop takes the send button's place. */
+.stop-button { display: none; }
+body:has(#chat_status [data-responding]) .stop-button { display: grid; }
+body:has(#chat_status [data-responding]) .send-button { display: none; }

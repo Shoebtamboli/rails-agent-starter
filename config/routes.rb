@@ -4,10 +4,14 @@ Rails.application.routes.draw do
   resource :registration, only: %i[new create]
   root "chats#new"
 
-  resources :chats, only: %i[index new create show destroy] do
+  resources :chats, only: %i[index new create show update destroy] do
     resources :messages, only: :create
     resources :approvals, only: :update
-    post :run_plan, on: :member
+    member do
+      post :run_plan
+      post :cancel
+      post :regenerate
+    end
   end
 
   get "settings", to: redirect("/settings/account"), as: :settings

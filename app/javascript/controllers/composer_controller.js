@@ -11,7 +11,7 @@ export default class extends Controller {
   submitOnEnter(event) {
     if (event.key !== "Enter" || event.shiftKey || event.isComposing) return
     event.preventDefault()
-    if (this.inputTarget.value.trim()) this.element.requestSubmit()
+    if (this.inputTarget.value.trim() && !this.responding) this.element.requestSubmit()
   }
 
   resize() {
@@ -77,9 +77,14 @@ export default class extends Controller {
     })
   }
 
+  get responding() {
+    return document.querySelector("#chat_status [data-responding]") !== null
+  }
+
   // New-chat redirects away; in a conversation the server replaces the form.
+  // Stop submits this form too, but must keep whatever the user is typing.
   reset(event) {
-    if (!event.detail.success) return
+    if (!event.detail.success || event.detail.formSubmission?.submitter?.hasAttribute("data-stop")) return
     this.inputTarget.value = ""
     this.filesTarget.value = ""
     this.showFiles()

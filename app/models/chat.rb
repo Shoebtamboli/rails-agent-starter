@@ -40,10 +40,17 @@ class Chat < ApplicationRecord
     self.mode = mode if MODES.key?(mode)
     self.skill_names = Array(skill_names).compact_blank & Skill.all.map(&:slug) unless skill_names.nil?
     self.connector_ids = user.connectors.where(id: Array(connector_ids).compact_blank).ids unless connector_ids.nil?
-    save!
 
+    # Assign rather than with_model: with_model builds the provider client from
+    # the global config, which fails for endpoint models and per-user keys.
+    # The model is resolved on save; #prepare builds the client with the right context.
     provider, model_id = model.to_s.split(":", 2)
-    with_model(model_id, provider:) if model_id.present? && [ provider, model_id ] != [ self.provider, self.model_id ]
+    if model_id.present? && [ provider, model_id ] != [ self.provider, self.model_id ]
+      self.model = model_id
+      self.provider = provider
+    end
+
+    save!
     self
   end
 
@@ -58,6 +65,48 @@ class Chat < ApplicationRecord
   # True when plan mode produced an answer the user can approve.
   def plan_ready?
     mode == "plan" && !paused_on_tools? && messages.order(:id).last&.then { |m| m.role.to_s == "assistant" && m.content.present? }
+  end
+
+  # True while a reply is being written: the newest message is an assistant
+  # placeholder that hasn't received any text yet. Lets a reloaded page
+  # still offer Stop.
+  def responding?
+    last = messages.order(:id).last
+    last&.role.to_s == "assistant" && last.content.blank? && !paused_on_tools? && last.created_at > 10.minutes.ago
+  end
+
+  # Drops everything after the last user message and asks for a new reply.
+  def regenerate!
+    last_user_message = messages.where(role: "user").order(:id).last
+    return false unless last_user_message
+
+    messages.where("id > ?", last_user_message.id).destroy_all
+    ChatResponseJob.perform_later(id)
+  end
+
+  # A throwaway RubyLLM chat on this chat's model, keys and endpoint, for side
+  # tasks like naming the chat. Nothing it does is saved to this chat.
+  def side_chat
+    load_model_into_registry
+    llm_context.chat(model: model_id, provider: provider&.to_sym)
+  end
+
+  def self.clean_title(text)
+    text.to_s.lines.first.to_s.sub(/\A\W*title\s*:\s*/i, "").delete("\"*#`").squish.truncate(60).presence
+  end
+
+  # Whether the chat's model can call tools, per the model registry. Models
+  # missing from the registry get the benefit of the doubt.
+  def supports_tools?
+    RubyLLM.models.find(model_id, provider: provider&.to_sym).supports?(:function_calling)
+  rescue RubyLLM::ModelNotFoundError
+    true
+  end
+
+  # True when skills with tools or connectors are switched on but the model
+  # can't use them, so #prepare leaves them out.
+  def tools_unsupported?
+    (skill_tools.any? || connectors.any?) && !supports_tools?
   end
 
   # Uploads the files and answers in the background.
@@ -76,6 +125,7 @@ class Chat < ApplicationRecord
     with_context(llm_context)
     with_instructions(instructions, persist: false) if instructions.present?
     with_tools(nil).with_mcp(nil)
+    return self unless supports_tools? # sending tools to such a model fails the whole request
 
     case mode
     when "plan"

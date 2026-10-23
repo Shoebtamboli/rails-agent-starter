@@ -34,7 +34,7 @@
       <h2 class="mb-2 text-sm font-medium">Busiest chats</h2>
       <%= render "usages/table", first_column: "Chat", rows: @report.by_chat.map { |row|
             chat = @chats[row[:chat_id]]
-            [ chat ? link_to(chat_title(chat), chat_path(chat), class: "hover:underline") : "Deleted chats", nil, row ] } %>
+            [ chat ? link_to(chat_title(chat), chat_path(chat), class: "hover:underline") : "Other (titles, deleted chats)", nil, row ] } %>
     </section>
   <% end %>
 

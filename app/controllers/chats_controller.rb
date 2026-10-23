@@ -1,5 +1,5 @@
 class ChatsController < ApplicationController
-  before_action :set_chat, only: %i[show destroy run_plan]
+  before_action :set_chat, only: %i[show update destroy run_plan cancel regenerate]
 
   def index
     @chats = Current.user.chats.order(created_at: :desc).includes(:messages)
@@ -19,14 +19,33 @@ class ChatsController < ApplicationController
   def create
     return redirect_to(new_chat_path, alert: "Type a message to start.") if message_content.blank?
 
-    @chat = Current.user.chats.create!
-    @chat.apply_settings(**composer_settings)
+    provider, model_id = composer_settings[:model].to_s.split(":", 2)
+    @chat = Current.user.chats.create!(model: model_id.presence, provider: provider.presence)
+    @chat.apply_settings(**composer_settings.except(:model))
     @chat.send_message(message_content, files: uploaded_files)
     redirect_to @chat
   end
 
   def show
     @approvals = @chat.paused_on_tools? ? @chat.prepare.pending_approvals : []
+    @responding = @chat.responding?
+  end
+
+  # Rename. A blank title falls back to the first message.
+  def update
+    @chat.update!(title: Chat.clean_title(params.dig(:chat, :title)))
+    redirect_to @chat
+  end
+
+  # Stop: the job notices at its next chunk and keeps what was written so far.
+  def cancel
+    @chat.cancel
+    head :no_content
+  end
+
+  def regenerate
+    @chat.regenerate! unless @chat.responding? || @chat.paused_on_tools?
+    head :no_content
   end
 
   def destroy

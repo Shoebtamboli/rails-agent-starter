@@ -1,0 +1,6 @@
+<%# locals: (chat:, active:) %>
+<li id="sidebar_chat_<%= chat.id %>">
+  <%= link_to chat_title(chat), chat_path(chat),
+      class: class_names("block truncate rounded-lg px-3 py-2 text-sm hover:bg-neutral-200/70 dark:hover:bg-neutral-800",
+                         "bg-neutral-200 dark:bg-neutral-800" => active) %>
+</li>

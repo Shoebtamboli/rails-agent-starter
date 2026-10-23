@@ -53,9 +53,17 @@
         </button>
 
         <button type="submit" aria-label="Send message"
-                class="grid size-8 shrink-0 place-items-center rounded-full bg-neutral-900 text-white hover:bg-neutral-700 disabled:opacity-40 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200">
+                class="send-button grid size-8 shrink-0 place-items-center rounded-full bg-neutral-900 text-white hover:bg-neutral-700 disabled:opacity-40 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200">
           <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5" /></svg>
         </button>
+
+        <% if chat.persisted? %>
+          <%# Submits this same form to the cancel action instead (HTML formaction). %>
+          <button type="submit" formaction="<%= cancel_chat_path(chat) %>" formmethod="post" formnovalidate data-stop aria-label="Stop responding" title="Stop"
+                  class="stop-button size-8 shrink-0 place-items-center rounded-full bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200">
+            <svg class="size-3" viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="2" fill="currentColor" /></svg>
+          </button>
+        <% end %>
       </div>
     </div>
   </div>

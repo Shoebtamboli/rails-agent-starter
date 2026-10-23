@@ -1,0 +1,79 @@
+require "test_helper"
+
+class ChatControlsTest < ActionDispatch::IntegrationTest
+  setup do
+    sign_in_as users(:one)
+    @chat = users(:one).chats.create!(model: "test-model", provider: "openai")
+    @question = @chat.messages.create!(role: "user", content: "First question")
+  end
+
+  test "renaming sets the title, and a blank name falls back to the first message" do
+    patch chat_path(@chat), params: { chat: { title: "  \"Trip ideas\"  " } }
+    assert_equal "Trip ideas", @chat.reload.title
+
+    patch chat_path(@chat), params: { chat: { title: "" } }
+    assert_nil @chat.reload.title
+    get chat_path(@chat)
+    assert_includes response.body, 'value="First question"'
+  end
+
+  test "Stop is offered while a reply is being written and records the request" do
+    @chat.messages.create!(role: "assistant", content: "")
+    assert @chat.responding?
+
+    get chat_path(@chat)
+    assert_select "#chat_status [data-responding]"
+    assert_select "button[data-stop][formaction=?]", cancel_chat_path(@chat)
+
+    post cancel_chat_path(@chat)
+    assert_response :no_content
+    assert @chat.reload.cancelled
+  end
+
+  test "regenerate replaces the last reply and keeps its usage" do
+    reply = @chat.messages.create!(role: "assistant", content: "Old answer")
+    usage = RubyLLM::ActiveRecord::Usage.create!(owner: users(:one), chat: @chat, message: reply,
+                                                 operation: "chat", provider: "openai", model: "test-model", status: "succeeded")
+
+    assert_enqueued_with(job: ChatResponseJob, args: [ @chat.id ]) do
+      post regenerate_chat_path(@chat)
+    end
+
+    assert_equal [ @question.id ], @chat.messages.pluck(:id)
+    assert RubyLLM::ActiveRecord::Usage.exists?(usage.id), "usage history survives regenerating"
+  end
+
+  test "sending flips the composer to Stop, and a second message waits for the reply" do
+    assert_enqueued_jobs 1, only: ChatResponseJob do
+      post chat_messages_path(@chat), params: { content: "Next question" }, as: :turbo_stream
+    end
+    assert_includes response.body, "data-responding"
+
+    @chat.messages.create!(role: "assistant", content: "") # the reply is now being written
+    assert_no_enqueued_jobs only: ChatResponseJob do
+      post chat_messages_path(@chat), params: { content: "Impatient follow-up" }, as: :turbo_stream
+    end
+  end
+
+  test "a chat with no reply in progress shows no Stop marker" do
+    get chat_path(@chat)
+    assert_select "#chat_status [data-responding]", count: 0
+  end
+
+  test "regenerate does nothing while a reply is still being written" do
+    @chat.messages.create!(role: "assistant", content: "")
+
+    assert_no_enqueued_jobs { post regenerate_chat_path(@chat) }
+  end
+
+  test "another user's chat can't be stopped, renamed or regenerated" do
+    other = users(:two).chats.create!(model: "test-model", provider: "openai")
+
+    post cancel_chat_path(other)
+    assert_response :not_found
+    patch chat_path(other), params: { chat: { title: "mine now" } }
+    assert_response :not_found
+    post regenerate_chat_path(other)
+    assert_response :not_found
+  end
+end

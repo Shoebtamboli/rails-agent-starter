@@ -28,3 +28,12 @@ ollama_model:
   modalities: { input: ["text"], output: ["text"] }
   pricing: {}
   metadata: { endpoint: ollama }
+
+no_tools_model:
+  model_id: small-test
+  provider: openai
+  name: small-test
+  capabilities: ["streaming"]
+  modalities: { input: ["text"], output: ["text"] }
+  pricing: {}
+  metadata: { endpoint: ollama }

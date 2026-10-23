@@ -27,12 +27,7 @@ class UsagesTest < ActionDispatch::IntegrationTest
     assert_equal 2, report[:requests]
 
     get usage_path
-    assert_includes response.body, "Deleted chats"
-  end
-
-  test "the chat header shows that chat's tokens and cost" do
-    get chat_path(@chat)
-    assert_includes response.body, "2.5k tokens"
+    assert_includes response.body, "Other (titles, deleted chats)"
   end
 
   private

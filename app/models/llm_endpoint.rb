@@ -70,24 +70,50 @@ class LlmEndpoint
 
   def fetch_models
     headers = api_key.present? ? { "Authorization" => "Bearer #{api_key}" } : {}
-    response = Faraday.new(request: { open_timeout: 1, timeout: 5 }).get("#{api_base}/models", nil, headers)
+    response = http.get("#{api_base}/models", nil, headers)
     raise Faraday::Error, "HTTP #{response.status}" unless response.success?
 
     JSON.parse(response.body).fetch("data")
   end
 
+  # What a model can do, from Ollama's /api/show. Other servers have no such
+  # endpoint (nil), and their models are assumed to handle text and tools.
+  def fetch_details(model_id)
+    response = http.post("#{api_base.delete_suffix('/').delete_suffix('/v1')}/api/show", { model: model_id }.to_json, "Content-Type" => "application/json")
+    return unless response.success?
+
+    info = JSON.parse(response.body)
+    features = Array(info["capabilities"])
+    return if features.empty?
+
+    {
+      capabilities: [ "streaming", ("function_calling" if features.include?("tools")),
+                      ("vision" if features.include?("vision")), ("reasoning" if features.include?("thinking")) ].compact,
+      modalities: { input: [ "text", ("image" if features.include?("vision")) ].compact,
+                    output: features.include?("embedding") && !features.include?("completion") ? %w[embeddings] : %w[text] },
+      context_window: info["model_info"].to_h.find { |key, _| key.end_with?(".context_length") }&.last
+    }
+  rescue Faraday::Error, JSON::ParserError
+    nil
+  end
+
   def register(model)
+    details = fetch_details(model["id"]) || {}
     record = RubyLLM::ActiveRecord::Model.find_or_initialize_by(model_id: model["id"], provider: "openai")
     record.update!(
       name: model["id"],
-      context_window: model["max_model_len"] || model["context_length"],
-      modalities: { input: %w[text], output: %w[text] },
-      capabilities: %w[streaming function_calling],
+      context_window: details[:context_window] || model["max_model_len"] || model["context_length"],
+      modalities: details[:modalities] || { input: %w[text], output: %w[text] },
+      capabilities: details[:capabilities] || %w[streaming function_calling],
       pricing: {},
       metadata: { endpoint: name },
       unlisted_at: nil
     )
     record.model_id
+  end
+
+  def http
+    @http ||= Faraday.new(request: { open_timeout: 1, timeout: 5 })
   end
 
   # ponytail: filters in Ruby to stay database-agnostic; fine for a few thousand registry rows.
