@@ -1,12 +1,10 @@
 namespace :llm do
-  desc "Register the models served by the endpoints in config/llm.yml"
+  desc "Register models from config/llm.yml endpoints and local Ollama / LM Studio"
   task sync_endpoints: :environment do
     Rails.application.eager_load! # loads RubyLLM::ActiveRecord through acts_as_chat
 
-    LlmEndpoint.all.each do |endpoint|
-      puts "#{endpoint.name}: #{endpoint.sync!.join(', ')}"
-    rescue => e
-      warn "#{endpoint.name}: #{e.message}"
+    LlmEndpoint.sync_all.each do |endpoint, count|
+      puts "#{endpoint.name} (#{endpoint.api_base}): #{count ? "#{count} models" : "not reachable"}"
     end
   end
 end

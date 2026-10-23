@@ -2,14 +2,15 @@ class ModelsController < ApplicationController
   layout "settings"
 
   def index
+    @provider_keys = Current.user.provider_keys.order(:provider)
+    @server_providers = RubyLLM::Provider.configured_providers(RubyLLM.config).map { |provider| provider.slug.to_s }
     @endpoints = LlmEndpoint.all
-    @providers = RubyLLM::Provider.configured_providers(RubyLLM.config).map(&:slug)
   end
 
   def sync
-    counts = LlmEndpoint.all.map { |endpoint| "#{endpoint.name}: #{endpoint.sync!.size}" }
-    redirect_to models_path, notice: counts.any? ? "Synced #{counts.join(', ')}." : "No endpoints in config/llm.yml."
-  rescue => error
-    redirect_to models_path, alert: error.message
+    results = LlmEndpoint.sync_all.map do |endpoint, count|
+      "#{endpoint.name}: #{count ? helpers.pluralize(count, 'model') : 'not running'}"
+    end
+    redirect_back_or_to models_path, notice: "Checked your servers — #{results.join(' · ')}."
   end
 end

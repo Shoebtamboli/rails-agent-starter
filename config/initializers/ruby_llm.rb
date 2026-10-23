@@ -1,8 +1,19 @@
+# Hosted providers people can add a key for. Server-wide keys come from
+# credentials (bin/rails credentials:edit) or ENV, e.g. `anthropic_api_key: ...`
+# or ANTHROPIC_API_KEY; users can also add their own in Settings → Models.
+# Any provider RubyLLM supports can be added here.
+Rails.application.config.x.llm_providers = {
+  "openai" => "OpenAI",
+  "anthropic" => "Anthropic",
+  "gemini" => "Google Gemini",
+  "deepseek" => "DeepSeek",
+  "mistral" => "Mistral",
+  "openrouter" => "OpenRouter",
+  "xai" => "xAI"
+}.freeze
+
 RubyLLM.configure do |config|
-  # Provider keys come from credentials (bin/rails credentials:edit) or ENV,
-  # e.g. `anthropic_api_key: ...` or ANTHROPIC_API_KEY. Add any provider
-  # RubyLLM supports to this list.
-  %w[openai anthropic gemini deepseek mistral openrouter xai].each do |provider|
+  Rails.application.config.x.llm_providers.each_key do |provider|
     key = Rails.application.credentials.dig(:"#{provider}_api_key") || ENV["#{provider.upcase}_API_KEY"]
     config.public_send(:"#{provider}_api_key=", key) if key.present?
   end

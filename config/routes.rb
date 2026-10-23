@@ -23,6 +23,8 @@ Rails.application.routes.draw do
 
     resources :skills, only: :index
 
+    resources :provider_keys, only: %i[create destroy]
+
     resources :models, only: :index do
       post :sync, on: :collection
     end

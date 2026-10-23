@@ -1,0 +1,11 @@
+<%= form_with model: ProviderKey.new, url: provider_keys_path, namespace: "provider_key", class: "flex flex-wrap items-end gap-2" do |form| %>
+  <div>
+    <%= form.label :provider, class: "field-label" %>
+    <%= form.select :provider, Rails.configuration.x.llm_providers.invert, {}, class: "field" %>
+  </div>
+  <div class="min-w-48 flex-1">
+    <%= form.label :api_key, "API key", class: "field-label" %>
+    <%= form.password_field :api_key, required: true, autocomplete: "off", placeholder: "Paste your key", class: "field" %>
+  </div>
+  <%= form.submit "Save key", class: "btn-primary cursor-pointer py-2" %>
+<% end %>

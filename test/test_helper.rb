@@ -14,6 +14,9 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
+    # RubyLLM keeps the model registry in memory; start each test from the database.
+    setup { RubyLLM.models.load_from_store }
+
     # Add more helper methods to be used by all tests here...
   end
 end

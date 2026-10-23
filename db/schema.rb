@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_23_081953) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_23_103358) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -80,6 +80,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_081953) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["chat_id"], name: "index_messages_on_chat_id"
+  end
+
+  create_table "provider_keys", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "provider", null: false
+    t.text "api_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "provider"], name: "index_provider_keys_on_user_id_and_provider", unique: true
+    t.index ["user_id"], name: "index_provider_keys_on_user_id"
   end
 
   create_table "ruby_llm_batches", force: :cascade do |t|
@@ -219,5 +229,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_23_081953) do
   add_foreign_key "chats", "users"
   add_foreign_key "connectors", "users"
   add_foreign_key "messages", "chats"
+  add_foreign_key "provider_keys", "users"
   add_foreign_key "sessions", "users"
 end

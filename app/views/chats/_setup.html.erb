@@ -1,0 +1,23 @@
+<div class="rounded-3xl border border-neutral-300 p-6 dark:border-neutral-600">
+  <h2 class="text-base font-semibold">Connect a model to start</h2>
+  <p class="mt-1 text-sm text-neutral-500">Pick whichever is quickest for you. You can add more later in Settings → Models.</p>
+
+  <div class="mt-6 space-y-6">
+    <section>
+      <h3 class="text-sm font-medium">Use an API key</h3>
+      <p class="mt-1 mb-3 text-xs text-neutral-500">Stored encrypted and used only for your chats.</p>
+      <%= render "provider_keys/form" %>
+    </section>
+
+    <section class="border-t border-neutral-200 pt-6 dark:border-neutral-700">
+      <h3 class="text-sm font-medium">Or run a model on this computer</h3>
+      <p class="mt-1 text-xs text-neutral-500">
+        Free, no key needed. Install <%= link_to "Ollama", "https://ollama.com", target: "_blank", rel: "noopener", class: "underline" %>
+        and run <code class="code">ollama pull llama3.2</code>, or start the local server in
+        <%= link_to "LM Studio", "https://lmstudio.ai", target: "_blank", rel: "noopener", class: "underline" %>.
+        It's picked up automatically.
+      </p>
+      <%= button_to "Check again", sync_models_path, class: "btn-secondary mt-3" %>
+    </section>
+  </div>
+</div>

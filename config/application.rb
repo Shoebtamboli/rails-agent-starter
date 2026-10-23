@@ -20,6 +20,9 @@ module RailsAgentStarter
     # to open a production app, or create users with `bin/rails runner`.
     config.x.allow_signups = ENV.fetch("ALLOW_SIGNUPS") { Rails.env.production? ? "false" : "true" } == "true"
 
+    # Look for Ollama and LM Studio on this machine when nobody has a model yet.
+    config.x.detect_local_models = !Rails.env.test?
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

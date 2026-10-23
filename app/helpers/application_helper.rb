@@ -20,7 +20,8 @@ module ApplicationHelper
   def grouped_model_options(selected)
     allowed = Array(Rails.application.config_for(:llm)[:models])
     endpoints = LlmEndpoint.all.map(&:name)
-    providers = RubyLLM::Provider.configured_providers(RubyLLM.config).map { |provider| provider.slug.to_s }
+    providers = RubyLLM::Provider.configured_providers(RubyLLM.config).map { |provider| provider.slug.to_s } |
+                Current.user.provider_keys.pluck(:provider)
 
     groups = RubyLLM.models.chat_models.all.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |model, grouped|
       value = "#{model.provider}:#{model.id}"

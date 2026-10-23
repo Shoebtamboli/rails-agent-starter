@@ -7,6 +7,13 @@ class ChatsController < ApplicationController
 
   def new
     @chat = Current.user.chats.new
+    @model_options = helpers.grouped_model_options(nil)
+
+    # Nothing to pick yet: look for Ollama / LM Studio before showing setup.
+    if @model_options.blank? && Rails.configuration.x.detect_local_models
+      LlmEndpoint.sync_all(local_only: true)
+      @model_options = helpers.grouped_model_options(nil)
+    end
   end
 
   def create

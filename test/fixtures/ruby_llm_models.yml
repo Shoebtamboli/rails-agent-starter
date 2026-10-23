@@ -10,3 +10,21 @@ test_model:
   modalities: { input: ["text"], output: ["text"] }
   pricing: {}
   metadata: {}
+
+anthropic_model:
+  model_id: test-claude
+  provider: anthropic
+  name: Test Claude
+  capabilities: ["function_calling", "streaming"]
+  modalities: { input: ["text"], output: ["text"] }
+  pricing: {}
+  metadata: {}
+
+ollama_model:
+  model_id: llama-test
+  provider: openai
+  name: llama-test
+  capabilities: ["streaming"]
+  modalities: { input: ["text"], output: ["text"] }
+  pricing: {}
+  metadata: { endpoint: ollama }

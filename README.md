@@ -20,20 +20,14 @@ git clone <this repo> my_app && cd my_app
 bin/setup
 ```
 
-`bin/setup` installs gems, creates the database, loads the model registry, and starts the server at http://localhost:3000. Create an account there; sign-ups are open in development.
+`bin/setup` installs gems, creates the database, loads the model registry, and starts the server at http://localhost:3000. Sign in with the development account in `db/seeds.rb`, or create one (sign-ups are open in development).
 
-Then give it a model. Add a provider key to credentials:
+Then connect a model. The new-chat page walks you through it; no restart needed:
 
-```bash
-bin/rails credentials:edit
-```
+- **Paste an API key** (OpenAI, Anthropic, Gemini, DeepSeek, Mistral, OpenRouter, xAI). It's stored encrypted and used only for your chats.
+- **Or run a model locally.** Start [Ollama](https://ollama.com) (`ollama pull llama3.2`) or LM Studio's server, and the app finds it.
 
-```yaml
-anthropic_api_key: sk-ant-...
-openai_api_key: sk-...
-```
-
-…or use environment variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, …). Restart `bin/dev`, and the model picker lists every chat model from providers that have a key.
+To give everyone a model, set server-wide keys instead, in `bin/rails credentials:edit` (`anthropic_api_key: ...`) or environment variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, …), then restart.
 
 ## Models — `config/llm.yml`
 
@@ -59,7 +53,15 @@ After adding endpoints, register their models:
 bin/rails llm:sync_endpoints
 ```
 
-Endpoint models show up in the picker under the endpoint's name. Requests go through `/v1/chat/completions`, which every common local server implements. Providers not listed in `config/initializers/ruby_llm.rb` can be added there.
+Endpoint models show up in the picker under the endpoint's name, and requests go through `/v1/chat/completions`, which every common local server implements. Models a server stops listing are hidden from the picker on the next sync.
+
+**Where models come from**, in order of precedence for a chat:
+
+1. **The user's own keys** (Settings → Models), applied through a RubyLLM context, so they never leak into other users' chats.
+2. **Server-wide keys** from credentials or ENV. The provider list lives in `config/initializers/ruby_llm.rb`; add any provider RubyLLM supports.
+3. **Endpoints**: yours from `config/llm.yml`, plus Ollama (`localhost:11434`) and LM Studio (`localhost:1234`), which are always checked. Point them elsewhere with `OLLAMA_API_BASE` / `LM_STUDIO_API_BASE`, e.g. from a container.
+
+Local servers are detected when someone opens a new chat with no models available, from **Check servers** in Settings → Models, and by `bin/rails llm:sync_endpoints`. RubyLLM caches the model registry in memory per process, so a sync reloads it, and `Chat#prepare` reloads it in the job worker if a chat's model isn't there yet.
 
 ## Accounts
 

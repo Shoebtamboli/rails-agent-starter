@@ -72,7 +72,8 @@ class Chat < ApplicationRecord
   # RubyLLM, so they are rebuilt from the chat's settings before every run
   # and before reading pending approvals.
   def prepare
-    with_context(endpoint&.context)
+    load_model_into_registry
+    with_context(llm_context)
     with_instructions(instructions, persist: false) if instructions.present?
     with_tools(nil).with_mcp(nil)
 
@@ -90,6 +91,25 @@ class Chat < ApplicationRecord
   end
 
   private
+
+  # The user's own API keys override server-wide ones, and endpoint models
+  # point the OpenAI provider at their server.
+  def llm_context
+    keys = user.provider_keys.to_a
+    RubyLLM.context do |config|
+      keys.each { |key| config.public_send(:"#{key.provider}_api_key=", key.api_key) }
+      endpoint&.configure(config)
+    end
+  end
+
+  # RubyLLM caches the model registry per process, so a model registered by
+  # another process (say, a local server detected by the web app) is missing
+  # here until the registry is reloaded.
+  def load_model_into_registry
+    RubyLLM.models.find(model_id, provider: provider&.to_sym)
+  rescue RubyLLM::ModelNotFoundError
+    RubyLLM.models.load_from_store
+  end
 
   def instructions
     [ *skills.map(&:instructions), (PLAN_INSTRUCTIONS if mode == "plan") ].compact.join("\n\n")

@@ -3,6 +3,10 @@
 <div class="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-10">
   <div class="w-full max-w-3xl">
     <h1 class="mb-8 text-center text-2xl font-semibold">What's on your mind?</h1>
-    <%= render "chats/composer", chat: @chat, url: chats_path %>
+    <% if @model_options.blank? %>
+      <%= render "chats/setup" %>
+    <% else %>
+      <%= render "chats/composer", chat: @chat, url: chats_path %>
+    <% end %>
   </div>
 </div>

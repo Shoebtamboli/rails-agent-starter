@@ -3,6 +3,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :chats, dependent: :destroy
   has_many :connectors, dependent: :destroy
+  has_many :provider_keys, dependent: :destroy
   has_many :ruby_llm_usages, as: :owner, class_name: "RubyLLM::ActiveRecord::Usage", dependent: :delete_all
 
   validates :email_address, presence: true, uniqueness: true
