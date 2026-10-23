@@ -29,4 +29,13 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_equal "plan", chat.reload.mode
     assert_equal [ "concise" ], chat.skill_names
   end
+
+  test "starter prompts show on a new chat, not inside a conversation" do
+    get new_chat_path
+    assert_includes response.body, "Plan a three-day trip"
+
+    chat = users(:one).chats.create!(model: "test-model", provider: "openai")
+    get chat_path(chat)
+    assert_not_includes response.body, "Plan a three-day trip"
+  end
 end

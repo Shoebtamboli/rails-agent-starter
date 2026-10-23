@@ -9,6 +9,7 @@ A starter for AI agent apps on Rails 8 and [RubyLLM](https://rubyllm.com) 2.1: a
 - **Accounts**: sign-up, sign-in and password reset (Rails 8 built-in auth). Chats and connectors belong to the user who created them.
 - **Settings**: account (email, password, devices, delete), usage, connectors, skills and models, under the account menu at the bottom of the sidebar.
 - **Usage**: tokens and cost per model and per chat, so users see what they spend.
+- **Starter prompts** that show each feature in one click, and a ready-made docs connector that needs no account.
 - **Attachments, voice input, streaming replies, markdown**, light and dark themes, works on mobile.
 
 ## Quick start
@@ -83,6 +84,23 @@ Built on Rails 8's authentication generator, with no extra gems: users, database
 **Settings → Usage** shows requests, input and output tokens, and cost for the last 30 days or all time, broken down by model and by chat. Each chat's header shows its own totals.
 
 It reads RubyLLM's usage ledger (`ruby_llm_usages`), which stores one row for every provider request, including tool-call rounds, retries and failed attempts. `ChatResponseJob` runs inside `RubyLLM.with_usage_owner(chat.user)`, so every row is attributed to a user. Deleting a chat keeps its usage rows, so totals never shrink. Costs come from RubyLLM's published prices; models without one, like your own endpoints, show — rather than $0. To bill users or enforce limits, query `user.ruby_llm_usages`; `UsageReport` in `app/models` shows how to sum it.
+
+## Starter prompts and connectors — `config/starter.yml`
+
+What a brand-new user starts with:
+
+- **Connectors** added to every new account. The default is Microsoft Learn's public MCP server: no account needed, and its three tools are read-only, so they also work in Plan mode.
+- **Suggestions** under an empty chat. Clicking one fills in the message *and* its settings (skills, connectors, mode, or opens the file picker) without sending it. A suggestion is hidden when a skill or connector it needs isn't available.
+
+```yaml
+prompts:
+  - title: Plan a three-day trip
+    feature: Plan mode
+    prompt: Plan a three-day trip to Lisbon for someone who likes food and history.
+    mode: plan
+```
+
+Replace them with suggestions for your own app's skills and tools.
 
 ## Modes
 

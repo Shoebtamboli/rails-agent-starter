@@ -1,0 +1,35 @@
+# What a brand-new user starts with. Replace these with your own app's.
+shared:
+  # Added to every new account. Must be public (no token) MCP servers.
+  connectors:
+    - name: Microsoft Learn
+      url: https://learn.microsoft.com/api/mcp
+
+  # Suggestions under an empty chat. Clicking one fills in the message and
+  # its settings; nothing is sent until the user does. A suggestion is hidden
+  # when a skill or connector it needs isn't available.
+  #   feature:    short label shown under the title
+  #   skills:     skill folder names in app/skills
+  #   connectors: connector names
+  #   mode:       auto, manual or plan
+  #   attach:     true opens the file picker
+  prompts:
+    - title: What time is it in Tokyo?
+      feature: Skill with a tool
+      prompt: What time is it in Tokyo right now, and what day of the week?
+      skills: [timekeeper]
+
+    - title: Plan a three-day trip
+      feature: Plan mode
+      prompt: Plan a three-day trip to Lisbon for someone who likes food and history.
+      mode: plan
+
+    - title: Ask the Microsoft docs
+      feature: Connector
+      prompt: Using Microsoft Learn, explain the difference between the hot, cool and archive tiers in Azure Blob Storage.
+      connectors: [Microsoft Learn]
+
+    - title: Summarize a file
+      feature: Attachment
+      prompt: Summarize the attached file in five bullet points.
+      attach: true

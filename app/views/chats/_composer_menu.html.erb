@@ -1,7 +1,7 @@
 <%# locals: (id:, label:, field:, options:, selected:, empty:, manage:) %>
 <button type="button" popovertarget="<%= id %>" class="composer-button gap-1 px-2.5 text-xs" style="anchor-name: --<%= id %>">
   <%= label %>
-  <span data-count-for="<%= id %>" class="<%= class_names("rounded-full bg-neutral-900 px-1.5 text-[10px] text-white dark:bg-white dark:text-neutral-900", hidden: selected.empty?) %>"><%= selected.size %></span>
+  <span data-count-for="<%= id %>" <%= "hidden" if selected.empty? %> class="rounded-full bg-neutral-900 px-1.5 text-[10px] text-white dark:bg-white dark:text-neutral-900"><%= selected.size %></span>
 </button>
 
 <div id="<%= id %>" popover class="popover-menu" style="position-anchor: --<%= id %>" data-action="change->composer#count">

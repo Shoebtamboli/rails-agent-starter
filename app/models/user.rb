@@ -9,5 +9,11 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true
   validates :password, length: { minimum: 10 }, allow_nil: true
 
+  # Starter connectors from config/starter.yml. A bad entry is skipped
+  # rather than blocking sign-up.
+  after_create do
+    Array(Rails.application.config_for(:starter)[:connectors]).each { |attributes| connectors.create(attributes) }
+  end
+
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 end

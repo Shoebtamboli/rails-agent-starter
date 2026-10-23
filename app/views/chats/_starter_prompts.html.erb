@@ -1,0 +1,16 @@
+<%# locals: (prompts:) %>
+<div class="mt-4 grid gap-2 sm:grid-cols-2">
+  <% prompts.each do |suggestion| %>
+    <button type="button"
+            class="rounded-2xl border border-neutral-200 px-4 py-3 text-left hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-900"
+            data-action="composer#suggest"
+            data-composer-prompt-param="<%= suggestion.prompt %>"
+            data-composer-skills-param="<%= suggestion.skills.to_json %>"
+            data-composer-connectors-param="<%= suggestion.connector_ids.map(&:to_s).to_json %>"
+            data-composer-mode-param="<%= suggestion.mode %>"
+            data-composer-attach-param="<%= suggestion.attach %>">
+      <span class="block text-sm font-medium"><%= suggestion.title %></span>
+      <% if suggestion.feature.present? %><span class="mt-0.5 block text-xs text-neutral-500"><%= suggestion.feature %></span><% end %>
+    </button>
+  <% end %>
+</div>

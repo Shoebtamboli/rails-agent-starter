@@ -59,4 +59,8 @@
       </div>
     </div>
   </div>
+
+  <% if chat.new_record? && (prompts = StarterPrompt.for(chat.user)).any? %>
+    <%= render "chats/starter_prompts", prompts: %>
+  <% end %>
 <% end %>

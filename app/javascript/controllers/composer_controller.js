@@ -46,11 +46,35 @@ export default class extends Controller {
 
   // Updates the count badge on a Skills/Connectors button.
   count(event) {
-    const menu = event.currentTarget
+    this.updateCount(event.currentTarget)
+  }
+
+  updateCount(menu) {
     const badge = this.element.querySelector(`[data-count-for="${menu.id}"]`)
     const checked = menu.querySelectorAll("input[type=checkbox]:checked").length
     badge.textContent = checked
     badge.hidden = checked === 0
+  }
+
+  // A starter prompt: fills in the message and its settings, but doesn't send.
+  suggest({ params: { prompt, skills = [], connectors = [], mode = "auto", attach = false } }) {
+    this.inputTarget.value = prompt
+    this.check("skill_names[]", skills)
+    this.check("connector_ids[]", connectors)
+
+    const modeInput = this.element.querySelector(`input[name="mode"][value="${mode}"]`)
+    if (modeInput) modeInput.checked = true
+
+    this.element.querySelectorAll("[popover]").forEach((menu) => this.updateCount(menu))
+    this.resize()
+    this.inputTarget.focus()
+    if (attach) this.filesTarget.click()
+  }
+
+  check(name, values) {
+    this.element.querySelectorAll(`input[type=checkbox][name="${name}"]`).forEach((box) => {
+      box.checked = values.map(String).includes(box.value)
+    })
   }
 
   // New-chat redirects away; in a conversation the server replaces the form.
