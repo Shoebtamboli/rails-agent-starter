@@ -22,7 +22,7 @@ class ApplicationController < ActionController::Base
   end
 
   def composer_settings
-    params.permit(:model, :mode, skill_names: [], connector_ids: []).to_h.symbolize_keys
+    params.permit(:model, :mode, :web_search, skill_names: [], connector_ids: []).to_h.symbolize_keys
   end
 
   # Only real uploads within the size limit. A String here would let a client

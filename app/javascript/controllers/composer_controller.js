@@ -1,10 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "files", "chips"]
+  static targets = ["input", "files", "chips", "model", "webSearch"]
 
   connect() {
     this.resize()
+    this.updateWebSearch()
+  }
+
+  // The Search toggle only appears for models whose provider offers web search.
+  updateWebSearch() {
+    if (!this.hasModelTarget || !this.hasWebSearchTarget) return
+    this.webSearchTarget.hidden = this.modelTarget.selectedOptions[0]?.dataset.webSearch !== "true"
   }
 
   // Enter sends, Shift+Enter adds a line. Ignored while an IME is composing.

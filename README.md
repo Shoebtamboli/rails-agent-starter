@@ -10,6 +10,7 @@ A starter for AI agent apps on Rails 8 and [RubyLLM](https://rubyllm.com) 2.1: a
 - **Settings**: account (email, password, devices, delete), usage, connectors, skills and models, under the account menu at the bottom of the sidebar.
 - **Usage**: tokens and cost per model and per chat, so users see what they spend.
 - **Starter prompts** that show each feature in one click, and a ready-made docs connector that needs no account.
+- **Web search**: a Search toggle in the composer for models whose provider offers hosted search (Anthropic, OpenAI, Gemini, xAI, OpenRouter), with the sources shown under the reply.
 - **Chat controls**: Stop a reply mid-stream (what was written is kept), copy or regenerate replies, rename chats, and automatic titles after the first reply (`auto_title` in `config/llm.yml`; one short extra request to the chat's model).
 - **Attachments, voice input, streaming replies, markdown**, light and dark themes, works on mobile.
 
@@ -85,6 +86,12 @@ Built on Rails 8's authentication generator, with no extra gems: users, database
 **Settings → Usage** shows requests, input and output tokens, and cost for the last 30 days or all time, broken down by model and by chat.
 
 It reads RubyLLM's usage ledger (`ruby_llm_usages`), which stores one row for every provider request, including tool-call rounds, retries and failed attempts. `ChatResponseJob` runs inside `RubyLLM.with_usage_owner(chat.user)`, so every row is attributed to a user. Deleting a chat keeps its usage rows, so totals never shrink. Costs come from RubyLLM's published prices; models without one, like your own endpoints, show — rather than $0. To bill users or enforce limits, query `user.ruby_llm_usages`; `UsageReport` in `app/models` shows how to sum it.
+
+## Web search
+
+The composer's **Search** toggle appears only when the selected model can search the web through its provider (`chat.with_provider_tools(:web_search)`). Support depends on the provider's protocol, not the model, so `WebSearch.supported?` in `app/models/web_search.rb` asks the protocol RubyLLM would use. Today that covers Anthropic, OpenAI, Gemini, xAI and OpenRouter, while Mistral, DeepSeek and your own servers have no hosted search. Sources the model cites show as links under its reply.
+
+The search runs at the provider, so it's never paused by Manual mode, and the provider bills it separately from tokens.
 
 ## Starter prompts and connectors — `config/starter.yml`
 

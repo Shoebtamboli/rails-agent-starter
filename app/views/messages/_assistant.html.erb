@@ -11,6 +11,16 @@
     <% end %>
   <% end %>
 
+  <%# Sources from web search. Only http(s) links: the URLs come from outside the app. %>
+  <% if (sources = assistant.citations.select { |c| c.url.to_s.match?(%r{\Ahttps?://}i) }.uniq(&:url)).any? %>
+    <div class="ml-11 flex flex-wrap gap-1.5">
+      <% sources.first(8).each do |source| %>
+        <%= link_to source.title.presence || source.url, source.url, target: "_blank", rel: "noopener",
+              title: source.url, class: "max-w-56 truncate rounded-full border border-neutral-200 px-2.5 py-0.5 text-xs text-neutral-600 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800" %>
+      <% end %>
+    </div>
+  <% end %>
+
   <% if assistant.content.present? %>
     <div class="reply-actions ml-11 flex items-center gap-0.5">
       <button type="button" class="reply-action" aria-label="Copy reply" title="Copy"

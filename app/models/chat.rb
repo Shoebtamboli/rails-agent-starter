@@ -36,8 +36,9 @@ class Chat < ApplicationRecord
   end
 
   # Applies the composer's settings. Unknown skills and connectors are dropped.
-  def apply_settings(model: nil, mode: nil, skill_names: nil, connector_ids: nil)
+  def apply_settings(model: nil, mode: nil, skill_names: nil, connector_ids: nil, web_search: nil)
     self.mode = mode if MODES.key?(mode)
+    self.web_search = ActiveModel::Type::Boolean.new.cast(web_search) unless web_search.nil?
     self.skill_names = Array(skill_names).compact_blank & Skill.all.map(&:slug) unless skill_names.nil?
     self.connector_ids = user.connectors.where(id: Array(connector_ids).compact_blank).ids unless connector_ids.nil?
 
@@ -103,6 +104,12 @@ class Chat < ApplicationRecord
     true
   end
 
+  def supports_web_search?
+    WebSearch.supported?(RubyLLM.models.find(model_id, provider: provider&.to_sym))
+  rescue RubyLLM::ModelNotFoundError
+    false
+  end
+
   # True when skills with tools or connectors are switched on but the model
   # can't use them, so #prepare leaves them out.
   def tools_unsupported?
@@ -124,7 +131,10 @@ class Chat < ApplicationRecord
     load_model_into_registry
     with_context(llm_context)
     with_instructions(instructions, persist: false) if instructions.present?
-    with_tools(nil).with_mcp(nil)
+    with_tools(nil).with_mcp(nil).with_provider_tools(nil)
+    # Hosted search runs at the provider: no approval step, and read-only, so
+    # it stays on in every mode.
+    with_provider_tools(:web_search) if web_search? && supports_web_search?
     return self unless supports_tools? # sending tools to such a model fails the whole request
 
     case mode

@@ -69,6 +69,27 @@ class ModelSetupTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "can't use tools, so Timekeeper is off in this chat"
   end
 
+  test "the model picker marks which models can search the web" do
+    users(:one).provider_keys.create!(provider: "anthropic", api_key: "sk-ant-test")
+    get new_chat_path
+
+    assert_select "option[value='anthropic:test-claude'][data-web-search='true']"
+    assert_select "option[value='openai:llama-test'][data-web-search='false']"
+  end
+
+  test "search results show as source links, never as script links" do
+    chat = users(:one).chats.create!(model: "test-claude", provider: "anthropic")
+    chat.messages.create!(role: "user", content: "Latest Rails?")
+    chat.messages.create!(role: "assistant", content: "Rails 8.1 is out.", citations: [
+      { "url" => "https://rubyonrails.org/blog", "title" => "Rails blog" },
+      { "url" => "javascript:alert(1)", "title" => "Sneaky" }
+    ])
+
+    get chat_path(chat)
+    assert_select "a[href='https://rubyonrails.org/blog']", text: "Rails blog"
+    assert_not_includes response.body, "javascript:alert"
+  end
+
   test "keys can be removed, but not another user's" do
     other = users(:two).provider_keys.create!(provider: "openai", api_key: "theirs")
     delete provider_key_path(other)

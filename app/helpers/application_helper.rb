@@ -30,9 +30,9 @@ module ApplicationHelper
       endpoint = model.metadata.to_h.with_indifferent_access[:endpoint]
 
       if endpoint
-        grouped[endpoint] << [ model.id, value ] if endpoints.include?(endpoint)
+        grouped[endpoint] << [ model.id, value, { data: { web_search: false } } ] if endpoints.include?(endpoint)
       elsif allowed.any? ? allowed.include?(value) : providers.include?(model.provider.to_s)
-        grouped[model.provider.to_s.titleize] << [ model.name || model.id, value ]
+        grouped[model.provider.to_s.titleize] << [ model.name || model.id, value, { data: { web_search: WebSearch.supported?(model) } } ]
       end
     end
 
