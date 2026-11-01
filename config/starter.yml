@@ -14,11 +14,6 @@ shared:
   #   mode:       auto, manual or plan
   #   attach:     true opens the file picker
   prompts:
-    - title: What time is it in Tokyo?
-      feature: Skill with a tool
-      prompt: What time is it in Tokyo right now, and what day of the week?
-      skills: [timekeeper]
-
     - title: Plan a three-day trip
       feature: Plan mode
       prompt: Plan a three-day trip to Lisbon for someone who likes food and history.

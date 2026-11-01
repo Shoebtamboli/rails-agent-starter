@@ -1,11 +1,11 @@
 # A folder in app/skills with a SKILL.md: YAML frontmatter (name, description, tools), then instructions.
 class Skill
-  ROOT = Rails.root.join("app/skills")
+  cattr_accessor :root, default: Rails.root.join("app/skills")
 
   attr_reader :slug, :name, :description, :instructions, :tool_names
 
   def self.all
-    Dir[ROOT.join("*/SKILL.md")].sort.map { |path| load(path) }
+    Dir[root.join("*/SKILL.md")].sort.map { |path| load(path) }
   end
 
   def self.where(slugs)

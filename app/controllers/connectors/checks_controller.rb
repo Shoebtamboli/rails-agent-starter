@@ -2,8 +2,8 @@ class Connectors::ChecksController < ApplicationController
   before_action :set_connector
 
   def create
-    tools = @connector.mcp.tools
-    redirect_to connectors_path, notice: "#{@connector.name}: #{helpers.pluralize(tools.size, 'tool')} — #{tools.map(&:name).first(8).join(', ')}"
+    @connector.refresh_tools
+    redirect_to connectors_path, notice: "#{@connector.name} is working: #{helpers.pluralize(@connector.tool_names.size, 'tool')}."
   rescue => error
     redirect_to connectors_path, alert: "#{@connector.name}: #{error.message}"
   end

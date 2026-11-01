@@ -18,6 +18,8 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
+    Skill.root = Rails.root.join("test/fixtures/skills")
+
     # RubyLLM keeps the model registry in memory; start each test from the database.
     setup { RubyLLM.models.load_from_store }
 

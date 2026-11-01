@@ -15,10 +15,9 @@ class StarterPromptTest < ActiveSupport::TestCase
     assert_equal [ connector.id ], suggestion.connector_ids
   end
 
-  test "suggestions carry their skills, mode and attachment flag" do
+  test "suggestions carry their mode and attachment flag" do
     prompts = StarterPrompt.for(users(:one)).index_by(&:title)
 
-    assert_equal [ "timekeeper" ], prompts["What time is it in Tokyo?"].skills
     assert_equal "plan", prompts["Plan a three-day trip"].mode
     assert_equal "auto", prompts["Summarize a file"].mode
     assert prompts["Summarize a file"].attach
