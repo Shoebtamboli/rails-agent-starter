@@ -1,5 +1,7 @@
 class ChatsController < ApplicationController
   before_action :set_chat, only: %i[show update destroy]
+  rate_limit to: Rails.application.config_for(:llm)[:messages_per_minute], within: 1.minute, by: -> { Current.user.id }, only: :create,
+    with: -> { redirect_back_or_to root_path, alert: "You're sending messages too quickly. Wait a minute and try again." }
 
   def index
     @chats = Current.user.chats.order(created_at: :desc).includes(:messages)

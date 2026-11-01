@@ -1,5 +1,5 @@
-<%# locals: (error:) %>
+<%# locals: (error:, title: "Something went wrong") %>
 <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 dark:border-red-900/50 dark:bg-red-950/40">
-  <p class="mb-1 text-xs font-medium text-red-700 dark:text-red-400">Something went wrong</p>
+  <p class="mb-1 text-xs font-medium text-red-700 dark:text-red-400"><%= title %></p>
   <p class="text-sm whitespace-pre-wrap text-red-800 dark:text-red-300"><%= error.message.truncate(600) %></p>
 </div>

@@ -6,6 +6,11 @@
     <svg class="mt-px size-3.5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="7.5" /><path d="M10 9v4.5M10 6.5v.01" /></svg>
     <span><span class="font-mono"><%= chat.model_id %></span> can't use tools, so <%= switched_off.to_sentence %> <%= switched_off.many? ? "are" : "is" %> off in this chat. Pick a model that supports tools to use <%= switched_off.many? ? "them" : "it" %>.</span>
   </p>
+<% end %><% if chat.persisted? && chat.over_budget? %>
+  <p class="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+    You've reached this month's <%= number_to_currency(chat.user.monthly_budget) %> limit for <span class="font-mono"><%= chat.model_id %></span>.
+    It resets on <%= Date.current.next_month.beginning_of_month.to_fs(:long) %>. <%= link_to "Add your own key", models_path, class: "underline" %> to keep going.
+  </p>
 <% end %><% if responding %><span data-responding hidden></span><% elsif approvals.any? %>
   <div class="space-y-2 rounded-2xl border border-neutral-300 p-3 dark:border-neutral-600">
     <p class="px-1 text-sm font-medium">Waiting for your approval</p>

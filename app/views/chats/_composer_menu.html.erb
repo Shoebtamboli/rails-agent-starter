@@ -12,7 +12,7 @@
         <input type="checkbox" name="<%= field %>" value="<%= value %>" <%= "checked" if selected.include?(value) %> class="mt-0.5 rounded">
         <span class="min-w-0">
           <span class="block text-sm"><%= name %></span>
-          <% if detail.present? %><span class="line-clamp-3 block text-xs text-neutral-500"><%= detail %></span><% end %>
+          <% if detail.present? %><span class="block truncate text-xs text-neutral-500"><%= detail %></span><% end %>
         </span>
       </label>
     <% end %>

@@ -10,6 +10,13 @@ shared:
   #  - anthropic:claude-sonnet-5
   #  - openai:gpt-5.6
 
+  # Spending cap per user per calendar month, in US dollars, on your server-wide
+  # keys. A user's own keys and your own endpoints don't count. Blank: no cap.
+  monthly_budget: <%= ENV.fetch("LLM_MONTHLY_BUDGET") { 10 if Rails.env.production? } %>
+
+  # Messages one user may send per minute.
+  messages_per_minute: 20
+
   # When a chat's last request filled this share of the model's context
   # window, older messages are summarized before the next one is sent.
   summarize_at: 0.75

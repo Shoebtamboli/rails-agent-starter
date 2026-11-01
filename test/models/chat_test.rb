@@ -118,6 +118,37 @@ class ChatTest < ActiveSupport::TestCase
     assert_includes broadcasts.first.to_html, "Question"
   end
 
+  test "the monthly budget counts only spending on the app's keys this month" do
+    with_budget(10) do
+      record_usage(input_tokens: 1, total_cost: 6, created_at: 1.month.ago)
+      record_usage(input_tokens: 1, total_cost: 9.5)
+      assert_not @chat.over_budget?
+
+      record_usage(input_tokens: 1, total_cost: 0.5)
+      assert @chat.over_budget?
+
+      users(:one).provider_keys.create!(provider: "openai", api_key: "sk-test-own")
+      assert_not @chat.over_budget?, "the user's own key isn't the app's money"
+    end
+  end
+
+  test "over budget, the reply is refused with a message instead of calling the model" do
+    record_usage(input_tokens: 1, total_cost: 12)
+
+    with_budget(10) do
+      html = capture_turbo_stream_broadcasts(@chat) { @chat.respond("Hello") }.map(&:to_html).join
+      assert_includes html, "Monthly limit reached"
+    end
+    assert_empty @chat.messages, "nothing was sent"
+  end
+
+  test "a failed reply shows the error in the chat" do
+    @chat.define_singleton_method(:prepare) { raise RubyLLM::Error, "The model server is down" }
+
+    html = capture_turbo_stream_broadcasts(@chat) { @chat.respond("Hello") }.map(&:to_html).join
+    assert_includes html, "The model server is down"
+  end
+
   test "streaming keeps chunks that are only line breaks" do
     @chat.messages.create!(role: :assistant, content: "")
 
@@ -135,9 +166,15 @@ class ChatTest < ActiveSupport::TestCase
 
   private
 
-  def record_usage(**tokens)
+  def record_usage(**attributes)
     RubyLLM::ActiveRecord::Usage.create!(owner: users(:one), chat: @chat, operation: "chat",
-      provider: "openai", model: "test-model", status: "succeeded", **tokens)
+      provider: "openai", model: "test-model", status: "succeeded", **attributes)
+  end
+
+  def with_budget(dollars)
+    users(:one).define_singleton_method(:monthly_budget) { dollars.to_d }
+    @chat.user.define_singleton_method(:monthly_budget) { dollars.to_d }
+    yield
   end
 
   # Stands in for the model: side_chat answers with whatever +reply+ returns.

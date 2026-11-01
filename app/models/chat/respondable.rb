@@ -1,6 +1,8 @@
 module Chat::Respondable
   extend ActiveSupport::Concern
 
+  class BudgetExceeded < StandardError; end
+
   PLAN_APPROVED = "The plan is approved. Carry it out now."
   STREAM_INTERVAL = 0.1 # seconds between re-rendering a streaming reply
 
@@ -13,6 +15,8 @@ module Chat::Respondable
 
   # Without +content+ it continues the chat: after approvals, or to regenerate a reply.
   def respond(content = nil, attachment_ids = [])
+    raise BudgetExceeded, budget_exceeded_message if over_budget?
+
     update_column(:cancelled, false) # a Stop that arrived after the previous reply
     broadcast_status(responding: true)
 
@@ -28,11 +32,13 @@ module Chat::Respondable
     end
 
     generate_title_later
+  rescue BudgetExceeded => error
+    broadcast_error(error, title: "Monthly limit reached")
   rescue RubyLLM::CancelledError
     add_message(role: :assistant, content: @streamed_text) if @streamed_text.present?
   rescue => error
     Rails.error.report(error)
-    broadcast_append_to self, target: "messages", partial: "chats/error", locals: { error: }
+    broadcast_error(error)
   ensure
     broadcast_status(responding: false)
   end
@@ -61,6 +67,10 @@ module Chat::Respondable
     end
   end
 
+  def over_budget?
+    user.monthly_budget.present? && endpoint.nil? && !user.provider_keys.exists?(provider:) && user.monthly_spend >= user.monthly_budget
+  end
+
   def open_approvals
     paused_on_tools? ? prepare.pending_approvals : []
   end
@@ -81,6 +91,17 @@ module Chat::Respondable
   end
 
   private
+
+  # Not broadcast_append_to: it would also pass the partial a chat: local, which _error doesn't take.
+  def broadcast_error(error, title: "Something went wrong")
+    Turbo::StreamsChannel.broadcast_append_to self, target: "messages", partial: "chats/error", locals: { error:, title: }
+  end
+
+  def budget_exceeded_message
+    "You've used this month's #{ActiveSupport::NumberHelper.number_to_currency(user.monthly_budget)} limit on the app's API keys. " \
+      "It resets on #{Date.current.next_month.beginning_of_month.to_fs(:long)}. To keep going now, add your own key in Settings → Models " \
+      "or pick a model on your own server."
+  end
 
   def last_reply
     last = messages.order(:id).last

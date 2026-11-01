@@ -30,4 +30,33 @@ class ConnectorTest < ActiveSupport::TestCase
     connector.refresh_tools
     assert_equal %w[docs_search docs_fetch], connector.reload.tool_names
   end
+
+  test "in production, connectors must be public https servers" do
+    with_private_connectors(false) do
+      assert users(:one).connectors.new(name: "a", url: "https://1.1.1.1/mcp").valid?
+
+      %w[http://1.1.1.1/mcp https://localhost/mcp https://127.0.0.1/mcp https://10.0.0.5/mcp https://192.168.1.20/mcp
+         https://169.254.169.254/latest https://[::1]/mcp https://[::ffff:127.0.0.1]/mcp https://0.0.0.0/mcp].each do |url|
+        assert_not users(:one).connectors.new(name: "b", url:).valid?, url
+      end
+    end
+  end
+
+  test "a connector whose address turned private is refused before connecting" do
+    connector = users(:one).connectors.create!(name: "Docs", url: "https://10.0.0.5/mcp")
+
+    with_private_connectors(false) do
+      assert_raises(ArgumentError) { connector.mcp }
+    end
+  end
+
+  private
+
+  def with_private_connectors(allowed)
+    original = Rails.configuration.x.allow_private_connectors
+    Rails.configuration.x.allow_private_connectors = allowed
+    yield
+  ensure
+    Rails.configuration.x.allow_private_connectors = original
+  end
 end

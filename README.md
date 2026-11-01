@@ -9,6 +9,7 @@ A starter for AI agent apps on Rails 8 and [RubyLLM](https://rubyllm.com) 2.1: a
 - **Accounts**: sign-up, sign-in and password reset (Rails 8 built-in auth). Chats and connectors belong to the user who created them.
 - **Settings**: account (email, password, devices, delete), usage, connectors, skills and models, under the account menu at the bottom of the sidebar.
 - **Usage**: tokens and cost per model and per chat, so users see what they spend.
+- **Limits for public sign-ups**: a monthly budget per user on your API keys, a message rate limit, and connectors restricted to public servers in production.
 - **Starter prompts** that show each feature in one click, and a ready-made docs connector that needs no account.
 - **Context**: a ring by the send button shows how full the model's context window is, and long chats are summarized automatically, with a divider marking where.
 - **Web search**: a Search toggle in the composer for models whose provider offers hosted search (Anthropic, OpenAI, Gemini, xAI, OpenRouter), with the sources shown under the reply.
@@ -17,7 +18,7 @@ A starter for AI agent apps on Rails 8 and [RubyLLM](https://rubyllm.com) 2.1: a
 
 ## Quick start
 
-Requires the Ruby in `.ruby-version` and SQLite.
+Requires Ruby 3.3 or newer and SQLite. `.ruby-version` names the Ruby that Docker and CI use; if your version manager complains it isn't installed, point it at any 3.3+ you have (for example `rbenv local 3.4.7`).
 
 ```bash
 git clone <this repo> my_app && cd my_app
@@ -87,6 +88,20 @@ Built on Rails 8's authentication generator, with no extra gems: users, database
 **Settings → Usage** shows requests, input and output tokens, and cost for the last 30 days or all time, broken down by model and by chat.
 
 It reads RubyLLM's usage ledger (`ruby_llm_usages`), which stores one row for every provider request, including tool-call rounds, retries and failed attempts. `Chat#respond` runs inside `RubyLLM.with_usage_owner(user)`, so every row is attributed to a user. Deleting a chat keeps its usage rows, so totals never shrink. Costs come from RubyLLM's published prices; models without one, like your own endpoints, show — rather than $0. To bill users or enforce limits, query `user.ruby_llm_usages`; `UsageReport` in `app/models` shows how to sum it.
+
+## Limits
+
+Before you open sign-ups, check these. They protect your API keys and your network from other people's accounts.
+
+| Limit | Default | Change it with |
+|---|---|---|
+| **Monthly budget**: what one user may spend on your server-wide keys per calendar month, in US dollars | $10 in production, none elsewhere | `monthly_budget` in `config/llm.yml`, or `LLM_MONTHLY_BUDGET` |
+| **Message rate**: messages one user may send per minute | 20 | `messages_per_minute` in `config/llm.yml` |
+| **Connector addresses**: whether connectors may point at private or local addresses | Allowed in development, blocked in production | `ALLOW_PRIVATE_CONNECTORS=true` |
+
+The budget only counts priced requests on your keys: a user's own keys (Settings → Models) and models on your own servers are never limited. When a user reaches it, the chat says so and points them to adding their own key, and Settings → Usage shows how much is left. Spending is read from the usage ledger, so rows recorded without a price (like your own endpoints) don't count.
+
+The message rate uses Rails' `rate_limit`, which counts in the cache store (Solid Cache in production).
 
 ## Context
 
@@ -172,7 +187,7 @@ Then list it in a skill's `tools:`. Treat every argument as untrusted input, and
 
 **Connectors → Add connector**, enter a Streamable HTTP URL and an optional bearer token (stored encrypted). **Test** lists the server's tools. Turn a connector on per chat from the composer's **Connectors** menu. Tool names are prefixed with the connector name to avoid clashes.
 
-HTTPS is required except for localhost. Local `stdio` servers aren't exposed in the UI on purpose, because they run commands on your server. Define them in code with `RubyLLM.mcp(command: ...)` if you need them.
+In production, connectors must use HTTPS and point to a public server: localhost, private networks and cloud metadata addresses are refused when the connector is saved and again before each connection, so one user can't use the app to reach your internal services. Set `ALLOW_PRIVATE_CONNECTORS=true` if you deploy for a trusted team with MCP servers on your own network. Local `stdio` servers aren't exposed in the UI on purpose, because they run commands on your server. Define them in code with `RubyLLM.mcp(command: ...)` if you need them.
 
 ## Attachments and voice
 
@@ -198,8 +213,12 @@ RubyLLM's [docs](https://rubyllm.com) cover agents, structured output, embedding
 bin/rails test
 ```
 
-The tests cover modes, approvals, skills, connector validation, sign-up and sign-in, keeping each user's data separate, and every page, without calling a model.
+The tests cover modes, approvals, skills, connector addresses, budgets, sign-up and sign-in, keeping each user's data separate, and every page, without calling a model. CI runs them on Ruby 3.3, 3.4 and the version in `.ruby-version`.
 
 ## Deploying
 
-The app is a standard Rails 8 app: SQLite, Solid Queue for jobs, Solid Cable for streaming, Kamal config in `config/deploy.yml`. Decide on `ALLOW_SIGNUPS` and configure email for password reset before going live. Run `bin/rails credentials:edit` once to create your own credentials and `config/master.key`, and keep the key out of git. Connector tokens use keys derived from `secret_key_base` unless you run `bin/rails db:encryption:init` and store your own.
+The app is a standard Rails 8 app: SQLite, Solid Queue for jobs, Solid Cable for streaming, Kamal config in `config/deploy.yml`. Decide on `ALLOW_SIGNUPS`, review the [limits](#limits), and configure email for password reset before going live. Run `bin/rails credentials:edit` once to create your own credentials and `config/master.key`, and keep the key out of git. Connector tokens use keys derived from `secret_key_base` unless you run `bin/rails db:encryption:init` and store your own.
+
+## License
+
+[MIT](LICENSE)

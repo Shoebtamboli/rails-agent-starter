@@ -20,6 +20,17 @@ class UsagesTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "100k"
   end
 
+  test "shows this month's spending against the budget" do
+    get usage_path
+    assert_not_includes response.body, "This month on the app's API keys", "no budget, no bar"
+
+    ENV["LLM_MONTHLY_BUDGET"] = "10"
+    get usage_path
+    assert_includes response.body, "$0.00 of $10.00"
+  ensure
+    ENV.delete("LLM_MONTHLY_BUDGET")
+  end
+
   test "usage outlives a deleted chat" do
     @chat.destroy!
 

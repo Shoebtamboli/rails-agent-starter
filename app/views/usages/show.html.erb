@@ -22,6 +22,20 @@
     <% end %>
   </dl>
 
+  <% if Current.user.monthly_budget %>
+    <% spend, budget = Current.user.monthly_spend, Current.user.monthly_budget %>
+    <div class="rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-700">
+      <div class="flex items-baseline justify-between gap-3 text-sm">
+        <span>This month on the app's API keys</span>
+        <span class="tabular-nums"><%= number_to_currency(spend) %> of <%= number_to_currency(budget) %></span>
+      </div>
+      <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-700">
+        <div class="<%= class_names("h-full rounded-full", spend >= budget ? "bg-amber-500" : "bg-neutral-900 dark:bg-white") %>" style="width: <%= budget.positive? ? [ spend / budget * 100, 100 ].min.round(1) : 100 %>%"></div>
+      </div>
+      <p class="mt-2 text-xs text-neutral-500">Resets on <%= Date.current.next_month.beginning_of_month.to_fs(:long) %>. Your own keys and models on your own servers don't count.</p>
+    </div>
+  <% end %>
+
   <% if totals[:requests].zero? %>
     <p class="rounded-xl border border-dashed border-neutral-300 px-4 py-8 text-center text-sm text-neutral-500 dark:border-neutral-600">No usage <%= @period == "30d" ? "in the last 30 days" : "yet" %>.</p>
   <% else %>
