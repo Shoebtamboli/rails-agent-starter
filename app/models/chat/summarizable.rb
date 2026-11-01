@@ -25,15 +25,23 @@ module Chat::Summarizable
   end
 
   def summarize_at
-    Rails.application.config_for(:llm)[:summarize_at]
+    Rails.configuration.x.llm[:summarize_at]
   end
 
   def summarized?
     summarized_through_id.present?
   end
 
+  def context_nearly_full?
+    summarize_at.present? && context_fill.to_f >= summarize_at
+  end
+
+  def first_unsummarized_message
+    messages.where(id: summarized_through_id.next..).order(:id).first if summarized?
+  end
+
   def summarize_if_nearly_full
-    older = unsummarized_history if summarize_at && context_fill.to_f >= summarize_at
+    older = unsummarized_history if context_nearly_full?
 
     if older.present?
       summarize(older)
@@ -46,7 +54,7 @@ module Chat::Summarizable
   private
 
   def unsummarized_history
-    if (latest_question = messages.where(role: "user").maximum(:id))
+    if (latest_question = messages.from_user.maximum(:id))
       messages.where(id: (summarized_through_id.to_i + 1)...latest_question).order(:id).to_a
     end
   end
@@ -60,9 +68,8 @@ module Chat::Summarizable
   end
 
   def broadcast_summary_divider
-    first_kept = messages.where("id > ?", summarized_through_id).minimum(:id)
     broadcast_remove_to self, target: "context_divider"
-    broadcast_before_to self, target: "message_#{first_kept}", partial: "chats/context_divider", locals: { chat: self }
+    broadcast_before_to self, target: first_unsummarized_message, partial: "chats/context_divider", locals: { chat: self }
   end
 
   def summary_instructions

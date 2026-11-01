@@ -58,8 +58,13 @@ module Chat::Configurable
     false
   end
 
-  def tools_unsupported?
-    (skill_tools.any? || connectors.any?) && !supports_tools?
+  # Names of the chat's skills and connectors whose tools the model can't use.
+  def tools_switched_off
+    supports_tools? ? [] : skills.select { |skill| skill.tools.any? }.map(&:name) + connectors.pluck(:name)
+  end
+
+  def model_key
+    "#{provider}:#{model_id}" if persisted?
   end
 
   # A throwaway RubyLLM chat with this chat's model, keys and endpoint; nothing it does is saved here.

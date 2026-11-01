@@ -24,11 +24,11 @@ class UsagesTest < ActionDispatch::IntegrationTest
     get usage_path
     assert_not_includes response.body, "This month on the app's API keys", "no budget, no bar"
 
-    ENV["LLM_MONTHLY_BUDGET"] = "10"
+    Rails.configuration.x.llm[:monthly_budget] = 10
     get usage_path
     assert_includes response.body, "$0.00 of $10.00"
   ensure
-    ENV.delete("LLM_MONTHLY_BUDGET")
+    Rails.configuration.x.llm[:monthly_budget] = nil
   end
 
   test "usage outlives a deleted chat" do

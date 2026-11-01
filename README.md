@@ -2,6 +2,8 @@
 
 A starter for AI agent apps on Rails 8 and [RubyLLM](https://rubyllm.com) 2.1: a ChatGPT-style chat with tools, MCP connectors, approvals and a plan mode. Fork it, plug in a model, and add your own business logic.
 
+![A chat using the Microsoft Learn connector: two tool calls, then a formatted answer with a comparison table](docs/screenshot.jpg)
+
 - **Any model**: Anthropic, OpenAI, Gemini, and the other providers RubyLLM supports, plus your own OpenAI-compatible servers (vLLM, LM Studio, Ollama, LiteLLM).
 - **Connectors**: add MCP servers in the UI, and chats can use their tools.
 - **Skills**: bundles of instructions and tools, switched on per chat.
@@ -154,15 +156,15 @@ A skill is a folder with a `SKILL.md`: YAML frontmatter, then instructions for t
 
 ```markdown
 ---
-name: Timekeeper
-description: Answers questions about the current date and time.
-tools: [current_time]
+name: Order support
+description: Answers questions about customers' orders.
+tools: [lookup_order]
 ---
-You cannot know the current date or time on your own. Whenever a question
-depends on it, call the current_time tool first.
+When the user mentions an order, look it up with the lookup_order tool
+before answering. Never guess an order's status.
 ```
 
-`tools:` names classes in `app/tools` by file name. Skills appear in the composer's **Skills** menu automatically; nothing to register.
+`tools:` names classes in `app/tools` by file name (`LookupOrder` below). The template ships with no skills, so `app/skills` is yours to fill. Skills appear in the composer's **Skills** menu automatically; nothing to register.
 
 ## Tools — `app/tools`
 

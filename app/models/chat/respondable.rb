@@ -59,16 +59,16 @@ module Chat::Respondable
   end
 
   def regenerate
-    last_question = messages.where(role: "user").order(:id).last
+    last_question = messages.from_user.order(:id).last
 
     if last_question && !responding? && !paused_on_tools?
-      messages.where("id > ?", last_question.id).destroy_all
+      messages.where(id: last_question.id.next..).destroy_all
       respond_later
     end
   end
 
   def over_budget?
-    user.monthly_budget.present? && endpoint.nil? && !user.provider_keys.exists?(provider:) && user.monthly_spend >= user.monthly_budget
+    endpoint.nil? && user.budget_reached? && !user.provider_keys.exists?(provider:)
   end
 
   def open_approvals
@@ -99,7 +99,7 @@ module Chat::Respondable
 
   def budget_exceeded_message
     "You've used this month's #{ActiveSupport::NumberHelper.number_to_currency(user.monthly_budget)} limit on the app's API keys. " \
-      "It resets on #{Date.current.next_month.beginning_of_month.to_fs(:long)}. To keep going now, add your own key in Settings → Models " \
+      "It resets on #{user.budget_resets_on.to_fs(:long)}. To keep going now, add your own key in Settings → Models " \
       "or pick a model on your own server."
   end
 

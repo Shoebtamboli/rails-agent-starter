@@ -2,10 +2,10 @@
 <% label = context_usage_label(chat) %>
 <span id="chat_context" class="group relative">
   <button type="button" aria-label="<%= label %>"
-          class="<%= class_names("composer-button", chat.summarize_at && chat.context_fill.to_f >= chat.summarize_at ? "text-amber-500" : "text-neutral-500") %>">
+          class="<%= class_names("composer-button", chat.context_nearly_full? ? "text-amber-500" : "text-neutral-500") %>">
     <svg class="size-4 -rotate-90" viewBox="0 0 20 20" fill="none" stroke-width="3" aria-hidden="true">
       <circle cx="10" cy="10" r="8" class="stroke-neutral-300 dark:stroke-neutral-500" />
-      <circle cx="10" cy="10" r="8" stroke="currentColor" pathLength="100" stroke-dasharray="<%= (chat.context_fill.to_f * 100).clamp(0, 100).round(1) %> 100" />
+      <circle cx="10" cy="10" r="8" stroke="currentColor" pathLength="100" stroke-dasharray="<%= context_percent(chat) %> 100" />
     </svg>
   </button>
   <span role="tooltip"

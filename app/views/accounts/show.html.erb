@@ -42,11 +42,10 @@
 
   <section>
     <h2 class="text-base font-semibold">Devices</h2>
-    <% others = Current.user.sessions.where.not(id: Current.session.id).count %>
     <p class="mt-1 text-sm text-neutral-500">
-      <%= others.zero? ? "You're only signed in here." : "You're also signed in on #{pluralize(others, 'other device')}." %>
+      <%= @other_sessions_count.zero? ? "You're only signed in here." : "You're also signed in on #{pluralize(@other_sessions_count, 'other device')}." %>
     </p>
-    <% if others.positive? %>
+    <% if @other_sessions_count.positive? %>
       <%= button_to "Sign out other devices", account_other_sessions_path, method: :delete, class: "btn-secondary mt-3" %>
     <% end %>
   </section>

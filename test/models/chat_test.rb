@@ -51,8 +51,8 @@ class ChatTest < ActiveSupport::TestCase
     chat.update!(skill_names: [ "timekeeper" ])
 
     assert_empty chat.prepare.to_llm.tools
-    assert chat.tools_unsupported?
-    assert_not @chat.tools_unsupported?, "test-model supports tools"
+    assert_equal [ "Timekeeper" ], chat.tools_switched_off
+    assert_empty @chat.tools_switched_off, "test-model supports tools"
   end
 
   test "clean_title turns a model reply into a short title" do
@@ -160,6 +160,7 @@ class ChatTest < ActiveSupport::TestCase
     reply = @chat.messages.create!(role: :assistant, content: "")
 
     html = capture_turbo_stream_broadcasts(@chat) { reply.broadcast_content("**Hi** <script>x</script>") }.sole.to_html
+    assert_includes html, %(target="content_message_#{reply.id}")
     assert_includes html, "<strong>Hi</strong>"
     assert_not_includes html, "<script>"
   end
@@ -172,9 +173,10 @@ class ChatTest < ActiveSupport::TestCase
   end
 
   def with_budget(dollars)
-    users(:one).define_singleton_method(:monthly_budget) { dollars.to_d }
-    @chat.user.define_singleton_method(:monthly_budget) { dollars.to_d }
+    Rails.configuration.x.llm[:monthly_budget] = dollars
     yield
+  ensure
+    Rails.configuration.x.llm[:monthly_budget] = nil
   end
 
   # Stands in for the model: side_chat answers with whatever +reply+ returns.

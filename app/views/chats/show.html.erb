@@ -1,4 +1,4 @@
-<% content_for :title, chat_title(@chat) %>
+<% content_for :title, @chat.display_title %>
 <%= turbo_stream_from @chat, id: dom_id(@chat, :stream), data: { controller: "resync", turbo_permanent: true } %>
 
 <header class="flex shrink-0 items-center gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
@@ -12,9 +12,9 @@
 
 <div class="min-h-0 flex-1 overflow-y-auto" data-controller="scroll">
   <div id="messages" class="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
-    <% first_kept = @chat.messages.find { |message| message.id > @chat.summarized_through_id } if @chat.summarized? %>
+    <% divider_before = @chat.first_unsummarized_message %>
     <% @chat.messages.each do |message| %>
-      <%= render "chats/context_divider", chat: @chat if message == first_kept %>
+      <%= render "chats/context_divider", chat: @chat if message == divider_before %>
       <%= render message %>
     <% end %>
   </div>

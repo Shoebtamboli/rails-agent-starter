@@ -9,7 +9,7 @@ class LlmEndpoint
   attr_reader :name, :api_base, :api_key
 
   def self.all
-    configured = Array(Rails.application.config_for(:llm)[:endpoints]).map { |attrs| new(**attrs.symbolize_keys) }
+    configured = Array(Rails.configuration.x.llm[:endpoints]).map { |attrs| new(**attrs.symbolize_keys) }
     local = LOCAL.map { |name, api_base| new(name:, api_base:, local: true) }
     configured + local.reject { |endpoint| configured.any? { |other| other.name == endpoint.name } }
   end

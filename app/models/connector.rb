@@ -38,7 +38,7 @@ class Connector < ApplicationRecord
   end
 
   def refresh_tools
-    update_column(:tool_names, mcp.tools.map { |tool| tool.name.delete_prefix("#{tool_prefix}_") })
+    update!(tool_names: mcp.tools.map { |tool| tool.name.delete_prefix("#{tool_prefix}_") })
   end
 
   private

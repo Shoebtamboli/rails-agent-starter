@@ -10,8 +10,8 @@ module MessagesHelper
     MARKDOWN.render(text).html_safe
   end
 
-  def default_model_display_name
-    "Default: #{RubyLLM.models.find(RubyLLM.config.default_model).label}"
+  def tool_call_arguments(tool_call)
+    tool_call.arguments.map { |key, value| "#{key}: #{value.to_s.truncate(40)}" }.join(", ")
   end
 
   def tool_result_partial(message)

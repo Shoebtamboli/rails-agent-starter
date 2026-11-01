@@ -51,6 +51,6 @@ module Authentication
     end
 
     def terminate_other_sessions
-      Current.user.sessions.excluding(Current.session).destroy_all
+      Current.user.sessions_besides(Current.session).destroy_all
     end
 end

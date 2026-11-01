@@ -13,8 +13,7 @@
   </div>
 
   <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-    <% [ [ "Requests", number_with_delimiter(totals[:requests]) ], [ "Input tokens", compact_tokens(totals[:input_tokens]) ],
-         [ "Output tokens", compact_tokens(totals[:output_tokens]) ], [ "Cost", usage_cost(totals[:cost]) ] ].each do |label, value| %>
+    <% usage_stat_cards(totals).each do |label, value| %>
       <div class="rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-700">
         <dt class="text-xs text-neutral-500"><%= label %></dt>
         <dd class="mt-1 text-xl font-semibold tabular-nums"><%= value %></dd>
@@ -23,16 +22,15 @@
   </dl>
 
   <% if Current.user.monthly_budget %>
-    <% spend, budget = Current.user.monthly_spend, Current.user.monthly_budget %>
     <div class="rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-700">
       <div class="flex items-baseline justify-between gap-3 text-sm">
         <span>This month on the app's API keys</span>
-        <span class="tabular-nums"><%= number_to_currency(spend) %> of <%= number_to_currency(budget) %></span>
+        <span class="tabular-nums"><%= number_to_currency(Current.user.monthly_spend) %> of <%= number_to_currency(Current.user.monthly_budget) %></span>
       </div>
       <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-700">
-        <div class="<%= class_names("h-full rounded-full", spend >= budget ? "bg-amber-500" : "bg-neutral-900 dark:bg-white") %>" style="width: <%= budget.positive? ? [ spend / budget * 100, 100 ].min.round(1) : 100 %>%"></div>
+        <div class="<%= class_names("h-full rounded-full", Current.user.budget_reached? ? "bg-amber-500" : "bg-neutral-900 dark:bg-white") %>" style="width: <%= Current.user.budget_used_percent %>%"></div>
       </div>
-      <p class="mt-2 text-xs text-neutral-500">Resets on <%= Date.current.next_month.beginning_of_month.to_fs(:long) %>. Your own keys and models on your own servers don't count.</p>
+      <p class="mt-2 text-xs text-neutral-500">Resets on <%= Current.user.budget_resets_on.to_fs(:long) %>. Your own keys and models on your own servers don't count.</p>
     </div>
   <% end %>
 
@@ -41,14 +39,12 @@
   <% else %>
     <section>
       <h2 class="mb-2 text-sm font-medium">By model</h2>
-      <%= render "usages/table", first_column: "Model", rows: @report.by_model.map { |row| [ row[:model], "#{row[:provider]}", row ] } %>
+      <%= render "usages/table", first_column: "Model", rows: usage_rows_by_model(@report) %>
     </section>
 
     <section>
       <h2 class="mb-2 text-sm font-medium">Busiest chats</h2>
-      <%= render "usages/table", first_column: "Chat", rows: @report.by_chat.map { |row|
-            chat = @chats[row[:chat_id]]
-            [ chat ? link_to(chat_title(chat), chat_path(chat), class: "hover:underline") : "Other (titles, deleted chats)", nil, row ] } %>
+      <%= render "usages/table", first_column: "Chat", rows: usage_rows_by_chat(@report, @chats) %>
     </section>
   <% end %>
 

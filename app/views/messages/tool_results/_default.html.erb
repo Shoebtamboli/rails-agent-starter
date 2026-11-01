@@ -2,7 +2,7 @@
 <% if error_message.present? %>
   <%= render "messages/error", message: tool, title: "Tool error", error_message: %>
 <% else %>
-  <details id="message_<%= tool.id %>" class="ml-11 text-xs text-neutral-500">
+  <details id="<%= dom_id(tool) %>" class="ml-11 text-xs text-neutral-500">
     <summary class="cursor-pointer select-none hover:text-neutral-800 dark:hover:text-neutral-200">Result</summary>
     <pre class="mt-1 max-h-60 overflow-auto rounded-lg bg-neutral-50 p-3 whitespace-pre-wrap dark:bg-neutral-900"><%= tool.content.presence || "(no output)" %></pre>
   </details>

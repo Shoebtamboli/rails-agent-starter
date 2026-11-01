@@ -1,4 +1,4 @@
-<%# locals: (chat:, url:) %>
+<%# locals: (chat:, url:, starter_prompts: []) %>
 <%= form_with url:, id: "composer", multipart: true,
     data: { controller: "composer speech", action: "turbo:submit-end->composer#reset" } do %>
   <input type="hidden" name="skill_names[]" value="">
@@ -22,11 +22,11 @@
       </label>
 
       <%= render "chats/composer_menu", id: "skills_menu", label: "Skills", field: "skill_names[]",
-            options: Skill.all.map { |skill| [ skill.slug, skill.name, skill.description ] },
+            options: skill_options,
             selected: chat.skill_names, empty: "No skills in app/skills yet.", manage: skills_path %>
 
       <%= render "chats/composer_menu", id: "connectors_menu", label: "Connectors", field: "connector_ids[]",
-            options: chat.user.connectors.enabled.order(:name).map { |connector| [ connector.id.to_s, connector.name, connector.url ] },
+            options: connector_options(chat.user),
             selected: chat.connector_ids.map(&:to_s), empty: "No connectors yet.", manage: connectors_path %>
 
       <input type="hidden" name="web_search" value="0">
@@ -47,7 +47,7 @@
       </div>
 
       <div class="ml-auto flex items-center gap-1">
-        <% model_options = grouped_model_options(chat.persisted? ? "#{chat.provider}:#{chat.model_id}" : nil) %>
+        <% model_options = grouped_model_options(chat.model_key) %>
         <% if model_options.present? %>
           <%= select_tag :model, model_options, aria: { label: "Model" },
                 data: { composer_target: "model", action: "composer#updateWebSearch" },
@@ -78,7 +78,7 @@
     </div>
   </div>
 
-  <% if chat.new_record? && (prompts = StarterPrompt.for(chat.user)).any? %>
-    <%= render "chats/starter_prompts", prompts: %>
+  <% if starter_prompts.any? %>
+    <%= render "chats/starter_prompts", prompts: starter_prompts %>
   <% end %>
 <% end %>

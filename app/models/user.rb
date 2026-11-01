@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  include Budgeted
+
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :chats, dependent: :destroy
@@ -13,13 +15,8 @@ class User < ApplicationRecord
 
   after_create :add_starter_connectors
 
-  def monthly_budget
-    Rails.application.config_for(:llm)[:monthly_budget]&.to_d
-  end
-
-  # This month's cost on server-wide keys: providers the user has their own key for are left out.
-  def monthly_spend
-    ruby_llm_usages.where(created_at: Time.current.all_month).where.not(provider: provider_keys.select(:provider)).sum(:total_cost)
+  def sessions_besides(session)
+    sessions.excluding(session)
   end
 
   private

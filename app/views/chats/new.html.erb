@@ -6,7 +6,7 @@
     <% if @model_options.blank? %>
       <%= render "chats/setup" %>
     <% else %>
-      <%= render "chats/composer", chat: @chat, url: chats_path %>
+      <%= render "chats/composer", chat: @chat, url: chats_path, starter_prompts: @starter_prompts %>
     <% end %>
   </div>
 </div>

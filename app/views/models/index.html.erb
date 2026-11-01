@@ -28,7 +28,7 @@
       <p class="mt-1 mb-3 text-sm text-neutral-500">Set by whoever runs this app; available to everyone.</p>
       <div class="flex flex-wrap gap-2">
         <% @server_providers.each do |provider| %>
-          <span class="rounded-full bg-neutral-100 px-3 py-1 text-xs dark:bg-neutral-700"><%= Rails.configuration.x.llm_providers.fetch(provider, provider) %></span>
+          <span class="rounded-full bg-neutral-100 px-3 py-1 text-xs dark:bg-neutral-700"><%= ProviderKey.label_for(provider) %></span>
         <% end %>
       </div>
     <% else %>

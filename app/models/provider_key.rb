@@ -5,8 +5,12 @@ class ProviderKey < ApplicationRecord
   validates :provider, inclusion: { in: ->(_) { Rails.configuration.x.llm_providers.keys } }, uniqueness: { scope: :user_id }
   validates :api_key, presence: true
 
+  def self.label_for(provider)
+    Rails.configuration.x.llm_providers.fetch(provider, provider)
+  end
+
   def label
-    Rails.configuration.x.llm_providers[provider]
+    self.class.label_for(provider)
   end
 
   def masked_key

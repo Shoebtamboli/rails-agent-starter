@@ -1,7 +1,7 @@
 <%= form_with model: ProviderKey.new, url: provider_keys_path, namespace: "provider_key", class: "flex flex-wrap items-end gap-2" do |form| %>
   <div>
     <%= form.label :provider, class: "field-label" %>
-    <%= form.select :provider, Rails.configuration.x.llm_providers.invert, {}, class: "field" %>
+    <%= form.select :provider, provider_options, {}, class: "field" %>
   </div>
   <div class="min-w-48 flex-1">
     <%= form.label :api_key, "API key", class: "field-label" %>

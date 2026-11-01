@@ -1,5 +1,5 @@
 <% system ||= local_assigns[:message] %>
-<div id="message_<%= system.id %>" class="rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+<div id="<%= dom_id(system) %>" class="rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
   <p class="mb-1 text-xs font-medium uppercase">System</p>
   <div class="whitespace-pre-wrap"><%= system.content %></div>
 </div>

@@ -1,8 +1,8 @@
 <% assistant ||= local_assigns[:message] %>
-<div id="message_<%= assistant.id %>" class="space-y-2">
+<div id="<%= dom_id(assistant) %>" class="space-y-2">
   <div class="<%= class_names("flex gap-4", hidden: assistant.content.blank? && assistant.tool_call?) %>">
     <div class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-neutral-300 text-[10px] font-semibold text-neutral-500 dark:border-neutral-600 dark:text-neutral-400">AI</div>
-    <div id="message_<%= assistant.id %>_content" class="markdown min-w-0 flex-1 text-sm leading-relaxed"><%= markdown(assistant.content) %></div>
+    <div id="<%= dom_id(assistant, :content) %>" class="markdown min-w-0 flex-1 text-sm leading-relaxed"><%= markdown(assistant.content) %></div>
   </div>
 
   <% if assistant.tool_call? %>
@@ -11,10 +11,9 @@
     <% end %>
   <% end %>
 
-  <%# Citation URLs come from outside the app: http(s) only. %>
-  <% if (sources = assistant.citations.select { |c| c.url.to_s.match?(%r{\Ahttps?://}i) }.uniq(&:url)).any? %>
+  <% if assistant.web_sources.any? %>
     <div class="ml-11 flex flex-wrap gap-1.5">
-      <% sources.first(8).each do |source| %>
+      <% assistant.web_sources.each do |source| %>
         <%= link_to source.title.presence || source.url, source.url, target: "_blank", rel: "noopener",
               title: source.url, class: "max-w-56 truncate rounded-full border border-neutral-200 px-2.5 py-0.5 text-xs text-neutral-600 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800" %>
       <% end %>

@@ -15,6 +15,6 @@ RubyLLM.configure do |config|
     config.public_send(:"#{provider}_api_key=", key) if key.present?
   end
 
-  default_model = Rails.application.config_for(:llm)[:default_model]
+  default_model = Rails.configuration.x.llm[:default_model]
   config.default_model = default_model if default_model.present?
 end

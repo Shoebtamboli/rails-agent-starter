@@ -1,0 +1,50 @@
+module ChatsHelper
+  def grouped_model_options(selected)
+    allowed = Array(Rails.configuration.x.llm[:models])
+    endpoints = LlmEndpoint.all.map(&:name)
+    providers = RubyLLM::Provider.configured_providers(RubyLLM.config).map { |provider| provider.slug.to_s } |
+                Current.user.provider_keys.pluck(:provider)
+
+    groups = RubyLLM.models.chat_models.all.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |model, grouped|
+      value = "#{model.provider}:#{model.id}"
+      endpoint = model.metadata.to_h.with_indifferent_access[:endpoint]
+
+      if endpoint
+        grouped[endpoint] << [ model.id, value, { data: { web_search: false } } ] if endpoints.include?(endpoint)
+      elsif allowed.any? ? allowed.include?(value) : providers.include?(model.provider.to_s)
+        grouped[model.provider.to_s.titleize] << [ model.name || model.id, value, { data: { web_search: WebSearch.supported?(model) } } ]
+      end
+    end
+
+    grouped_options_for_select(groups.transform_values { |options| options.sort_by(&:first) }.sort.to_h, selected)
+  end
+
+  def skill_options
+    Skill.all.map { |skill| [ skill.slug, skill.name, skill.description ] }
+  end
+
+  def connector_options(user)
+    user.connectors.enabled.order(:name).map { |connector| [ connector.id.to_s, connector.name, connector.url ] }
+  end
+
+  def tools_switched_off_notice(chat)
+    names = chat.tools_switched_off
+    "#{names.to_sentence} #{names.many? ? "are" : "is"} off in this chat. Pick a model that supports tools to use #{names.many? ? "them" : "it"}."
+  end
+
+  def context_percent(chat)
+    (chat.context_fill.to_f * 100).clamp(0, 100).round(1)
+  end
+
+  def context_usage_label(chat)
+    window, limit = chat.context_window, chat.summarize_at
+
+    label =
+      if chat.new_record? then "Context: empty. The ring fills as the chat uses the model's context window."
+      elsif window then "Context: #{compact_tokens(chat.context_tokens.to_i)} of #{compact_tokens(window)} tokens (#{context_percent(chat).round}%)."
+      else "Context: #{compact_tokens(chat.context_tokens.to_i)} tokens. This model's window size is unknown."
+      end
+
+    window && limit ? "#{label} Older messages are summarized at #{(limit * 100).round}%." : label
+  end
+end

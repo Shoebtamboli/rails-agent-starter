@@ -1,13 +1,12 @@
 class AccountsController < ApplicationController
   layout "settings"
 
+  before_action :set_account, only: %i[show update]
+
   def show
-    @user = Current.user
   end
 
   def update
-    @user = Current.user
-
     if @user.update(account_params)
       terminate_other_sessions if account_params[:password].present?
       redirect_to account_path, notice: "Account updated."
@@ -27,6 +26,11 @@ class AccountsController < ApplicationController
   end
 
   private
+
+  def set_account
+    @user = Current.user
+    @other_sessions_count = @user.sessions_besides(Current.session).count
+  end
 
   # has_secure_password skips a missing password_challenge, so it is never missing.
   def account_params
