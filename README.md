@@ -125,7 +125,7 @@ The search runs at the provider, so it's never paused by Manual mode, and the pr
 
 What a brand-new user starts with:
 
-- **Connectors** added to every new account: eight free MCP servers that need no account (Microsoft Learn, AWS Knowledge, Cloudflare Docs, Context7, DeepWiki, Exa Search, Hugging Face, Wolfram). They start switched off in each chat.
+- **Connectors** added to every new account. The default is Microsoft Learn's public MCP server, which the "Ask the Microsoft docs" suggestion uses; users add more from **Connectors → Browse directory**. Starter connectors start switched off in each chat.
 - **Suggestions** under an empty chat. Clicking one fills in the message *and* its settings (skills, connectors, mode, or opens the file picker) without sending it. A suggestion is hidden when a skill or connector it needs isn't available.
 
 ```yaml
@@ -189,7 +189,7 @@ Then list it in a skill's `tools:`. Treat every argument as untrusted input, and
 
 **Connectors → Add connector**, enter a Streamable HTTP URL and an optional bearer token (stored encrypted). **Test** lists the server's tools.
 
-**Connectors → Browse directory** lists ready-made servers to add with one click: 129 free public-data servers (arXiv, PubMed, NOAA weather, Congress.gov, World Bank, Wikipedia and more) hosted by [cyanheads](https://github.com/cyanheads), none of which needs an account. Edit `config/connector_directory.yml` to offer your own.
+**Connectors → Browse directory** lists ready-made servers to add with one click, none of which needs an account: 12 docs and search servers run by their vendors (Microsoft Learn, AWS Knowledge, Cloudflare Docs, Context7, DeepWiki, Exa Search, Hugging Face, Wolfram, Astro, Svelte, GitMCP, Javadocs) and 129 public-data servers (arXiv, PubMed, NOAA weather, Congress.gov, World Bank, Wikipedia and more) hosted by [cyanheads](https://github.com/cyanheads). Edit `config/connector_directory.yml` to offer your own.
 
 Servers that need an account work two ways:
 
