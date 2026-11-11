@@ -57,6 +57,9 @@ class OwnershipTest < ActionDispatch::IntegrationTest
     get edit_connector_path(@connector)
     assert_response :not_found
 
+    post connector_sign_in_path(@connector)
+    assert_response :not_found
+
     get connectors_path
     assert_not_includes response.body, "Docs"
   end
