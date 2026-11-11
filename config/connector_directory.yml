@@ -1,11 +1,60 @@
 # Free MCP servers users can add from Connectors → Browse directory. Adding one
 # doesn't switch it on in any chat. Replace these with servers your users need.
 #
-# These need no account or key. They wrap public data APIs and are hosted by
-# cyanheads (https://github.com/cyanheads); all of them listed their tools
-# without sign-in when checked in November 2026.
+# These need no account or key, and all of them listed their tools without
+# sign-in when checked in November 2026. Docs & Search servers are run by their
+# vendors; the rest wrap public data APIs and are hosted by cyanheads
+# (https://github.com/cyanheads).
 shared:
   servers:
+  - name: Microsoft Learn
+    url: https://learn.microsoft.com/api/mcp
+    category: Docs & Search
+    description: Search and read Microsoft and Azure documentation and code samples.
+  - name: AWS Knowledge
+    url: https://knowledge-mcp.global.api.aws
+    category: Docs & Search
+    description: Search and read AWS documentation, and check which services each region offers.
+  - name: Cloudflare Docs
+    url: https://docs.mcp.cloudflare.com/mcp
+    category: Docs & Search
+    description: Search Cloudflare's developer documentation.
+  - name: Context7
+    url: https://mcp.context7.com/mcp
+    category: Docs & Search
+    description: Up-to-date documentation and code examples for popular libraries and frameworks.
+  - name: DeepWiki
+    url: https://mcp.deepwiki.com/mcp
+    category: Docs & Search
+    description: Ask questions about any public GitHub repository and read its generated wiki.
+  - name: Exa Search
+    url: https://mcp.exa.ai/mcp
+    category: Docs & Search
+    description: Search the web and fetch page contents. Rate-limited without an Exa key.
+  - name: Hugging Face
+    url: https://huggingface.co/mcp
+    category: Docs & Search
+    description: Search models, datasets and Spaces on the Hugging Face Hub.
+  - name: Wolfram
+    url: https://agenttools.wolfram.com/mcp
+    category: Docs & Search
+    description: Wolfram|Alpha answers and Wolfram Language evaluation for math, science and data.
+  - name: Astro Docs
+    url: https://mcp.docs.astro.build/mcp
+    category: Docs & Search
+    description: Search the official Astro documentation.
+  - name: Svelte Docs
+    url: https://mcp.svelte.dev/mcp
+    category: Docs & Search
+    description: Svelte and SvelteKit documentation, playground links, and an autofixer for Svelte code.
+  - name: GitMCP
+    url: https://gitmcp.io/docs
+    category: Docs & Search
+    description: Fetch and search the documentation and code of any public GitHub repository.
+  - name: Javadocs
+    url: https://www.javadocs.dev/mcp
+    category: Docs & Search
+    description: Browse Javadoc and source files for any Java library on Maven Central.
   - name: arXiv
     url: https://arxiv.caseyjhand.com/mcp
     category: Science & Research
