@@ -14,7 +14,9 @@
           <% unless connector.enabled? %><span class="ml-1 text-xs font-normal text-neutral-500">(disabled)</span><% end %>
         </p>
         <p class="truncate text-xs text-neutral-500"><%= connector.url %></p>
-        <% if connector.tool_names.nil? %>
+        <% if connector.needs_sign_in? %>
+          <p class="mt-1 text-xs text-amber-700 dark:text-amber-400">This server needs you to sign in before chats can use its tools.</p>
+        <% elsif connector.tool_names.nil? %>
           <p class="mt-1 text-xs text-neutral-500">Tools not listed yet. Click Test to check the server.</p>
         <% elsif connector.tool_names.any? %>
           <ul class="mt-1.5 flex flex-wrap gap-1">
@@ -26,7 +28,11 @@
           <p class="mt-1 text-xs text-neutral-500">This server lists no tools.</p>
         <% end %>
       </div>
-      <%= button_to "Test", connector_check_path(connector), class: "btn-secondary" %>
+      <% if connector.needs_sign_in? %>
+        <%= button_to "Sign in", connector_sign_in_path(connector), class: "btn-primary", data: { turbo: false } %>
+      <% else %>
+        <%= button_to "Test", connector_check_path(connector), class: "btn-secondary" %>
+      <% end %>
       <%= link_to "Edit", edit_connector_path(connector), class: "btn-secondary" %>
     </div>
   <% end %>

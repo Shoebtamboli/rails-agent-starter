@@ -1,9 +1,24 @@
 # What a brand-new user starts with. Replace these with your own app's.
 shared:
-  # Added to every new account. Must be public (no token) MCP servers.
+  # Added to every new account. Must be public (no token, no sign-in) MCP servers.
+  # All of these are free and were checked in November 2026.
   connectors:
     - name: Microsoft Learn
       url: https://learn.microsoft.com/api/mcp
+    - name: AWS Knowledge
+      url: https://knowledge-mcp.global.api.aws
+    - name: Cloudflare Docs
+      url: https://docs.mcp.cloudflare.com/mcp
+    - name: Context7
+      url: https://mcp.context7.com/mcp
+    - name: DeepWiki
+      url: https://mcp.deepwiki.com/mcp
+    - name: Exa Search
+      url: https://mcp.exa.ai/mcp
+    - name: Hugging Face
+      url: https://huggingface.co/mcp
+    - name: Wolfram
+      url: https://agenttools.wolfram.com/mcp
 
   # Suggestions under an empty chat. Clicking one fills in the message and
   # its settings; nothing is sent until the user does. A suggestion is hidden

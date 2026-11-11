@@ -125,7 +125,7 @@ The search runs at the provider, so it's never paused by Manual mode, and the pr
 
 What a brand-new user starts with:
 
-- **Connectors** added to every new account. The default is Microsoft Learn's public MCP server: no account needed, and its three tools are read-only, so they also work in Plan mode.
+- **Connectors** added to every new account: eight free MCP servers that need no account (Microsoft Learn, AWS Knowledge, Cloudflare Docs, Context7, DeepWiki, Exa Search, Hugging Face, Wolfram). They start switched off in each chat.
 - **Suggestions** under an empty chat. Clicking one fills in the message *and* its settings (skills, connectors, mode, or opens the file picker) without sending it. A suggestion is hidden when a skill or connector it needs isn't available.
 
 ```yaml
@@ -187,7 +187,14 @@ Then list it in a skill's `tools:`. Treat every argument as untrusted input, and
 
 ## Connectors — MCP servers
 
-**Connectors → Add connector**, enter a Streamable HTTP URL and an optional bearer token (stored encrypted). **Test** lists the server's tools. Turn a connector on per chat from the composer's **Connectors** menu. Tool names are prefixed with the connector name to avoid clashes.
+**Connectors → Add connector**, enter a Streamable HTTP URL and an optional bearer token (stored encrypted). **Test** lists the server's tools.
+
+Servers that need an account work two ways:
+
+- **OAuth sign-in** (leave the token blank): when the server answers 401, the connector shows **Sign in**. RubyLLM finds the server's authorization server, registers this app as a client, and stores each user's tokens encrypted in `ruby_llm_mcp_credentials`, refreshing them as needed. The callback URL is fixed at `/settings/connectors/sign_in/callback`, because the client registration is shared by all users of a server. Removing a connector deletes the user's tokens for it.
+- **Bearer token**: for servers that give you an API key instead.
+
+Turn a connector on per chat from the composer's **Connectors** menu. Tool names are prefixed with the connector name to avoid clashes.
 
 In production, connectors must use HTTPS and point to a public server: localhost, private networks and cloud metadata addresses are refused when the connector is saved and again before each connection, so one user can't use the app to reach your internal services. Set `ALLOW_PRIVATE_CONNECTORS=true` if you deploy for a trusted team with MCP servers on your own network. Local `stdio` servers aren't exposed in the UI on purpose, because they run commands on your server. Define them in code with `RubyLLM.mcp(command: ...)` if you need them.
 

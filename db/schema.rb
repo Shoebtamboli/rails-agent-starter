@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_01_220226) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_11_100146) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -65,6 +65,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_01_220226) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.json "tool_names"
+    t.boolean "needs_sign_in", default: false, null: false
     t.index ["user_id", "name"], name: "index_connectors_on_user_id_and_name", unique: true
     t.index ["user_id"], name: "index_connectors_on_user_id"
   end

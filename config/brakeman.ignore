@@ -1,0 +1,28 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "a0674efca796acd19583124e740e27eea9123a15fb2bc41ce2c9818e501e8c3b",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "app/controllers/connectors/sign_ins_controller.rb",
+      "line": 12,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(Current.user.connectors.find(params[:connector_id]).mcp.authorization_url(:redirect_uri => connector_sign_in_callback_url), :allow_other_host => true)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Connectors::SignInsController",
+        "method": "create"
+      },
+      "user_input": "Current.user.connectors.find(params[:connector_id]).mcp.authorization_url(:redirect_uri => connector_sign_in_callback_url)",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Intended: sends the user to the sign-in page of an MCP server they added themselves (POST, own connectors only)."
+    }
+  ],
+  "brakeman_version": "8.1.0"
+}

@@ -31,6 +31,36 @@ class ConnectorTest < ActiveSupport::TestCase
     assert_equal %w[docs_search docs_fetch], connector.reload.tool_names
   end
 
+  test "a 401 means sign-in is needed, unless a bearer token is set, and listing tools clears it" do
+    connector = users(:one).connectors.create!(name: "Linear", url: "https://mcp.example.com/mcp")
+    stub_tools(connector) { raise RubyLLM::UnauthorizedError, "requires authorization" }
+
+    assert_raises(RubyLLM::UnauthorizedError) { connector.refresh_tools }
+    assert connector.reload.needs_sign_in?
+
+    stub_tools(connector) { [] }
+    connector.refresh_tools
+    assert_not connector.reload.needs_sign_in?
+
+    connector.update!(auth_token: "wrong")
+    stub_tools(connector) { raise RubyLLM::UnauthorizedError, "bad token" }
+    assert_raises(RubyLLM::UnauthorizedError) { connector.refresh_tools }
+    assert_not connector.reload.needs_sign_in?
+  end
+
+  test "removing the last connector for a server deletes the user's sign-in for it" do
+    url = "https://mcp.example.com/mcp"
+    connector = users(:one).connectors.create!(name: "Linear", url:)
+    RubyLLM::ActiveRecord::MCPCredential.write("#{users(:one).to_gid}@#{url}", { "access_token" => "token" }, owner: users(:one))
+    signed_in = -> { RubyLLM.mcp(url:, oauth: { owner: users(:one) }).authorized? }
+
+    users(:one).connectors.create!(name: "Linear again", url:).destroy!
+    assert signed_in.call
+
+    connector.destroy!
+    assert_not signed_in.call
+  end
+
   test "in production, connectors must be public https servers" do
     with_private_connectors(false) do
       assert users(:one).connectors.new(name: "a", url: "https://1.1.1.1/mcp").valid?
@@ -51,6 +81,12 @@ class ConnectorTest < ActiveSupport::TestCase
   end
 
   private
+
+  def stub_tools(connector, &tools)
+    server = Object.new
+    server.define_singleton_method(:tools, &tools)
+    connector.define_singleton_method(:mcp) { server }
+  end
 
   def with_private_connectors(allowed)
     original = Rails.configuration.x.allow_private_connectors

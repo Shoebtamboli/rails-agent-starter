@@ -19,7 +19,7 @@
     <%= form.label :auth_token, "Bearer token", class: "field-label" %>
     <%= form.password_field :auth_token, value: nil, autocomplete: "off",
           placeholder: connector.auth_token.present? ? "Saved — leave blank to keep" : "Optional", class: "field" %>
-    <p class="field-hint">Stored encrypted. Sent as Authorization: Bearer.</p>
+    <p class="field-hint">Stored encrypted. Sent as Authorization: Bearer. Leave blank for public servers and for servers you sign in to.</p>
   </div>
 
   <label class="flex items-center gap-2 text-sm">

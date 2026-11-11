@@ -11,6 +11,7 @@ class Connector < ApplicationRecord
   scope :enabled, -> { where(enabled: true) }
 
   after_save_commit :refresh_tools_later, if: -> { saved_change_to_url? || saved_change_to_auth_token? }
+  after_destroy :forget_sign_in
 
   # Hosts that resolve to these, besides private, loopback and link-local ones, aren't public servers.
   NON_PUBLIC = %w[0.0.0.0/8 100.64.0.0/10 224.0.0.0/3 ::/128 ff00::/8].map { |range| IPAddr.new(range) }.freeze
@@ -30,18 +31,34 @@ class Connector < ApplicationRecord
     problems = errors_for_url
     raise ArgumentError, "#{name}'s URL is not allowed: #{problems.to_sentence}" if problems.any?
 
-    RubyLLM.mcp(url:, prefix: tool_prefix, bearer_token: auth_token.presence, timeout: 30)
+    RubyLLM.mcp(url:, prefix: tool_prefix, bearer_token: auth_token.presence, oauth: oauth_settings, timeout: 30)
   end
 
   def refresh_tools_later
     ConnectorToolsJob.perform_later(self)
   end
 
+  # A 401 from a server we reach without a bearer token means the user has to sign in (again).
   def refresh_tools
-    update!(tool_names: mcp.tools.map { |tool| tool.name.delete_prefix("#{tool_prefix}_") })
+    update!(tool_names: mcp.tools.map { |tool| tool.name.delete_prefix("#{tool_prefix}_") }, needs_sign_in: false)
+  rescue RubyLLM::UnauthorizedError
+    update!(needs_sign_in: true) if oauth_settings
+    raise
   end
 
   private
+
+  # Without a bearer token, servers that answer 401 use OAuth: ruby_llm discovers the
+  # authorization server, registers this app as a client, and stores the user's tokens
+  # encrypted in ruby_llm_mcp_credentials. Public servers never answer 401, so it stays unused.
+  def oauth_settings
+    { owner: user } if auth_token.blank?
+  end
+
+  # Tokens are stored per user and server URL, so keep them while another connector uses the URL.
+  def forget_sign_in
+    RubyLLM.mcp(url:, oauth: { owner: user }).deauthorize unless user.connectors.exists?(url:)
+  end
 
   def tool_prefix
     name.parameterize(separator: "_")
