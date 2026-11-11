@@ -6,7 +6,7 @@ class PagesTest < ActionDispatch::IntegrationTest
   test "every page renders" do
     chat = users(:one).chats.create!(model: "test-model", provider: "openai", assume_model_exists: true)
 
-    [ new_chat_path, chats_path, chat_path(chat), account_path, usage_path, connectors_path, new_connector_path, skills_path, models_path ].each do |path|
+    [ new_chat_path, chats_path, chat_path(chat), account_path, usage_path, connectors_path, new_connector_path, connectors_directory_path, skills_path, models_path ].each do |path|
       get path
       assert_response :success, path
     end
@@ -33,6 +33,16 @@ class PagesTest < ActionDispatch::IntegrationTest
 
     get connectors_path
     assert_select "button[role=switch][aria-checked=false]"
+  end
+
+  test "adding a server from the directory returns to the directory and marks it added" do
+    server = Rails.application.config_for(:connector_directory)[:servers].first
+
+    post connectors_path, params: { connector: server.slice(:name, :url), return_to: "directory" }
+    assert_redirected_to connectors_directory_path
+
+    follow_redirect!
+    assert_select "li", text: /#{Regexp.escape(server[:name])}.*Added/m
   end
 
   test "sending a message queues the reply without calling a model" do

@@ -14,7 +14,7 @@ class ConnectorsController < ApplicationController
   def create
     @connector = Current.user.connectors.new(connector_params)
     if @connector.save
-      redirect_to connectors_path, notice: "Added #{@connector.name}."
+      redirect_to params[:return_to] == "directory" ? connectors_directory_path : connectors_path, notice: "Added #{@connector.name}."
     else
       render :new, status: :unprocessable_content
     end
