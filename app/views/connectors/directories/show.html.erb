@@ -1,0 +1,27 @@
+<% content_for :title, "Connector directory" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+
+<div class="flex items-start justify-between gap-4">
+  <p class="text-sm text-neutral-500">Free MCP servers that need no account. Adding one doesn't switch it on in any chat.</p>
+  <%= link_to "Back to connectors", connectors_path, class: "btn-secondary shrink-0" %>
+</div>
+
+<% @servers_by_category.each do |category, servers| %>
+  <h2 class="mb-2 mt-6 text-sm font-semibold"><%= category %></h2>
+  <ul class="divide-y divide-neutral-200 rounded-xl border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
+    <% servers.each do |server| %>
+      <li class="flex items-center gap-3 px-4 py-3">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium"><%= server[:name] %></p>
+          <p class="text-xs text-neutral-500"><%= server[:description] %></p>
+        </div>
+        <% if @added_urls.include?(server[:url]) %>
+          <span class="shrink-0 text-xs text-neutral-500">Added</span>
+        <% else %>
+          <%= button_to "Add", connectors_path, params: { connector: { name: server[:name], url: server[:url] }, return_to: "directory" },
+                class: "btn-secondary", form_class: "shrink-0" %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

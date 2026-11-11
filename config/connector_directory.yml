@@ -1,0 +1,524 @@
+# Free MCP servers users can add from Connectors → Browse directory. Adding one
+# doesn't switch it on in any chat. Replace these with servers your users need.
+#
+# These need no account or key. They wrap public data APIs and are hosted by
+# cyanheads (https://github.com/cyanheads); all of them listed their tools
+# without sign-in when checked in November 2026.
+shared:
+  servers:
+  - name: arXiv
+    url: https://arxiv.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search arXiv, fetch paper metadata, and read full-text content.
+  - name: bioRxiv
+    url: https://biorxiv.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search and retrieve bioRxiv and medRxiv preprints — by DOI, date interval, or keyword.
+  - name: BrAPI
+    url: https://brapi.caseyjhand.com/mcp
+    category: Science & Research
+    description: A collaborative BrAPI v2.1 workspace for multi-agent research. Search studies, germplasm, genotypes, and more across Breedbase, T3, Sweetpotatobase, and any BrAPI v2-compliant server.
+  - name: CERN Open Data
+    url: https://cern-opendata.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search CERN Open Data, fetch records, files, analysis environments, CMS good-run lists, HLT paths.
+  - name: ChEMBL
+    url: https://chembl.caseyjhand.com/mcp
+    category: Science & Research
+    description: Link compounds to protein targets, rank bioactivity (IC50/Ki/EC50), and look up drug mechanisms and indications over ChEMBL.
+  - name: Crossref
+    url: https://crossref.caseyjhand.com/mcp
+    category: Science & Research
+    description: Resolve DOIs, search ~188M scholarly works, and fetch references via the Crossref REST API.
+  - name: DataCite
+    url: https://datacite.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search DataCite datasets and software, fetch DOI metadata, trace relations, format citations.
+  - name: Ensembl
+    url: https://ensembl.caseyjhand.com/mcp
+    category: Science & Research
+    description: Look up genes, fetch sequences, predict variant consequences, find orthologs, and retrieve cross-database xrefs from Ensembl REST.
+  - name: GBIF
+    url: https://gbif-biodiversity.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search GBIF species taxonomy, occurrence records, datasets, and publishers.
+  - name: gnomAD
+    url: https://gnomad-genetics.caseyjhand.com/mcp
+    category: Science & Research
+    description: Ancestry allele frequencies, LoF constraint, variant lists, and coverage from gnomAD, joined with ClinVar clinical significance.
+  - name: iNaturalist
+    url: https://inaturalist.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search wildlife sightings, read identification threads, rank taxa by area, chart phenology, and find look-alike taxa from iNaturalist.
+  - name: INSPIRE-HEP
+    url: https://cern-inspire.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search INSPIRE-HEP papers, authors, experiments, HEPData records; get citation metrics and BibTeX.
+  - name: InterPro
+    url: https://interpro.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search InterPro entries, map domains and functional sites onto UniProt proteins and PDB structures, find proteins by domain, and scan raw protein sequences.
+  - name: OEIS
+    url: https://oeis.caseyjhand.com/mcp
+    category: Science & Research
+    description: Identify integer sequences by terms, search the OEIS, read formulas, programs, b-files, cross-refs.
+  - name: OpenAlex
+    url: https://openalex.caseyjhand.com/mcp
+    category: Science & Research
+    description: Access the OpenAlex academic research catalog — 270M+ publications.
+  - name: ORCID
+    url: https://orcid.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search and retrieve researcher profiles, works, affiliations, funding, and peer review records from the ORCID registry.
+  - name: Paleobiology DB
+    url: https://paleobiology.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search fossil occurrences, resolve taxon fossil ranges, plot diversity through deep time, and look up the geologic time scale.
+  - name: Protein
+    url: https://protein.caseyjhand.com/mcp
+    category: Science & Research
+    description: Federated protein structure & annotation across experimental (PDB) and predicted (AlphaFold) models.
+  - name: PubChem
+    url: https://pubchem.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search the PubChem chemical database for compounds, properties, safety data, bioactivity, cross-references, and entity summaries.
+  - name: PubMed
+    url: https://pubmed.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search PubMed/Europe PMC, fetch articles and full text (PMC/EPMC/Unpaywall), citations, MeSH terms.
+  - name: UniProt
+    url: https://uniprot.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search UniProtKB by protein function, fetch curated records, map IDs across databases, and pull reference proteomes, taxonomy, and sequences.
+  - name: WoRMS Marine Taxa
+    url: https://worms-marine-taxa.caseyjhand.com/mcp
+    category: Science & Research
+    description: Resolve WoRMS marine species names; fetch classifications, synonyms, distributions, traits, and IDs.
+  - name: Zenodo
+    url: https://zenodo.caseyjhand.com/mcp
+    category: Science & Research
+    description: Search and resolve Zenodo datasets, software, and publications by DOI; trace versions and funding, list files, and preview text files.
+  - name: CDC Health
+    url: https://cdc.caseyjhand.com/mcp
+    category: Health & Safety
+    description: Search and query CDC public health data — mortality, vaccinations, surveillance, behavioral risk (Socrata SODA API).
+  - name: ClinicalTrials.gov
+    url: https://clinicaltrials.caseyjhand.com/mcp
+    category: Health & Safety
+    description: Search ClinicalTrials.gov trials, retrieve study details and results, and match patients to eligible trials.
+  - name: CPSC Recalls
+    url: https://cpsc-recalls.caseyjhand.com/mcp
+    category: Health & Safety
+    description: Search and retrieve US consumer product recalls from the CPSC (Consumer Product Safety Commission).
+  - name: Medical Codes
+    url: https://medical-codes.caseyjhand.com/mcp
+    category: Health & Safety
+    description: Decode, search, validate, and crosswalk US medical codes — ICD-10-CM, ICD-10-PCS, HCPCS Level II, RxNorm — over a bundled offline index.
+  - name: NPI Providers
+    url: https://npi-providers.caseyjhand.com/mcp
+    category: Health & Safety
+    description: Look up US healthcare providers in the NPPES NPI registry and resolve NUCC specialty codes.
+  - name: Open Food Facts
+    url: https://openfoodfacts.caseyjhand.com/mcp
+    category: Health & Safety
+    description: Look up food products by barcode, search by keyword, tag, allergen, or nutrition filter, compare products side-by-side, and browse the canonical tag vocabulary.
+  - name: openFDA
+    url: https://openfda.caseyjhand.com/mcp
+    category: Health & Safety
+    description: Query FDA data on drugs, food, devices, and recalls via openFDA.
+  - name: Pharmacogenomics
+    url: https://pharmacogenomics-guidelines.caseyjhand.com/mcp
+    category: Health & Safety
+    description: Find pharmacogenomics guidelines, translate diplotypes, and retrieve prescribing recommendations.
+  - name: USDA
+    url: https://usda.caseyjhand.com/mcp
+    category: Health & Safety
+    description: Search foods, compare nutrients, and look up the full USDA FoodData Central database.
+  - name: WHO GHO
+    url: https://who-gho.caseyjhand.com/mcp
+    category: Health & Safety
+    description: Query WHO Global Health Observatory data — 3,059 indicators across 194 member states with country, region, year, and sex filters.
+  - name: Astronomy
+    url: https://astronomy.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Offline observational astronomy — planet and moon positions, rise/set, phases, eclipses, and seasons for any place and time.
+  - name: Aviation Weather
+    url: https://aviation-weather.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Fetch METARs, TAFs, PIREPs, domestic/international SIGMETs and CWAs from NWS AWC. AIRMETs not served.
+  - name: Earthquake
+    url: https://earthquake.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Search USGS and EMSC seismic data — real-time feeds, event queries, and earthquake counts.
+  - name: Elevation
+    url: https://elevation.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Look up elevation worldwide, profile route ascent/descent, grid areas, check terrain line of sight.
+  - name: EPA
+    url: https://epa.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Access EPA environmental data — facility compliance (ECHO), toxic releases (TRI), Superfund sites, drinking water systems, and real-time air quality (AirNow).
+  - name: NASA POWER
+    url: https://nasa-power.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Query NASA POWER solar, wind, building, and agroclimatology data.
+  - name: NOAA Climate
+    url: https://noaa-climate.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Search NOAA CDO stations and datasets, fetch historical weather observations.
+  - name: NOAA Marine
+    url: https://noaa-marine.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Find NOAA tide stations and NDBC buoys, fetch tide predictions, water levels, tidal currents, and live buoy conditions.
+  - name: NOAA Space Weather
+    url: https://noaa-spaceweather.caseyjhand.com/mcp
+    category: Earth & Space
+    description: 'Query NOAA SWPC space weather: geomagnetic storm scales, Kp index, aurora forecasts, solar wind, solar activity, and alerts.'
+  - name: NWS Weather
+    url: https://nws.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Get US weather forecasts, active alerts, and current observations via the National Weather Service API.
+  - name: Open-Meteo
+    url: https://open-meteo.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Geocode places, fetch global weather forecasts, historical climate, marine conditions, air quality, and terrain elevation.
+  - name: US Drought Monitor
+    url: https://us-drought-monitor.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Query U.S. Drought Monitor severity, DSCI, population, and drought duration.
+  - name: USGS Water
+    url: https://usgs-water.caseyjhand.com/mcp
+    category: Earth & Space
+    description: Query real-time and historical water data from ~8,000 USGS stream gages and groundwater wells.
+  - name: Canada Parliament
+    url: https://canada-parliament.caseyjhand.com/mcp
+    category: Government & Law
+    description: Track Canadian federal bills, MPs, House votes, and Hansard speeches.
+  - name: Congress.gov
+    url: https://congressgov.caseyjhand.com/mcp
+    category: Government & Law
+    description: Access U.S. congressional data (bills, votes, members, committees).
+  - name: CourtListener
+    url: https://courtlistener.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search and retrieve US court opinions, federal dockets, judge records, citation networks, and oral arguments from CourtListener's 9M+ opinion corpus.
+  - name: EU Parliament
+    url: https://eu-parliament.caseyjhand.com/mcp
+    category: Government & Law
+    description: Track European Parliament procedures, MEPs, votes, documents, speeches, and questions.
+  - name: EUR-Lex
+    url: https://eur-lex.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search EU legislation, CJEU case law, and treaties; traverse the CELLAR relationship graph; resolve EuroVoc concepts.
+  - name: FBI Crime
+    url: https://fbi-crime.caseyjhand.com/mcp
+    category: Government & Law
+    description: Exposes the FBI Crime Data Explorer API — monthly UCR offense rates and counts, hate crime, arrest, and NIBRS breakdowns by national, state, or agency scope, agency ORI search, and LEOKA officer-safety statistics.
+  - name: FCC Spectrum
+    url: https://fcc-spectrum.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search FCC radio licenses, find nearby transmitter sites, and see who is licensed on a frequency.
+  - name: Federal Register
+    url: https://federal-regulations.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search and trace US federal rules across the Federal Register (proposed/final rules and notices), the eCFR (codified, point-in-time CFR full text, locally mirrored), and Regulations.gov (rulemaking dockets and public comments).
+  - name: FEMA
+    url: https://fema.caseyjhand.com/mcp
+    category: Government & Law
+    description: Query FEMA disaster declarations, public assistance grants, housing aid, and NFIP flood insurance claims.
+  - name: Grants.gov
+    url: https://grantsgov.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search Grants.gov federal funding opportunities, read full records (eligibility, awards, deadlines, attachments), and decode filter codes.
+  - name: Nonprofit Explorer
+    url: https://nonprofit-explorer.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search and explore 1.8M+ US nonprofits, fetch Form 990 financials, and access IRS filing history.
+  - name: Open States
+    url: https://openstates.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search bills, legislators, committees, and events across all 50 US states, DC, and Puerto Rico.
+  - name: OpenFEC
+    url: https://openfec.caseyjhand.com/mcp
+    category: Government & Law
+    description: Access FEC campaign finance data on candidates, money trails, and election filings.
+  - name: ReliefWeb
+    url: https://reliefweb.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search ReliefWeb humanitarian reports, disasters, jobs, training, and country profiles.
+  - name: RIS Austria
+    url: https://ris-austria.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search Austrian consolidated federal & state law, court decisions, and the authentic Bundesgesetzblatt from the official RIS. Keyless.
+  - name: Sanctions Screening
+    url: https://sanctions-screening.caseyjhand.com/mcp
+    category: Government & Law
+    description: Screen names against the consolidated OFAC, EU, UK, and UN sanctions lists and resolve legal entities against GLEIF, fuzzy-matched offline over a local SQLite + FTS5 mirror.
+  - name: Socrata
+    url: https://socrata.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search and query government open-data portals (Socrata SODA API).
+  - name: Sweden Parliament
+    url: https://sweden-parliament.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search Swedish parliamentary documents, speeches, votes, members, and statutes.
+  - name: Switzerland Parliament
+    url: https://switzerland-parliament.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search Swiss parliamentary business, votes, debates, members, and declared interests.
+  - name: UK Legislation
+    url: https://uk-legislation.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search and read UK legislation at any date, resolve citations, list amendments, track changes.
+  - name: UK Parliament
+    url: https://uk-parliament.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search UK Parliament bills, members, votes, Hansard, written questions, and committees.
+  - name: UK Police Crime
+    url: https://uk-police-crime.caseyjhand.com/mcp
+    category: Government & Law
+    description: 'Search UK street-level crime, police outcomes, stop and search, and neighbourhood teams from data.police.uk: England, Wales and Northern Ireland forces.'
+  - name: US Lobbying
+    url: https://us-lobbying.caseyjhand.com/mcp
+    category: Government & Law
+    description: Search US lobbying disclosures and foreign-agent registrations.
+  - name: USAspending
+    url: https://usaspending.caseyjhand.com/mcp
+    category: Government & Law
+    description: Access US federal award, recipient, agency, and spending analytics data from USAspending.gov.
+  - name: BLS Labor
+    url: https://bls-labor.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Fetch US Bureau of Labor Statistics data — CPI, unemployment, wages, JOLTS, and more.
+  - name: Census
+    url: https://census.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Query U.S. Census Bureau data, variables, and geography.
+  - name: College Scorecard
+    url: https://college-scorecard.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Search, compare, and analyze U.S. college data — costs, earnings, programs, and outcomes.
+  - name: EIA Energy
+    url: https://eia-energy.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Browse and query the U.S. Energy Information Administration API v2 — electricity, petroleum, natural gas, coal, forecasts, and more.
+  - name: Eurostat
+    url: https://eurostat.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Search and query the Eurostat catalogue — EU economy, demography, trade, health, and NUTS regional data.
+  - name: Exchange Rates
+    url: https://exchange-rates.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Convert currencies, get FX rates, and query historical Frankfurter v1 exchange rate data.
+  - name: FAOSTAT
+    url: https://faostat.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Global food & agriculture statistics from the UN FAOSTAT bulk-download corpus, served from a local SQLite mirror with a DataCanvas SQL surface.
+  - name: FCC Broadband
+    url: https://fcc-broadband.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Access FCC broadband availability, coverage analysis, and digital divide data for US geographies and census blocks.
+  - name: FDIC Banks
+    url: https://fdic-banks.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Search FDIC-insured banks, Call Report financials, peer rankings, failures, deposit market share.
+  - name: ILOSTAT
+    url: https://ilostat.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Search ILOSTAT labour indicators, query and compare series, build country profiles, run SQL.
+  - name: IMF
+    url: https://imf.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Query IMF SDMX 3.0 macroeconomic data — hundreds of dataflows across 190 countries, WEO projections, BOP, CPI, exchange rates, and national accounts.
+  - name: OECD
+    url: https://oecd.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Search, explore, and query 1,500+ OECD statistical datasets (national accounts, employment, trade, education, health) from the OECD SDMX API.
+  - name: SEC EDGAR
+    url: https://secedgar.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Query SEC EDGAR filings, XBRL financials, and company data.
+  - name: Treasury Fiscal Data
+    url: https://treasury-fiscaldata.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Query US Treasury national debt, interest rates, exchange rates, and 80+ fiscal datasets.
+  - name: UN Comtrade
+    url: https://un-comtrade.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Access UN Comtrade international merchandise and services trade statistics — country lookups, HS commodity search, bilateral trade flows, balances, rankings, and data availability.
+  - name: UNHCR Refugees
+    url: https://unhcr-refugees.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Query UNHCR refugee, IDP, and stateless populations, asylum decisions, returns, and resettlement.
+  - name: USITC Tariffs
+    url: https://usitc-tariffs.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Search USITC tariff schedules, inspect heading trees, and look up published duty rates.
+  - name: World Bank
+    url: https://worldbank.caseyjhand.com/mcp
+    category: Economy & Statistics
+    description: Query 29,500+ World Bank development indicators for 200+ countries across 60+ years.
+  - name: FAA Aircraft Registry
+    url: https://faa-aircraft-registry.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Decode N-numbers to aircraft, engine, status, and owner; search the US civil aircraft registry by owner, type, or state; resolve active/deregistered/reserved status - offline.
+  - name: FAA Airmen Registry
+    url: https://faa-airmen-registry.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Search FAA airmen certificates, ratings, and informational medical records.
+  - name: FAA Delays
+    url: https://faa-traffic-delays.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Track FAA ground stops, delay programs, airport delays, the operations plan, and ATCSCC advisories.
+  - name: GeoNames
+    url: https://geonames.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Search GeoNames places, walk admin hierarchies, reverse geocode, get postal codes and country info.
+  - name: National Parks
+    url: https://national-parks.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Plan US National Park Service trips — find parks, check alerts and closures, find campgrounds, and browse things to do and events via the NPS Data API.
+  - name: NHTSA Vehicle Safety
+    url: https://nhtsa.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Decode VINs, search recalls, complaints, crash ratings, and investigations.
+  - name: OneBusAway
+    url: https://onebusaway.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Query stops, routes, real-time arrivals, vehicle positions, and schedules from OneBusAway transit APIs.
+  - name: Open Charge Map
+    url: https://openchargemap.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Find EV charging stations worldwide by location and connector from the global Open Charge Map registry — full station detail, reference-ID resolution, and community reliability check-ins.
+  - name: OpenStreetMap
+    url: https://openstreetmap.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Geocode, reverse geocode, and run Overpass spatial queries on OpenStreetMap data.
+  - name: OurAirports
+    url: https://ourairports.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Resolve airport codes (IATA/ICAO/GPS/local), search airports, find the nearest by coordinate, and look up runways, navaids, and radio frequencies from the bundled public-domain OurAirports dataset.
+  - name: WSDOT
+    url: https://wsdot.caseyjhand.com/mcp
+    category: Places & Transport
+    description: Query WA highway conditions, ferry schedules, vessel locations, toll rates, border waits, and alerts.
+  - name: Art Institute of Chicago
+    url: https://art-institute-chicago.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: 'Search the Art Institute of Chicago collection: artworks, artists, exhibitions, and audio guides.'
+  - name: Internet Archive
+    url: https://internet-archive.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Search the Wayback Machine and IA library (40M+ items), fetch archived snapshots, retrieve item metadata and full text.
+  - name: Library of Congress
+    url: https://libofcongress.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Search LOC digital collections, browse Chronicling America newspapers with full OCR text, and look up LC Subject Headings.
+  - name: Met Museum
+    url: https://met-museum.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Search the Metropolitan Museum of Art collection, browse it by department or update date, fetch full artwork records and open-access images.
+  - name: Open Library
+    url: https://openlibrary.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Search books and authors, fetch editions, browse subjects, and resolve cover images from Open Library.
+  - name: Project Gutenberg
+    url: https://gutenberg.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Search, browse, and read 78,000+ public-domain books from Project Gutenberg with full plain-text retrieval and offset/limit chunking.
+  - name: Reference Data
+    url: https://reference-data.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Look up countries, timezones, periodic table elements, physical constants, units, HTTP status codes, and MIME types.
+  - name: Smithsonian
+    url: https://smithsonian.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Search 14.5M Smithsonian Open Access objects across 20+ museums, and retrieve CC0 images for the 5.2M that carry openly-licensed media.
+  - name: Stack Exchange
+    url: https://stackexchange.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Search Stack Exchange questions, fetch complete Q&A threads as clean markdown, browse tag FAQs, and look up user profiles.
+  - name: UNESCO Heritage
+    url: https://unesco-heritage.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Search UNESCO World Heritage sites, intangible heritage, biosphere reserves, and Global Geoparks.
+  - name: Wikidata
+    url: https://wikidata.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Search and fetch Wikidata entities, execute SPARQL queries, and resolve external identifiers.
+  - name: Wikipedia
+    url: https://wikipedia.caseyjhand.com/mcp
+    category: Knowledge & Culture
+    description: Search Wikipedia articles, read summaries and full text, target sections, list an article's cited references, find nearby pages, and list language editions.
+  - name: Bluesky
+    url: https://bluesky.caseyjhand.com/mcp
+    category: Media & Entertainment
+    description: Search posts, profiles, feeds, threads, and trending topics on Bluesky.
+  - name: GDELT
+    url: https://gdelt.caseyjhand.com/mcp
+    category: Media & Entertainment
+    description: Search and analyze global news coverage and US television transcripts from the GDELT Project's real-time APIs.
+  - name: Hacker News
+    url: https://hn.caseyjhand.com/mcp
+    category: Media & Entertainment
+    description: Browse Hacker News feeds, threads, and user profiles with full-text search.
+  - name: MusicBrainz
+    url: https://musicbrainz.caseyjhand.com/mcp
+    category: Media & Entertainment
+    description: Search artists, releases, recordings, works, and labels; traverse relationships; resolve ISRC/ISWC/barcode; fetch cover art.
+  - name: PokéAPI
+    url: https://pokeapi.caseyjhand.com/mcp
+    category: Media & Entertainment
+    description: Look up Pokémon, moves, abilities, items, natures, and type matchups from PokéAPI v2.
+  - name: TVmaze
+    url: https://tvmaze.caseyjhand.com/mcp
+    category: Media & Entertainment
+    description: Search TVmaze shows and people, next episodes in your timezone, episode guides, daily schedules, and credits.
+  - name: Browser Compat
+    url: https://browser-compat.caseyjhand.com/mcp
+    category: Security & Dev Tools
+    description: Browser compatibility and Baseline status for any web feature — offline, from MDN's browser-compat-data, web-features, and caniuse.
+  - name: CISA
+    url: https://cisa-cybersecurity.caseyjhand.com/mcp
+    category: Security & Dev Tools
+    description: CISA Known Exploited Vulnerabilities with BOD 26-04 deadlines, SSVC prioritization, and the full ICS advisory corpus (CSAF). Keyless.
+  - name: DevOps Status
+    url: https://devops-status.caseyjhand.com/mcp
+    category: Security & Dev Tools
+    description: Check vendor status pages, inspect SSL/TLS certificates, verify DNS propagation, and get incident-response playbooks.
+  - name: FIRST EPSS
+    url: https://first-epss.caseyjhand.com/mcp
+    category: Security & Dev Tools
+    description: Look up FIRST EPSS exploitation scores and daily history, find CVEs by score threshold, and prioritize CVEs with caller-supplied CVSS.
+  - name: IANA Registries
+    url: https://iana-registries.caseyjhand.com/mcp
+    category: Security & Dev Tools
+    description: Look up IANA ports, media types, HTTP status codes and fields, URI schemes, enterprise numbers, and BCP 47 language tags; check RFC status; search and read any IANA registry.
+  - name: IODA Outages
+    url: https://ioda-outages.caseyjhand.com/mcp
+    category: Security & Dev Tools
+    description: Investigate Internet outages with IODA events, alerts, and connectivity signals.
+  - name: MITRE CWE
+    url: https://mitre-cwe.caseyjhand.com/mcp
+    category: Security & Dev Tools
+    description: Explore MITRE CWE weaknesses and CAPEC attack patterns, mitigations, code examples, and mappings.
+  - name: NIST NVD
+    url: https://nist-nvd.caseyjhand.com/mcp
+    category: Security & Dev Tools
+    description: Search and audit CVEs by keyword, severity, CWE, CISA KEV status, and CPE via the NIST National Vulnerability Database.
+  - name: OSV Advisories
+    url: https://osv-advisory.caseyjhand.com/mcp
+    category: Security & Dev Tools
+    description: Query OSV.dev for package vulnerabilities, batch-audit dependency lists, and fetch full advisory records.
+  - name: Pentest
+    url: https://pentest.caseyjhand.com/mcp
+    category: Security & Dev Tools
+    description: Offline methodology engine and payload workshop for authorized penetration testing, CTF, security research, and education.
+  - name: Calculator
+    url: https://calculator.caseyjhand.com/mcp
+    category: Local & Workspace
+    description: Evaluate, simplify, and differentiate mathematical expressions.
+  - name: Toolkit
+    url: https://toolkit.caseyjhand.com/mcp
+    category: Local & Workspace
+    description: Generate random IDs, QR codes, and hashes, encode and decode values, and geolocate IPs, plus gated network and system diagnostics.

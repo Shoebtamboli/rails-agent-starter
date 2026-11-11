@@ -26,6 +26,9 @@ Rails.application.routes.draw do
       resource :check, only: :create, module: :connectors
       resource :sign_in, only: :create, module: :connectors
     end
+    namespace :connectors do
+      resource :directory, only: :show
+    end
     # One fixed callback URL: ruby_llm registers one OAuth client per server and callback URL, shared by all users.
     get "connectors/sign_in/callback", to: "connectors/sign_ins#show", as: :connector_sign_in_callback
 

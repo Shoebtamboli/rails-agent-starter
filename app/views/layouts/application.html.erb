@@ -34,13 +34,16 @@
           </div>
         <% end %>
 
-        <% if notice.present? || alert.present? %>
-          <div class="shrink-0 px-4 pt-4">
-            <p class="<%= class_names("mx-auto max-w-3xl rounded-lg px-3 py-2 text-sm", "bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200" => notice.present?, "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" => alert.present?) %>">
-              <%= notice || alert %>
-            </p>
-          </div>
-        <% end %>
+        <%# Always rendered, so a notice appearing after a Turbo morph doesn't move the content below (which resets its scroll). %>
+        <div id="flash" class="shrink-0">
+          <% if notice.present? || alert.present? %>
+            <div class="px-4 pt-4">
+              <p class="<%= class_names("mx-auto max-w-3xl rounded-lg px-3 py-2 text-sm", "bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200" => notice.present?, "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" => alert.present?) %>">
+                <%= notice || alert %>
+              </p>
+            </div>
+          <% end %>
+        </div>
 
         <%= content_for?(:content) ? yield(:content) : yield %>
       </div>

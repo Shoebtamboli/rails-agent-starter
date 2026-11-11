@@ -189,6 +189,8 @@ Then list it in a skill's `tools:`. Treat every argument as untrusted input, and
 
 **Connectors → Add connector**, enter a Streamable HTTP URL and an optional bearer token (stored encrypted). **Test** lists the server's tools.
 
+**Connectors → Browse directory** lists ready-made servers to add with one click: 129 free public-data servers (arXiv, PubMed, NOAA weather, Congress.gov, World Bank, Wikipedia and more) hosted by [cyanheads](https://github.com/cyanheads), none of which needs an account. Edit `config/connector_directory.yml` to offer your own.
+
 Servers that need an account work two ways:
 
 - **OAuth sign-in** (leave the token blank): when the server answers 401, the connector shows **Sign in**. RubyLLM finds the server's authorization server, registers this app as a client, and stores each user's tokens encrypted in `ruby_llm_mcp_credentials`, refreshing them as needed. The callback URL is fixed at `/settings/connectors/sign_in/callback`, because the client registration is shared by all users of a server. Removing a connector deletes the user's tokens for it.
