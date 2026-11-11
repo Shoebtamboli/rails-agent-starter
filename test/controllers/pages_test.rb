@@ -20,6 +20,21 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "tok\""
   end
 
+  test "connectors can be switched off and on from the list, keeping their token" do
+    connector = users(:one).connectors.create!(name: "Docs", url: "https://example.com/mcp", auth_token: "tok")
+
+    get connectors_path
+    assert_select "button[role=switch][aria-checked=true]"
+
+    patch connector_path(connector), params: { connector: { enabled: false } }
+    assert_redirected_to connectors_path
+    assert_not connector.reload.enabled?
+    assert_equal "tok", connector.auth_token
+
+    get connectors_path
+    assert_select "button[role=switch][aria-checked=false]"
+  end
+
   test "sending a message queues the reply without calling a model" do
     chat = users(:one).chats.create!(model: "test-model", provider: "openai", assume_model_exists: true)
 
