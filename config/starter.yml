@@ -9,12 +9,13 @@ shared:
 
   # Suggestions under an empty chat. Clicking one fills in the message and
   # its settings; nothing is sent until the user does. A suggestion is hidden
-  # when a skill or connector it needs isn't available.
+  # when a skill, connector or code execution it needs isn't available.
   #   feature:    short label shown under the title
   #   skills:     skill folder names in app/skills
   #   connectors: connector names
   #   mode:       auto, manual or plan
   #   attach:     true opens the file picker
+  #   run_code:   true switches on Code (see code_execution in config/llm.yml)
   prompts:
     - title: Plan a three-day trip
       feature: Plan mode
@@ -30,3 +31,8 @@ shared:
       feature: Attachment
       prompt: Summarize the attached file in five bullet points.
       attach: true
+
+    - title: Count Friday the 13ths
+      feature: Code
+      prompt: Write and run Ruby code to count the Friday the 13ths from 2000 to 2030, and list the years that have more than one.
+      run_code: true

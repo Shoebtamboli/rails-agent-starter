@@ -15,6 +15,7 @@ A starter for AI agent apps on Rails 8 and [RubyLLM](https://rubyllm.com) 2.2: a
 - **Starter prompts** that show each feature in one click, and a ready-made docs connector that needs no account.
 - **Context**: a ring by the send button shows how full the model's context window is, and long chats are summarized automatically, with a divider marking where.
 - **Web search**: a Search toggle in the composer for models whose provider offers hosted search (Anthropic, OpenAI, Gemini, xAI, OpenRouter), with the sources shown under the reply.
+- **Code execution**: a Code toggle lets the model run Ruby, Python or shell in a sandbox on your own machine, with no network and CPU and time limits. Charts and files it writes come back in the chat.
 - **Chat controls**: Stop a reply mid-stream (what was written is kept), copy or regenerate replies, rename chats, and automatic titles after the first reply (`auto_title` in `config/llm.yml`; one short extra request to the chat's model).
 - **Attachments, voice input, streaming replies, markdown**, light and dark themes, works on mobile.
 
@@ -100,6 +101,7 @@ Before you open sign-ups, check these. They protect your API keys and your netwo
 | **Monthly budget**: what one user may spend on your server-wide keys per calendar month, in US dollars | $10 in production, none elsewhere | `monthly_budget` in `config/llm.yml`, or `LLM_MONTHLY_BUDGET` |
 | **Message rate**: messages one user may send per minute | 20 | `messages_per_minute` in `config/llm.yml` |
 | **Connector addresses**: whether connectors may point at private or local addresses | Allowed in development, blocked in production | `ALLOW_PRIVATE_CONNECTORS=true` |
+| **Code execution**: whether models may run code on your server (it uses your CPU and isn't priced) | On in development, off in production | `CODE_EXECUTION=true`, and the sandbox's limits in `app/sandboxes/application_sandbox.rb` |
 
 The budget only counts priced requests on your keys: a user's own keys (Settings → Models) and models on your own servers are never limited. When a user reaches it, the chat says so and points them to adding their own key, and Settings → Usage shows how much is left. Spending is read from the usage ledger, so rows recorded without a price (like your own endpoints) don't count.
 
@@ -120,6 +122,20 @@ Ollama runs models with a smaller context than the maximum `/api/show` reports u
 The composer's **Search** toggle appears only when the selected model can search the web through its provider (`chat.with_provider_tools(:web_search)`). Support depends on the provider's protocol, not the model, so `WebSearch.supported?` in `app/models/web_search.rb` asks the protocol RubyLLM would use. Today that covers Anthropic, OpenAI, Gemini, xAI and OpenRouter, while Mistral, DeepSeek and your own servers have no hosted search. Sources the model cites show as links under its reply.
 
 The search runs at the provider, so it's never paused by Manual mode, and the provider bills it separately from tokens.
+
+## Code execution — `app/sandboxes`
+
+The composer's **Code** toggle gives the model RubyLLM's `run_code` tool ([docs](https://rubyllm.com/code-execution/)). Each call runs in a fresh folder inside a sandbox from the [mxc](https://crmne.github.io/mxc/) gem: it can read system programs and libraries and the chat's attachments, write only its own folder, and has no network. `ApplicationSandbox` stops it after 60 seconds or 30 seconds of CPU, and caps memory at 1 GB where the OS allows. Files it writes (a chart, a CSV) come back under the result: images inline, everything else as a download. Each run is listed under Settings → Usage as code runs and sandbox seconds, not as a model.
+
+It's on in development and off in production unless you set `CODE_EXECUTION=true` (`code_execution` in `config/llm.yml` also sets the languages and Python packages). A host that can't start a sandbox hides the toggle and logs why, instead of failing to boot.
+
+| Host | What you need |
+|---|---|
+| **macOS** | Nothing: mxc uses Seatbelt. Ruby and shell run; Python doesn't, because RubyLLM looks for `/usr/bin/python3`, which is Apple's stub and can't load inside the sandbox. |
+| **Linux** | `sudo apt-get install bubblewrap`. On Ubuntu 23.10 and later also allow it to create user namespaces with an AppArmor profile; see RubyLLM's [sandboxes guide](https://rubyllm.com/sandboxes/). Python runs from `/usr/bin/python3`, and `python:` packages in `config/llm.yml` install from PyPI on first use. |
+| **Docker / Kamal** | Docker's default seccomp profile blocks Bubblewrap. Either set `backend :landlock` in `ApplicationSandbox` (Linux 6.2+, no network, so prebuild Python packages and pass `virtualenv:`), or follow mxc's [Running in Docker](https://crmne.github.io/mxc/running-in-docker/) guide to run jobs in their own container with a seccomp profile for Bubblewrap. |
+
+Change what code may reach (folders, hosts, limits) in `app/sandboxes/application_sandbox.rb`. Wider sandboxes the model can ask for, one approved call at a time, are RubyLLM's `escalate_to:`.
 
 ## Starter prompts and connectors — `config/starter.yml`
 
@@ -145,8 +161,8 @@ Pick one in the composer; it's saved per chat.
 | Mode | What happens |
 |---|---|
 | **Auto** | Tools run as soon as the model calls them. |
-| **Manual** | Every tool call — skill tools and connector tools — pauses with Approve/Deny buttons. Denials go back to the model. |
-| **Plan** | Only read-only tools are available, and the model replies with a plan. **Approve plan** switches the chat to Auto and carries it out. |
+| **Manual** | Every tool call — skill tools, connector tools and code runs — pauses with Approve/Deny buttons. Denials go back to the model. |
+| **Plan** | Only read-only tools are available (so no code runs), and the model replies with a plan. **Approve plan** switches the chat to Auto and carries it out. |
 
 Read-only tools are MCP tools whose server marks them `readOnlyHint`, and Ruby tools that call `read_only` (see below).
 
@@ -211,6 +227,7 @@ In production, connectors must use HTTPS and point to a public server: localhost
 |---|---|
 | Let the model do something | `app/tools/` |
 | Package instructions + tools | `app/skills/` |
+| Change what model-written code can reach | `app/sandboxes/application_sandbox.rb` |
 | Change how a chat is assembled (tools, MCP, instructions, routing) | `Chat#prepare` in `app/models/chat/configurable.rb` |
 | Change the run loop, streaming, error handling | `Chat#respond` in `app/models/chat/respondable.rb` |
 | Change the composer | `app/views/chats/_composer.html.erb` |

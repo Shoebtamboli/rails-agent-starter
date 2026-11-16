@@ -177,6 +177,13 @@ GEM
       prism (>= 1.5, < 3)
     msgpack (1.8.7)
     multipart-post (2.4.1)
+    mxc (0.4.1)
+      rb_sys (~> 0.9.130)
+    mxc (0.4.1-aarch64-linux)
+    mxc (0.4.1-aarch64-linux-musl)
+    mxc (0.4.1-arm64-darwin)
+    mxc (0.4.1-x86_64-linux)
+    mxc (0.4.1-x86_64-linux-musl)
     net-http (0.10.0)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
@@ -267,6 +274,9 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.4.2)
+    rake-compiler-dock (1.12.0)
+    rb_sys (0.9.130)
+      rake-compiler-dock (= 1.12.0)
     rbs (4.2.0)
       logger
       prism (>= 1.6.0)
@@ -421,6 +431,7 @@ DEPENDENCIES
   importmap-rails
   jbuilder
   kamal
+  mxc (>= 0.4.1)
   propshaft
   puma (>= 5.0)
   rails (~> 8.1.4)
@@ -500,6 +511,12 @@ CHECKSUMS
   minitest (6.1.0) sha256=ff373595aa8888631e8a5463986a76b3845346ae6d7fa46e139c1633d418076e
   msgpack (1.8.7) sha256=dfefec761b5f9047e6e8d95d2c7f8af4b3725d984a01942adc533aa819a2df33
   multipart-post (2.4.1) sha256=9872d03a8e552020ca096adadbf5e3cb1cd1cdd6acd3c161136b8a5737cdb4a8
+  mxc (0.4.1) sha256=ef4b40312781adcff98fa162d850fe0e410411dbe701be04f966350c5d8a541a
+  mxc (0.4.1-aarch64-linux) sha256=b9aefd72d9ae4f54de938fcc1f7d442388361dd706eaca15d1d474e58e679a73
+  mxc (0.4.1-aarch64-linux-musl) sha256=40e8c1538a75f3bb584a8ecb74a132f694250a50101c588542cceddb54b787f3
+  mxc (0.4.1-arm64-darwin) sha256=21a3fd80677e5bd6dc784f1317dd7ec3aee3b62dd01b332700f77da6316ccec2
+  mxc (0.4.1-x86_64-linux) sha256=230788e3c9b11786ac4ef4857a859c3e6d56c76ec16cc73eccb6f14a7a14a4ab
+  mxc (0.4.1-x86_64-linux-musl) sha256=ba1f30d065990c76ac2b8495f59c88cd490bbdc8a4d9eb403768f761f43397db
   net-http (0.10.0) sha256=1a2ff6e37a05724973c43f2bf7bf105f59c36a4cd0a7e9b1c021a0a566987c27
   net-imap (0.6.8) sha256=eb30bb62227b64a3af6b518b04b2375113d69f68f15de59b0193b07d98acf6d9
   net-pop (0.1.2) sha256=848b4e982013c15b2f0382792268763b748cce91c9e91e36b0f27ed26420dff3
@@ -537,6 +554,8 @@ CHECKSUMS
   railties (8.1.4.1) sha256=ff2ef4b5a62cbc89811f88be11c776e2ed71b14dd012eae6a494d37994aa9782
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
+  rake-compiler-dock (1.12.0) sha256=f13205c2738f3d2053afcd03491a9e4541b22a59a0bfc53fc8bc883bd8188023
+  rb_sys (0.9.130) sha256=7d486d99c1da02635515deaf9860fc5aea90bb4ab2589b2deec7fdc7d3548615
   rbs (4.2.0) sha256=51f7b886dcc05bc09e10b901daa6a81829f6adc03101d6ca9ea4aac6103e0674
   rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
   redcarpet (3.6.1) sha256=d444910e6aa55480c6bcdc0cdb057626e8a32c054c29e793fa642ba2f155f445

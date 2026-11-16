@@ -21,6 +21,14 @@
     <% end %>
   </dl>
 
+  <% code_runs = @report.code_runs %>
+  <% if code_runs[:count].positive? %>
+    <p class="text-sm text-neutral-500">
+      Code runs: <span class="tabular-nums"><%= number_with_delimiter(code_runs[:count]) %></span>,
+      <span class="tabular-nums"><%= code_runs[:seconds].round(1) %></span> seconds in the sandbox. They use this server's CPU and aren't on your API bill.
+    </p>
+  <% end %>
+
   <% if Current.user.monthly_budget %>
     <div class="rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-700">
       <div class="flex items-baseline justify-between gap-3 text-sm">

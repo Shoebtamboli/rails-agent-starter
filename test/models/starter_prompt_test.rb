@@ -6,6 +6,16 @@ class StarterPromptTest < ActiveSupport::TestCase
     assert_equal Rails.application.config_for(:starter)[:connectors].pluck(:name), user.connectors.order(:id).pluck(:name)
   end
 
+  test "the code suggestion shows only where code can run, and switches Code on" do
+    ApplicationSandbox.instance_variable_set(:@available, false)
+    assert_not_includes StarterPrompt.for(users(:one)).map(&:title), "Count Friday the 13ths"
+
+    ApplicationSandbox.instance_variable_set(:@available, true)
+    assert StarterPrompt.for(users(:one)).find { |prompt| prompt.title == "Count Friday the 13ths" }.run_code
+  ensure
+    ApplicationSandbox.remove_instance_variable(:@available)
+  end
+
   test "suggestions needing a missing connector are hidden" do
     user = users(:one)
     assert_not_includes StarterPrompt.for(user).map(&:title), "Ask the Microsoft docs"

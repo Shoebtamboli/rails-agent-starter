@@ -71,3 +71,5 @@ end
 
 gem "ruby_llm", "~> 2.2"
 gem "redcarpet", "~> 3.6"
+
+gem "mxc", ">= 0.4.1"

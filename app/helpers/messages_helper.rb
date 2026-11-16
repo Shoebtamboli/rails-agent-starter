@@ -14,6 +14,17 @@ module MessagesHelper
     tool_call.arguments.map { |key, value| "#{key}: #{value.to_s.truncate(40)}" }.join(", ")
   end
 
+  # Shown inline; anything else a run returns (SVG included, which can carry scripts) is a download link.
+  INLINE_IMAGE_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
+
+  # run_code's result: exit_code, stdout, stderr, files. Empty when it isn't that JSON.
+  def code_run(message)
+    result = JSON.parse(message.content.to_s)
+    result.is_a?(Hash) ? result : {}
+  rescue JSON::ParserError
+    {}
+  end
+
   def tool_result_partial(message)
     name = message.respond_to?(:parent_tool_call) ? message.parent_tool_call&.name.to_s : ""
     partial_for(prefix: "messages/tool_results", name: name)

@@ -1,0 +1,27 @@
+<% error_message = tool.tool_error_message %>
+<% if error_message.present? %>
+  <%= render "messages/error", message: tool, title: "Code error", error_message: %>
+<% else %>
+  <% run = code_run(tool) %>
+  <div id="<%= dom_id(tool) %>" class="ml-11 space-y-2 text-xs text-neutral-500">
+    <details>
+      <summary class="cursor-pointer select-none hover:text-neutral-800 dark:hover:text-neutral-200">
+        Output<%= " · exit #{run["exit_code"]}" if run.key?("exit_code") %><%= " · timed out" if run["timed_out"] %>
+      </summary>
+      <pre class="mt-1 max-h-60 overflow-auto rounded-lg bg-neutral-50 p-3 whitespace-pre-wrap dark:bg-neutral-900"><%= [ run["stdout"], run["stderr"] ].compact_blank.join("\n").presence || tool.content.presence || "(no output)" %></pre>
+    </details>
+
+    <% if tool.attachments.attached? %>
+      <div class="flex flex-wrap items-start gap-2">
+        <% tool.attachments.each do |file| %>
+          <% if file.content_type.in?(MessagesHelper::INLINE_IMAGE_TYPES) %>
+            <%= image_tag rails_blob_path(file, disposition: :inline), alt: file.filename.to_s, class: "max-h-80 rounded-lg border border-neutral-200 dark:border-neutral-700" %>
+          <% else %>
+            <%= link_to file.filename.to_s, rails_blob_path(file, disposition: :attachment),
+                  class: "rounded-lg border border-neutral-200 px-2 py-1 text-neutral-600 hover:bg-neutral-100 dark:border-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-700" %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
