@@ -32,6 +32,12 @@ shared:
       prompt: Summarize the attached file in five bullet points.
       attach: true
 
+    - title: Analyze a spreadsheet
+      feature: Code + attachment
+      prompt: Use code to read the attached CSV. List its columns and number of rows, then give the minimum, maximum and average of each numeric column.
+      attach: true
+      run_code: true
+
     - title: Count Friday the 13ths
       feature: Code
       prompt: Write and run Ruby code to count the Friday the 13ths from 2000 to 2030, and list the years that have more than one.

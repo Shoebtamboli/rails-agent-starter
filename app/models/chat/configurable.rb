@@ -90,6 +90,7 @@ module Chat::Configurable
     with_context(llm_context)
     with_instructions(instructions, persist: false) if instructions.present?
     with_tools(nil).with_mcp(nil).with_provider_tools(nil).with_code_execution(false)
+    with_tool_options(rounds: Rails.configuration.x.llm[:tool_rounds], calls: Rails.configuration.x.llm[:tool_calls])
     with_provider_tools(:web_search) if web_search? && supports_web_search?
 
     if supports_tools?

@@ -25,6 +25,12 @@ shared:
   # chat's model). Without it, chats are named after their first message.
   auto_title: true
 
+  # Stops a model that keeps calling tools: at most this many tool rounds in one
+  # reply (the user's next message lets it continue), and at most this many
+  # calls run from one response. Blank: no limit.
+  tool_rounds: 10
+  tool_calls: 20
+
   # Let models run code in a sandbox on this server (app/sandboxes/application_sandbox.rb),
   # switched on per chat with the composer's Code button. Off in production unless
   # CODE_EXECUTION=true: runs use your server's CPU and aren't priced. A host that
