@@ -149,6 +149,28 @@ class ChatTest < ActiveSupport::TestCase
     assert_includes html, "The model server is down"
   end
 
+  test "a model that keeps calling tools is paused with a way to continue" do
+    @chat.define_singleton_method(:ask) { |*| raise RubyLLM::ToolRoundLimitError, "Reached the tool round limit (10)" }
+
+    html = capture_turbo_stream_broadcasts(@chat) { @chat.respond("Hello") }.map(&:to_html).join
+    assert_includes html, "Paused after 10 tool rounds"
+    assert_includes html, "continue"
+  end
+
+  test "a running code run shows its last lines of output, then clears them for its result" do
+    @chat.send(:watch_code_runs)
+
+    shown, cleared = capture_turbo_stream_broadcasts(@chat) do
+      @chat.send(:show_code_output, "call_1", "total <42>")
+      @chat.send(:clear_code_output)
+    end.map(&:to_html)
+
+    assert_includes shown, %(target="run_output_call_1")
+    assert_includes shown, "total &lt;42&gt;"
+    assert_includes cleared, %(target="run_output_call_1")
+    assert_not_includes cleared, "total"
+  end
+
   test "streaming keeps chunks that are only line breaks" do
     @chat.messages.create!(role: :assistant, content: "")
 

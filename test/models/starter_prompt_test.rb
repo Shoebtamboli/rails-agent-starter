@@ -6,12 +6,16 @@ class StarterPromptTest < ActiveSupport::TestCase
     assert_equal Rails.application.config_for(:starter)[:connectors].pluck(:name), user.connectors.order(:id).pluck(:name)
   end
 
-  test "the code suggestion shows only where code can run, and switches Code on" do
+  test "code suggestions show only where code can run, and switch Code on" do
+    code_titles = [ "Count Friday the 13ths", "Analyze a spreadsheet" ]
+
     ApplicationSandbox.instance_variable_set(:@available, false)
-    assert_not_includes StarterPrompt.for(users(:one)).map(&:title), "Count Friday the 13ths"
+    assert_empty StarterPrompt.for(users(:one)).map(&:title) & code_titles
 
     ApplicationSandbox.instance_variable_set(:@available, true)
-    assert StarterPrompt.for(users(:one)).find { |prompt| prompt.title == "Count Friday the 13ths" }.run_code
+    prompts = StarterPrompt.for(users(:one)).index_by(&:title).values_at(*code_titles)
+    assert prompts.all?(&:run_code)
+    assert prompts.last.attach, "the spreadsheet suggestion opens the file picker"
   ensure
     ApplicationSandbox.remove_instance_variable(:@available)
   end

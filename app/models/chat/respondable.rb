@@ -5,6 +5,7 @@ module Chat::Respondable
 
   PLAN_APPROVED = "The plan is approved. Carry it out now."
   STREAM_INTERVAL = 0.1 # seconds between re-rendering a streaming reply
+  CODE_OUTPUT_LINES = 20 # last lines of a running run_code shown under its code
 
   def respond_later(content = nil, files: [])
     blobs = files.map do |file|
@@ -22,6 +23,7 @@ module Chat::Respondable
     RubyLLM.with_owner(user) do
       summarize_if_nearly_full
       prepare
+      watch_code_runs
 
       if content
         ask(content, with: attachment_ids.map { |id| ActiveStorage::Blob.find_signed!(id) }) { |chunk| stream(chunk) }
@@ -35,6 +37,10 @@ module Chat::Respondable
     broadcast_error(error, title: "Monthly limit reached")
   rescue RubyLLM::CancelledError
     add_message(role: :assistant, content: @streamed_text) if @streamed_text.present?
+  rescue RubyLLM::ToolRoundLimitError
+    rounds = Rails.configuration.x.llm[:tool_rounds]
+    broadcast_error(RubyLLM::ToolRoundLimitError.new("The model called tools #{rounds} times in a row without finishing its answer. " \
+                                                     "Send a message, such as “continue”, to let it go on."), title: "Paused after #{rounds} tool rounds")
   rescue => error
     Rails.error.report(error)
     broadcast_error(error)
@@ -123,6 +129,31 @@ module Chat::Respondable
         reply&.broadcast_content(@streamed_text)
       end
     end
+  end
+
+  # While run_code works, its last lines of output show under its code; they clear when its result
+  # arrives, which shows the full output. ponytail: assumes tools run one at a time (RubyLLM's default).
+  def watch_code_runs
+    return if @code_output
+
+    @code_output = {}
+    after_tool_progress { |tool_call, progress| show_code_output(tool_call.id, progress.message) if tool_call.name == "run_code" }
+    after_tool_result { |_result| clear_code_output }
+  end
+
+  def show_code_output(tool_call_id, line)
+    output = (@code_output[tool_call_id] ||= { lines: [], shown_at: nil })
+    output[:lines] = (output[:lines] << line.to_s).last(CODE_OUTPUT_LINES)
+
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    return if output[:shown_at] && now - output[:shown_at] < STREAM_INTERVAL
+
+    output[:shown_at] = now
+    broadcast_update_to self, target: "run_output_#{tool_call_id}", content: ERB::Util.html_escape(output[:lines].join("\n"))
+  end
+
+  def clear_code_output
+    @code_output.each_key { |id| broadcast_update_to self, target: "run_output_#{id}", content: "" }.clear
   end
 
   def broadcast_status(responding:)

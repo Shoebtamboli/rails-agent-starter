@@ -6,4 +6,6 @@
     <span class="font-mono"><%= arguments["language"] %></span>
   </div>
   <pre class="max-h-60 overflow-auto rounded-lg bg-neutral-50 p-3 whitespace-pre-wrap dark:bg-neutral-900"><%= arguments["code"] %></pre>
+  <%# Live output while the code runs (Chat#watch_code_runs); empty, and hidden, once it's done. %>
+  <pre id="run_output_<%= tool_call.id %>" class="max-h-40 overflow-auto rounded-lg border border-dashed border-neutral-300 p-3 whitespace-pre-wrap empty:hidden dark:border-neutral-600"></pre>
 </div>
