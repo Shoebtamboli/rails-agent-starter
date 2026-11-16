@@ -17,10 +17,9 @@ module Chat::Respondable
   def respond(content = nil, attachment_ids = [])
     raise BudgetExceeded, budget_exceeded_message if over_budget?
 
-    update_column(:cancelled, false) # a Stop that arrived after the previous reply
     broadcast_status(responding: true)
 
-    RubyLLM.with_usage_owner(user) do
+    RubyLLM.with_owner(user) do
       summarize_if_nearly_full
       prepare
 
@@ -43,11 +42,12 @@ module Chat::Respondable
     broadcast_status(responding: false)
   end
 
-  def decide(tool_call_id, approved:)
-    pending = prepare.pending_approvals.to_a
-    tool_call = pending.find { |record| record.id == tool_call_id.to_i } or raise ActiveRecord::RecordNotFound
+  # +question_id+ is an approval question's id: its tool call's id from the provider.
+  def decide(question_id, approved:)
+    pending = open_approvals
+    question = pending.find { |approval| approval.id == question_id } or raise ActiveRecord::RecordNotFound
 
-    approved ? approve(tool_call) : deny(tool_call)
+    approved ? approve(question) : decline(question)
     respond_later if pending.one?
   end
 
@@ -71,8 +71,9 @@ module Chat::Respondable
     endpoint.nil? && user.budget_reached? && !user.provider_keys.exists?(provider:)
   end
 
+  # Read from the tool call rows, so it doesn't rebuild the chat's tools or connect to its MCP servers.
   def open_approvals
-    paused_on_tools? ? prepare.pending_approvals : []
+    pending_questions.select(&:approval?)
   end
 
   def paused_on_tools?

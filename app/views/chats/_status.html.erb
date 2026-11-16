@@ -13,14 +13,14 @@
 <% end %><% if responding %><span data-responding hidden></span><% elsif approvals.any? %>
   <div class="space-y-2 rounded-2xl border border-neutral-300 p-3 dark:border-neutral-600">
     <p class="px-1 text-sm font-medium">Waiting for your approval</p>
-    <% approvals.each do |tool_call| %>
+    <% approvals.each do |question| %>
       <div class="rounded-xl bg-neutral-50 p-3 dark:bg-neutral-900">
-        <p class="font-mono text-xs font-medium"><%= tool_call.name %></p>
-        <pre class="mt-1 max-h-40 overflow-auto text-xs whitespace-pre-wrap text-neutral-600 dark:text-neutral-400"><%= JSON.pretty_generate(tool_call.arguments.presence || {}) %></pre>
+        <p class="font-mono text-xs font-medium"><%= question.tool_call.name %></p>
+        <pre class="mt-1 max-h-40 overflow-auto text-xs whitespace-pre-wrap text-neutral-600 dark:text-neutral-400"><%= JSON.pretty_generate(question.tool_call.arguments.presence || {}) %></pre>
         <div class="mt-2 flex gap-2">
-          <%= button_to "Approve", chat_approval_path(chat, tool_call), method: :patch, params: { decision: "approve" },
+          <%= button_to "Approve", chat_approval_path(chat, question.id), method: :patch, params: { decision: "approve" },
                 class: "rounded-lg bg-neutral-900 px-3 py-1 text-xs font-medium text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-900" %>
-          <%= button_to "Deny", chat_approval_path(chat, tool_call), method: :patch, params: { decision: "deny" },
+          <%= button_to "Deny", chat_approval_path(chat, question.id), method: :patch, params: { decision: "deny" },
                 class: "rounded-lg border border-neutral-300 px-3 py-1 text-xs font-medium hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800" %>
         </div>
       </div>

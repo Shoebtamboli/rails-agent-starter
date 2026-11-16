@@ -1,10 +1,9 @@
 class Message < ApplicationRecord
-  acts_as_message
-  has_many_attached :attachments
+  # Broadcasts itself below: RubyLLM's and broadcasts_to's background jobs can reach the page out of order.
+  acts_as_message broadcasts: false
 
   scope :from_user, -> { where(role: "user") }
 
-  # Not broadcasts_to: its background jobs can reach the page out of order.
   after_create_commit -> { broadcast_append_to chat }
   after_update_commit -> { broadcast_replace_to chat }
   after_destroy_commit -> { broadcast_remove_to chat }

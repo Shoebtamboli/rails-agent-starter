@@ -1,6 +1,6 @@
 # Rails Agent Starter
 
-A starter for AI agent apps on Rails 8 and [RubyLLM](https://rubyllm.com) 2.1: a ChatGPT-style chat with tools, MCP connectors, approvals and a plan mode. Fork it, plug in a model, and add your own business logic.
+A starter for AI agent apps on Rails 8 and [RubyLLM](https://rubyllm.com) 2.2: a ChatGPT-style chat with tools, MCP connectors, approvals and a plan mode. Fork it, plug in a model, and add your own business logic.
 
 ![A chat using the Microsoft Learn connector: two tool calls, then a formatted answer with a comparison table](docs/screenshot.jpg)
 
