@@ -24,7 +24,7 @@ module Chat::Titleable
 
   def generate_title
     if title.blank? && opener&.content.present?
-      reply = RubyLLM.with_usage_owner(user) { side_chat.ask(TITLE_PROMPT + opener.content.truncate(1_000)).content }
+      reply = RubyLLM.with_owner(user) { side_chat.ask(TITLE_PROMPT + opener.content.truncate(1_000)).content }
       update_title(self.class.clean_title(reply))
     end
   rescue RubyLLM::Error, Faraday::Error => error

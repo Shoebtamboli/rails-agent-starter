@@ -6,7 +6,7 @@ Rails.application.routes.draw do
 
   resources :chats, only: %i[index new create show update destroy] do
     resources :messages, only: :create
-    resources :approvals, only: :update
+    resources :approvals, only: :update, constraints: { id: /[^\/]+/ } # ids are the provider's tool call ids
 
     scope module: :chats do
       resource :cancellation, only: :create
