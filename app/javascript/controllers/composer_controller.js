@@ -61,10 +61,12 @@ export default class extends Controller {
     badge.hidden = checked === 0
   }
 
-  suggest({ params: { prompt, skills = [], connectors = [], mode = "auto", attach = false } }) {
+  suggest({ params: { prompt, skills = [], connectors = [], mode = "auto", attach = false, runCode = false } }) {
     this.inputTarget.value = prompt
     this.check("skill_names[]", skills)
     this.check("connector_ids[]", connectors)
+    const code = this.element.querySelector('input[type=checkbox][name="run_code"]')
+    if (code) code.checked = runCode
 
     const modeInput = this.element.querySelector(`input[name="mode"][value="${mode}"]`)
     if (modeInput) modeInput.checked = true

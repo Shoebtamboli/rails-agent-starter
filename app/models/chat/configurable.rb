@@ -29,9 +29,10 @@ module Chat::Configurable
     LlmEndpoint.find(model&.metadata&.dig("endpoint"))
   end
 
-  def apply_settings(model: nil, mode: nil, skill_names: nil, connector_ids: nil, web_search: nil)
+  def apply_settings(model: nil, mode: nil, skill_names: nil, connector_ids: nil, web_search: nil, run_code: nil)
     self.mode = mode if MODES.key?(mode)
     self.web_search = ActiveModel::Type::Boolean.new.cast(web_search) unless web_search.nil?
+    self.run_code = ActiveModel::Type::Boolean.new.cast(run_code) unless run_code.nil?
     self.skill_names = Array(skill_names).compact_blank & Skill.all.map(&:slug) unless skill_names.nil?
     self.connector_ids = user.connectors.where(id: Array(connector_ids).compact_blank).ids unless connector_ids.nil?
 
@@ -58,9 +59,18 @@ module Chat::Configurable
     false
   end
 
-  # Names of the chat's skills and connectors whose tools the model can't use.
+  class_methods do
+    # Whether this app and host can run model-written code at all (config/llm.yml, app/sandboxes).
+    def code_execution_available?
+      Rails.configuration.x.llm.dig(:code_execution, :enabled) == true && ApplicationSandbox.available?
+    end
+  end
+
+  # Names of the chat's skills, connectors and Code, whose tools the model can't use.
   def tools_switched_off
-    supports_tools? ? [] : skills.select { |skill| skill.tools.any? }.map(&:name) + connectors.pluck(:name)
+    return [] if supports_tools?
+
+    skills.select { |skill| skill.tools.any? }.map(&:name) + connectors.pluck(:name) + (run_code? ? [ "Code" ] : [])
   end
 
   def model_key
@@ -79,7 +89,7 @@ module Chat::Configurable
     load_model_into_registry
     with_context(llm_context)
     with_instructions(instructions, persist: false) if instructions.present?
-    with_tools(nil).with_mcp(nil).with_provider_tools(nil)
+    with_tools(nil).with_mcp(nil).with_provider_tools(nil).with_code_execution(false)
     with_provider_tools(:web_search) if web_search? && supports_web_search?
 
     if supports_tools?
@@ -89,9 +99,11 @@ module Chat::Configurable
       when "manual"
         with_tools(*skill_tools.map { |tool| requiring_approval(tool) })
         with_mcp(*mcp_servers.each { |server| server.class.requires_approval }) if connectors.any?
+        add_run_code&.then { |tool| always_require_approval(tool) }
       else
         with_tools(*skill_tools)
         with_mcp(*mcp_servers) if connectors.any?
+        add_run_code
       end
     end
 
@@ -129,6 +141,23 @@ module Chat::Configurable
 
   def mcp_servers
     connectors.map(&:mcp)
+  end
+
+  # Adds RubyLLM's run_code tool when this chat has Code on, and returns it. Not in plan mode:
+  # running code isn't read-only.
+  def add_run_code
+    return unless run_code? && Chat.code_execution_available?
+
+    settings = Rails.configuration.x.llm[:code_execution]
+    options = { sandbox: ApplicationSandbox, languages: Array(settings[:languages]).map(&:to_sym), python: Array(settings[:python]).presence }
+    with_code_execution(**options.compact)
+    tools[:run_code]
+  end
+
+  # ponytail: RubyLLM's run_code only asks before a wider sandbox (escalate_to:). Manual mode
+  # wants every run approved, so this overrides that one tool instance; drop it if RubyLLM grows an option.
+  def always_require_approval(tool)
+    tool.define_singleton_method(:requires_approval?) { |*| true }
   end
 
   def requiring_approval(tool_class)

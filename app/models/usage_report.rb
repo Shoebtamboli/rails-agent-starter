@@ -8,7 +8,14 @@ class UsageReport
   }.freeze
 
   def initialize(scope)
-    @scope = scope
+    @scope = scope.where.not(operation: "code_execution")
+    @code_runs = scope.where(operation: "code_execution")
+  end
+
+  # Code runs use this server's CPU, not a model, so RubyLLM records them at no cost.
+  def code_runs
+    seconds = @code_runs.pluck(:server_tool_use).sum { |use| use.to_h["code_execution_seconds"].to_f }
+    { count: @code_runs.count, seconds: }
   end
 
   def totals

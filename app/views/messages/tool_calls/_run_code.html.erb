@@ -1,0 +1,9 @@
+<% arguments = tool_call.arguments.to_h.stringify_keys %>
+<div id="message_tool_call_<%= tool_call.id %>" class="ml-11 space-y-1 text-xs text-neutral-500">
+  <div class="flex items-center gap-2">
+    <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4" /></svg>
+    <span class="font-mono text-neutral-700 dark:text-neutral-300">run_code</span>
+    <span class="font-mono"><%= arguments["language"] %></span>
+  </div>
+  <pre class="max-h-60 overflow-auto rounded-lg bg-neutral-50 p-3 whitespace-pre-wrap dark:bg-neutral-900"><%= arguments["code"] %></pre>
+</div>

@@ -43,6 +43,20 @@ class UsagesTest < ActionDispatch::IntegrationTest
 
   private
 
+  test "code runs are counted in seconds, apart from model requests" do
+    2.times do
+      RubyLLM::ActiveRecord::Usage.create!(owner: @user, chat: @chat, operation: "code_execution", provider: "sandbox",
+        model: "ApplicationSandbox", status: "succeeded", server_tool_use: { "code_execution_seconds" => 1.25 })
+    end
+
+    get usage_path
+
+    assert_select "dd", text: "2" # still two model requests
+    assert_includes response.body, "Code runs: <span class=\"tabular-nums\">2</span>"
+    assert_includes response.body, "2.5</span> seconds"
+    assert_not_includes response.body, "ApplicationSandbox"
+  end
+
   def record(user, chat: nil, **tokens)
     RubyLLM::ActiveRecord::Usage.create!(owner: user, chat:, operation: "chat", provider: "openai", model: "test-model", status: "succeeded", **tokens)
   end

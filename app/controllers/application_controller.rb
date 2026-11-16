@@ -19,7 +19,7 @@ class ApplicationController < ActionController::Base
   end
 
   def composer_settings
-    params.permit(:model, :mode, :web_search, skill_names: [], connector_ids: []).to_h.symbolize_keys
+    params.permit(:model, :mode, :web_search, :run_code, skill_names: [], connector_ids: []).to_h.symbolize_keys
   end
 
   # Uploads only: never a String, which Active Storage would treat as a path or URL.

@@ -37,6 +37,16 @@
         Search
       </label>
 
+      <% if Chat.code_execution_available? %>
+        <input type="hidden" name="run_code" value="0">
+        <label title="Let the model run code in a sandbox on this server"
+               class="composer-button cursor-pointer gap-1 px-2.5 text-xs has-checked:bg-neutral-900 has-checked:text-white dark:has-checked:bg-white dark:has-checked:text-neutral-900">
+          <input type="checkbox" name="run_code" value="1" class="peer sr-only" <%= "checked" if chat.run_code %>>
+          <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4" /></svg>
+          Code
+        </label>
+      <% end %>
+
       <div class="flex rounded-full bg-neutral-100 p-0.5 text-xs dark:bg-neutral-800" role="radiogroup" aria-label="Mode">
         <% Chat::MODES.each do |mode, hint| %>
           <label title="<%= hint %>" class="cursor-pointer">

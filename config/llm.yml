@@ -25,6 +25,21 @@ shared:
   # chat's model). Without it, chats are named after their first message.
   auto_title: true
 
+  # Let models run code in a sandbox on this server (app/sandboxes/application_sandbox.rb),
+  # switched on per chat with the composer's Code button. Off in production unless
+  # CODE_EXECUTION=true: runs use your server's CPU and aren't priced. A host that
+  # can't start a sandbox hides the button.
+  code_execution:
+    enabled: <%= ENV.fetch("CODE_EXECUTION") { Rails.env.production? ? "false" : "true" } %>
+    # Offered when the host can run them. Ruby and shell work everywhere; Python
+    # needs /usr/bin/python3 (Linux), so macOS sandboxes leave it out.
+    languages: [ruby, python, shell]
+    # PyPI packages, installed in a separate sandbox on first use and cached.
+    # Only where Python runs: declaring them on a host without it breaks every run.
+    python: []
+    #  - pandas
+    #  - matplotlib
+
   # Your own OpenAI-compatible servers (vLLM, LM Studio, Ollama, LiteLLM...).
   # After editing, run `bin/rails llm:sync_endpoints` to register their models.
   endpoints: []
