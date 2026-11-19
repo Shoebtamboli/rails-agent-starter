@@ -9,7 +9,7 @@
 
     <textarea name="content" rows="1" placeholder="Message..." autofocus aria-label="Message"
               data-composer-target="input" data-speech-target="input"
-              data-action="keydown->composer#submitOnEnter input->composer#resize"
+              data-action="keydown->composer#submitOnEnter input->composer#resize turbo:before-morph-element->composer#keepDraft"
               class="block max-h-60 w-full resize-none bg-transparent px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none"></textarea>
 
     <input type="file" name="attachments[]" id="composer_files" multiple class="hidden"
@@ -41,7 +41,7 @@
         <input type="hidden" name="run_code" value="0">
         <label title="Let the model run code in a sandbox on this server"
                class="composer-button cursor-pointer gap-1 px-2.5 text-xs has-checked:bg-neutral-900 has-checked:text-white dark:has-checked:bg-white dark:has-checked:text-neutral-900">
-          <input type="checkbox" name="run_code" value="1" class="peer sr-only" <%= "checked" if chat.run_code %>>
+          <input type="checkbox" name="run_code" value="1" data-composer-target="code" class="peer sr-only" <%= "checked" if chat.run_code %>>
           <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4" /></svg>
           Code
         </label>
@@ -50,7 +50,7 @@
       <div class="flex rounded-full bg-neutral-100 p-0.5 text-xs dark:bg-neutral-800" role="radiogroup" aria-label="Mode">
         <% Chat::MODES.each do |mode, hint| %>
           <label title="<%= hint %>" class="cursor-pointer">
-            <input type="radio" name="mode" value="<%= mode %>" class="peer sr-only" <%= "checked" if chat.mode == mode %>>
+            <input type="radio" name="mode" value="<%= mode %>" data-composer-target="mode" class="peer sr-only" <%= "checked" if chat.mode == mode %>>
             <span class="block rounded-full px-2.5 py-1 text-neutral-500 capitalize peer-checked:bg-white peer-checked:text-neutral-900 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-neutral-400 dark:text-neutral-400 dark:peer-checked:bg-neutral-600 dark:peer-checked:text-white"><%= mode %></span>
           </label>
         <% end %>
@@ -73,7 +73,7 @@
 
         <%= render "chats/context", chat: %>
 
-        <button type="submit" aria-label="Send message"
+        <button type="submit" aria-label="Send message" data-composer-target="send"
                 class="send-button grid size-8 shrink-0 place-items-center rounded-full bg-neutral-900 text-white hover:bg-neutral-700 disabled:opacity-40 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200">
           <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16V4M5 9l5-5 5 5" /></svg>
         </button>

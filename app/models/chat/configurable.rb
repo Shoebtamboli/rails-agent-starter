@@ -14,7 +14,7 @@ module Chat::Configurable
   TEXT
 
   included do
-    validates :mode, inclusion: { in: MODES.keys }
+    enum :mode, MODES.keys.index_by(&:itself), validate: true
   end
 
   def skills
@@ -133,7 +133,7 @@ module Chat::Configurable
   end
 
   def instructions
-    [ *skills.map(&:instructions), (PLAN_INSTRUCTIONS if mode == "plan"), summary_instructions ].compact.join("\n\n")
+    [ *skills.map(&:instructions), (PLAN_INSTRUCTIONS if plan?), summary_instructions ].compact.join("\n\n")
   end
 
   def skill_tools

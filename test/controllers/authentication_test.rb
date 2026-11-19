@@ -6,11 +6,13 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
-  test "signing up creates the account and signs in" do
+  test "signing up creates the account with the starter connectors and signs in" do
     assert_difference "User.count" do
       post registration_path, params: { user: { email_address: "New@Example.com", password: "long enough pw", password_confirmation: "long enough pw" } }
     end
     assert_redirected_to root_path
+    assert_equal Rails.application.config_for(:starter)[:connectors].pluck(:name),
+                 User.find_by!(email_address: "new@example.com").connectors.order(:id).pluck(:name)
 
     follow_redirect!
     assert_response :success

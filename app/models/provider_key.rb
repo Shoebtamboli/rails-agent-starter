@@ -1,6 +1,7 @@
 class ProviderKey < ApplicationRecord
   belongs_to :user
   encrypts :api_key
+  normalizes :api_key, with: ->(key) { key.strip }
 
   validates :provider, inclusion: { in: ->(_) { Rails.configuration.x.llm_providers.keys } }, uniqueness: { scope: :user_id }
   validates :api_key, presence: true

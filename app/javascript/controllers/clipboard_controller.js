@@ -3,6 +3,10 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static values = { text: String }
 
+  disconnect() {
+    clearTimeout(this.timer)
+  }
+
   async copy() {
     try {
       await navigator.clipboard.writeText(this.textValue)

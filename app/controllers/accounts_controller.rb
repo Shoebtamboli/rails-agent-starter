@@ -2,6 +2,9 @@ class AccountsController < ApplicationController
   layout "settings"
 
   before_action :set_account, only: %i[show update]
+  # Both check the current password.
+  rate_limit to: 10, within: 3.minutes, only: %i[update destroy],
+    with: -> { redirect_to account_path, alert: "Try again later.", status: :see_other }
 
   def show
   end

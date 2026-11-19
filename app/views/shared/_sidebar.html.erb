@@ -1,3 +1,4 @@
+<%# locals: (chats:, user:) %>
 <aside class="hidden w-64 shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 md:flex dark:border-neutral-700 dark:bg-neutral-900">
   <div class="p-3">
     <%= link_to new_chat_path,
@@ -8,9 +9,9 @@
   </div>
 
   <nav class="min-h-0 flex-1 overflow-y-auto px-3 pb-3" aria-label="Chats">
-    <% if @sidebar_chats.present? %>
+    <% if chats.present? %>
       <ul class="space-y-0.5">
-        <% @sidebar_chats.each do |chat| %>
+        <% chats.each do |chat| %>
           <%= render "shared/sidebar_chat", chat:, active: current_page?(chat_path(chat)) %>
         <% end %>
       </ul>
@@ -22,8 +23,8 @@
   <div class="border-t border-neutral-200 p-3 dark:border-neutral-700">
     <button type="button" popovertarget="account_menu" style="anchor-name: --account_menu"
             class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-neutral-200/70 dark:hover:bg-neutral-800">
-      <span class="grid size-7 shrink-0 place-items-center rounded-full bg-neutral-900 text-xs font-medium text-white uppercase dark:bg-white dark:text-neutral-900"><%= Current.user.email_address.first %></span>
-      <span class="min-w-0 flex-1 truncate text-sm"><%= Current.user.email_address %></span>
+      <span class="grid size-7 shrink-0 place-items-center rounded-full bg-neutral-900 text-xs font-medium text-white uppercase dark:bg-white dark:text-neutral-900"><%= user.email_address.first %></span>
+      <span class="min-w-0 flex-1 truncate text-sm"><%= user.email_address %></span>
       <svg class="size-4 shrink-0 text-neutral-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l4-4 4 4M6 12l4 4 4-4" /></svg>
     </button>
 

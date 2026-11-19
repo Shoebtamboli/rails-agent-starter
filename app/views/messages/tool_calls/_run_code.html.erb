@@ -1,3 +1,4 @@
+<%# locals: (tool_call:, message: nil) %>
 <% arguments = tool_call.arguments.to_h.stringify_keys %>
 <div id="message_tool_call_<%= tool_call.id %>" class="ml-11 space-y-1 text-xs text-neutral-500">
   <div class="flex items-center gap-2">

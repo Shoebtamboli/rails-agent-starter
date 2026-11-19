@@ -13,13 +13,9 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
-  after_create :add_starter_connectors
-
   def sessions_besides(session)
     sessions.excluding(session)
   end
-
-  private
 
   def add_starter_connectors
     Array(Rails.application.config_for(:starter)[:connectors]).each { |attributes| connectors.create(attributes) }

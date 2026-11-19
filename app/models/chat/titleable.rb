@@ -7,6 +7,8 @@ module Chat::Titleable
   included do
     has_one :opener, -> { from_user.order(:id) }, class_name: "Message"
 
+    normalizes :title, with: ->(title) { clean_title(title) }
+
     # Selects each chat's opening text for lists; preloading +opener+ would load every user message.
     scope :with_opener_content, -> {
       opener = Message.from_user.where(Message.arel_table[:chat_id].eq(arel_table[:id])).order(:id).limit(1).select(:content)

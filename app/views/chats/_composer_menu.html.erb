@@ -1,15 +1,15 @@
 <%# locals: (id:, label:, field:, options:, selected:, empty:, manage:) %>
 <button type="button" popovertarget="<%= id %>" class="composer-button gap-1 px-2.5 text-xs" style="anchor-name: --<%= id %>">
   <%= label %>
-  <span data-count-for="<%= id %>" <%= "hidden" if selected.empty? %> class="rounded-full bg-neutral-900 px-1.5 text-[10px] text-white dark:bg-white dark:text-neutral-900"><%= selected.size %></span>
+  <span data-composer-target="badge" data-count-for="<%= id %>" <%= "hidden" if selected.empty? %> class="rounded-full bg-neutral-900 px-1.5 text-[10px] text-white dark:bg-white dark:text-neutral-900"><%= selected.size %></span>
 </button>
 
-<div id="<%= id %>" popover class="popover-menu" style="position-anchor: --<%= id %>" data-action="change->composer#count">
+<div id="<%= id %>" popover data-composer-target="menu" class="popover-menu" style="position-anchor: --<%= id %>" data-action="change->composer#count">
   <p class="px-2 pb-1 text-xs font-medium text-neutral-500"><%= label %></p>
   <% if options.any? %>
     <% options.each do |value, name, detail| %>
       <label class="flex cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800">
-        <input type="checkbox" name="<%= field %>" value="<%= value %>" <%= "checked" if selected.include?(value) %> class="mt-0.5 rounded">
+        <input type="checkbox" name="<%= field %>" data-composer-target="option" value="<%= value %>" <%= "checked" if selected.include?(value) %> class="mt-0.5 rounded">
         <span class="min-w-0">
           <span class="block text-sm"><%= name %></span>
           <% if detail.present? %><span class="block truncate text-xs text-neutral-500"><%= detail %></span><% end %>

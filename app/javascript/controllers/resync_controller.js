@@ -20,13 +20,8 @@ export default class extends Controller {
     }
   }
 
+  // The composer keeps its draft through the morph (composer#keepDraft).
   refresh() {
-    const draft = document.querySelector("#composer textarea")?.value
-    addEventListener("turbo:morph", () => {
-      const box = document.querySelector("#composer textarea")
-      if (box && draft) box.value = draft
-    }, { once: true })
-
     Turbo.renderStreamMessage('<turbo-stream action="refresh" method="morph" scroll="preserve"></turbo-stream>')
   }
 }

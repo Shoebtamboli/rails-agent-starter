@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "files", "chips", "model", "webSearch"]
+  static targets = ["input", "files", "chips", "model", "webSearch", "menu", "badge", "option", "code", "mode", "send"]
 
   connect() {
     this.resize()
@@ -55,8 +55,8 @@ export default class extends Controller {
   }
 
   updateCount(menu) {
-    const badge = this.element.querySelector(`[data-count-for="${menu.id}"]`)
-    const checked = menu.querySelectorAll("input[type=checkbox]:checked").length
+    const badge = this.badgeTargets.find((badge) => badge.dataset.countFor === menu.id)
+    const checked = this.optionTargets.filter((box) => box.checked && menu.contains(box)).length
     badge.textContent = checked
     badge.hidden = checked === 0
   }
@@ -65,26 +65,29 @@ export default class extends Controller {
     this.inputTarget.value = prompt
     this.check("skill_names[]", skills)
     this.check("connector_ids[]", connectors)
-    const code = this.element.querySelector('input[type=checkbox][name="run_code"]')
-    if (code) code.checked = runCode
+    if (this.hasCodeTarget) this.codeTarget.checked = runCode
+    this.modeTargets.forEach((radio) => { radio.checked = radio.value === mode })
 
-    const modeInput = this.element.querySelector(`input[name="mode"][value="${mode}"]`)
-    if (modeInput) modeInput.checked = true
-
-    this.element.querySelectorAll("[popover]").forEach((menu) => this.updateCount(menu))
+    this.menuTargets.forEach((menu) => this.updateCount(menu))
     this.resize()
     this.inputTarget.focus()
     if (attach) this.filesTarget.click()
   }
 
   check(name, values) {
-    this.element.querySelectorAll(`input[type=checkbox][name="${name}"]`).forEach((box) => {
+    this.optionTargets.filter((box) => box.name === name).forEach((box) => {
       box.checked = values.map(String).includes(box.value)
     })
   }
 
+  // Send is hidden while a reply is being written (application.css), and Enter does what Send does.
   get responding() {
-    return document.querySelector("#chat_status [data-responding]") !== null
+    return !this.sendTarget.checkVisibility()
+  }
+
+  // The page re-renders after a dropped connection (resync controller): keep what the user is typing.
+  keepDraft(event) {
+    if (this.inputTarget.value) event.preventDefault()
   }
 
   // Stop submits this form too, and must keep what the user is typing.
