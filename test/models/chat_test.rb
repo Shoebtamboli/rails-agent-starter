@@ -99,6 +99,17 @@ class ChatTest < ActiveSupport::TestCase
     assert_not_includes llm_messages.map(&:content), old_question.content
   end
 
+  test "chat lists are named after the opening message without loading every message" do
+    @chat.messages.create!(role: :user, content: "Plan a trip to Lisbon")
+    @chat.messages.create!(role: :user, content: "And Porto too")
+    titled = users(:one).chats.create!(model: "test-model", provider: "openai", title: "Named")
+
+    chats = users(:one).chats.with_opener_content.index_by(&:id)
+    assert_no_queries { assert_equal "Plan a trip to Lisbon", chats[@chat.id].display_title }
+    assert_equal "Named", chats[titled.id].display_title
+    assert_equal "Plan a trip to Lisbon", Chat.find(@chat.id).display_title, "a single chat still finds its opener"
+  end
+
   test "a title comes from the opening message, cleaned up" do
     @chat.messages.create!(role: :user, content: "Plan a trip to Lisbon")
 

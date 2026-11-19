@@ -6,6 +6,12 @@ module Chat::Titleable
 
   included do
     has_one :opener, -> { from_user.order(:id) }, class_name: "Message"
+
+    # Selects each chat's opening text for lists; preloading +opener+ would load every user message.
+    scope :with_opener_content, -> {
+      opener = Message.from_user.where(Message.arel_table[:chat_id].eq(arel_table[:id])).order(:id).limit(1).select(:content)
+      select(arel_table[Arel.star], opener.arel.as("opener_content"))
+    }
   end
 
   class_methods do
@@ -15,7 +21,8 @@ module Chat::Titleable
   end
 
   def display_title
-    title.presence || opener&.content&.truncate(40).presence || "New chat"
+    opening = has_attribute?(:opener_content) ? self[:opener_content] : opener&.content
+    title.presence || opening&.truncate(40).presence || "New chat"
   end
 
   def generate_title_later
