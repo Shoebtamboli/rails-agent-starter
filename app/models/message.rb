@@ -3,6 +3,8 @@ class Message < ApplicationRecord
   acts_as_message broadcasts: false
 
   scope :from_user, -> { where(role: "user") }
+  # What the chat page reads for each message: its tool calls, the call it answers, and its files.
+  scope :preloaded, -> { includes(:ruby_llm_tool_calls, :ruby_llm_parent_tool_call).with_attached_attachments }
 
   after_create_commit -> { broadcast_append_to chat }
   after_update_commit -> { broadcast_replace_to chat }

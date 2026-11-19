@@ -11,7 +11,7 @@ class ApplicationController < ActionController::Base
   private
 
   def load_sidebar_chats
-    @sidebar_chats = Current.user.chats.order(created_at: :desc).limit(50).includes(:opener) if authenticated?
+    @sidebar_chats = Current.user.chats.order(created_at: :desc).limit(50).with_opener_content if authenticated?
   end
 
   def message_content

@@ -1,6 +1,6 @@
 module MessagesHelper
   MARKDOWN = Redcarpet::Markdown.new(
-    Redcarpet::Render::HTML.new(filter_html: true, hard_wrap: true, link_attributes: { target: "_blank", rel: "noopener" }),
+    Redcarpet::Render::HTML.new(filter_html: true, safe_links_only: true, hard_wrap: true, link_attributes: { target: "_blank", rel: "noopener" }),
     fenced_code_blocks: true, tables: true, autolink: true, strikethrough: true, no_intra_emphasis: true
   )
 

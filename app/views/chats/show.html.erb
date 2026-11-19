@@ -13,7 +13,7 @@
 <div class="min-h-0 flex-1 overflow-y-auto" data-controller="scroll">
   <div id="messages" class="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
     <% divider_before = @chat.first_unsummarized_message %>
-    <% @chat.messages.each do |message| %>
+    <% @chat.messages.preloaded.each do |message| %>
       <%= render "chats/context_divider", chat: @chat if message == divider_before %>
       <%= render message %>
     <% end %>

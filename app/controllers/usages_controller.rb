@@ -10,6 +10,6 @@ class UsagesController < ApplicationController
     usage = usage.where(created_at: 30.days.ago..) if @period == "30d"
 
     @report = UsageReport.new(usage)
-    @chats = Current.user.chats.includes(:opener).where(id: @report.by_chat.pluck(:chat_id)).index_by(&:id)
+    @chats = Current.user.chats.with_opener_content.where(id: @report.by_chat.pluck(:chat_id)).index_by(&:id)
   end
 end
