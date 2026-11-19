@@ -21,7 +21,7 @@
 
   <body class="h-full bg-white text-neutral-900 antialiased dark:bg-neutral-800 dark:text-neutral-100">
     <div class="flex h-dvh">
-      <%= render "shared/sidebar" if authenticated? %>
+      <%= render "shared/sidebar", chats: @sidebar_chats, user: Current.user if authenticated? %>
 
       <div class="flex min-w-0 flex-1 flex-col">
         <% if authenticated? %>

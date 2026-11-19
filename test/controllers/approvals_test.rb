@@ -22,13 +22,16 @@ class ApprovalsTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Asia/Tokyo"
   end
 
-  test "approving records the decision and resumes the chat" do
+  test "approving records the decision and resumes the chat, once" do
     assert_enqueued_with(job: ChatResponseJob, args: [ @chat, nil, [] ]) do
       patch chat_approval_path(@chat, "call_1"), params: { decision: "approve" }
     end
 
     assert_equal "approved", @tool_call.reload.approval
     assert_empty Chat.find(@chat.id).open_approvals
+
+    assert_no_enqueued_jobs { patch chat_approval_path(@chat, "call_1"), params: { decision: "approve" } }
+    assert_response :not_found
   end
 
   test "denying records the decision and resumes the chat" do

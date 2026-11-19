@@ -11,7 +11,8 @@ class Connector < ApplicationRecord
   scope :enabled, -> { where(enabled: true) }
 
   after_save_commit :refresh_tools_later, if: -> { saved_change_to_url? || saved_change_to_auth_token? }
-  after_destroy :forget_sign_in
+  after_update -> { forget_sign_in(url_before_last_save) }, if: :saved_change_to_url?
+  after_destroy -> { forget_sign_in(url) }
 
   # Hosts that resolve to these, besides private, loopback and link-local ones, aren't public servers.
   NON_PUBLIC = %w[0.0.0.0/8 100.64.0.0/10 224.0.0.0/3 ::/128 ff00::/8].map { |range| IPAddr.new(range) }.freeze
@@ -56,8 +57,8 @@ class Connector < ApplicationRecord
   end
 
   # Tokens are stored per user and server URL, so keep them while another connector uses the URL.
-  def forget_sign_in
-    RubyLLM.mcp(url:, oauth: { owner: user }).deauthorize unless user.connectors.exists?(url:)
+  def forget_sign_in(server_url)
+    RubyLLM.mcp(url: server_url, oauth: { owner: user }).deauthorize unless user.connectors.exists?(url: server_url)
   end
 
   def tool_prefix

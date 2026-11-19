@@ -61,6 +61,15 @@ class ConnectorTest < ActiveSupport::TestCase
     assert_not signed_in.call
   end
 
+  test "changing a connector's URL deletes the user's sign-in for the old server" do
+    old_url = "https://old.example.com/mcp"
+    connector = users(:one).connectors.create!(name: "Linear", url: old_url)
+    RubyLLM::ActiveRecord::MCPCredential.write("#{users(:one).to_gid}@#{old_url}", { "access_token" => "token" }, owner: users(:one))
+
+    connector.update!(url: "https://new.example.com/mcp")
+    assert_not RubyLLM.mcp(url: old_url, oauth: { owner: users(:one) }).authorized?
+  end
+
   test "in production, connectors must be public https servers" do
     with_private_connectors(false) do
       assert users(:one).connectors.new(name: "a", url: "https://1.1.1.1/mcp").valid?

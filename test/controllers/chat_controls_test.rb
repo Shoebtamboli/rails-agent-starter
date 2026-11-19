@@ -80,6 +80,8 @@ class ChatControlsTest < ActionDispatch::IntegrationTest
 
     assert_equal [ @question.id ], @chat.messages.pluck(:id)
     assert RubyLLM::ActiveRecord::Usage.exists?(usage.id), "usage history survives regenerating"
+
+    assert_no_enqueued_jobs { post chat_regeneration_path(@chat) } # a double click, before the new reply starts
   end
 
   test "sending flips the composer to Stop, and a second message waits for the reply" do

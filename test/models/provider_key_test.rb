@@ -1,8 +1,8 @@
 require "test_helper"
 
 class ProviderKeyTest < ActiveSupport::TestCase
-  test "keys are encrypted at rest and masked for display" do
-    key = users(:one).provider_keys.create!(provider: "anthropic", api_key: "sk-ant-secret-1234")
+  test "keys are stripped, encrypted at rest and masked for display" do
+    key = users(:one).provider_keys.create!(provider: "anthropic", api_key: " sk-ant-secret-1234\n")
     raw = ProviderKey.connection.select_value("SELECT api_key FROM provider_keys WHERE id = #{key.id}")
 
     assert_not_includes raw, "secret"

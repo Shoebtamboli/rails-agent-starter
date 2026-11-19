@@ -35,7 +35,7 @@ class ChatsController < ApplicationController
   end
 
   def update
-    @chat.update!(title: Chat.clean_title(params.expect(chat: [ :title ])[:title]))
+    @chat.update!(title: params.expect(chat: [ :title ])[:title])
     redirect_to @chat
   end
 

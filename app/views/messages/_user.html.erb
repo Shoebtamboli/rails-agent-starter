@@ -1,4 +1,4 @@
-<% user ||= local_assigns[:message] %>
+<%# locals: (message: nil, user: message) %>
 <div id="<%= dom_id(user) %>" class="flex flex-col items-end gap-1.5">
   <% if user.attachments.attached? %>
     <ul class="flex flex-wrap justify-end gap-1.5">

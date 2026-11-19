@@ -1,4 +1,4 @@
-<% assistant ||= local_assigns[:message] %>
+<%# locals: (message: nil, assistant: message) %>
 <div id="<%= dom_id(assistant) %>" class="space-y-2">
   <div class="<%= class_names("flex gap-4", hidden: assistant.content.blank? && assistant.tool_call?) %>">
     <div class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-neutral-300 text-[10px] font-semibold text-neutral-500 dark:border-neutral-600 dark:text-neutral-400">AI</div>

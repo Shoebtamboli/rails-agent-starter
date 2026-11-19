@@ -48,29 +48,38 @@ module Chat::Respondable
     broadcast_status(responding: false)
   end
 
+  # Decisions, plan approval and regeneration lock the chat, so a double click or two tabs
+  # can't both pass the check and start two replies. The reply is enqueued after the lock
+  # commits, so its job sees the change.
+
   # +question_id+ is an approval question's id: its tool call's id from the provider.
   def decide(question_id, approved:)
-    pending = open_approvals
-    question = pending.find { |approval| approval.id == question_id } or raise ActiveRecord::RecordNotFound
+    last_one = with_lock do
+      pending = open_approvals
+      question = pending.find { |approval| approval.id == question_id } or raise ActiveRecord::RecordNotFound
 
-    approved ? approve(question) : decline(question)
-    respond_later if pending.one?
+      approved ? approve(question) : decline(question)
+      pending.one?
+    end
+    respond_later if last_one
   end
 
   def approve_plan
-    if plan_ready?
-      update!(mode: "auto")
-      respond_later(PLAN_APPROVED)
-    end
+    approved = with_lock { auto! if plan_ready? }
+    respond_later(PLAN_APPROVED) if approved
   end
 
+  # Replaces the last reply. Without one, there is nothing to regenerate.
   def regenerate
-    last_question = messages.from_user.order(:id).last
+    regenerating = with_lock do
+      last_question = messages.from_user.order(:id).last
 
-    if last_question && !responding? && !paused_on_tools?
-      messages.where(id: last_question.id.next..).destroy_all
-      respond_later
+      if last_question && last_reply && !responding? && !paused_on_tools?
+        messages.where(id: last_question.id.next..).destroy_all
+        true
+      end
     end
+    respond_later if regenerating
   end
 
   def over_budget?
@@ -88,7 +97,7 @@ module Chat::Respondable
   end
 
   def plan_ready?
-    mode == "plan" && last_reply&.content.present? && !paused_on_tools?
+    plan? && last_reply&.content.present? && !paused_on_tools?
   end
 
   # An empty assistant placeholder means a reply is still being written.

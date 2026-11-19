@@ -4,7 +4,7 @@ class Connectors::ChecksController < ApplicationController
   def create
     @connector.refresh_tools
     redirect_to connectors_path, notice: "#{@connector.name} is working: #{helpers.pluralize(@connector.tool_names.size, 'tool')}."
-  rescue => error
+  rescue RubyLLM::Error, ArgumentError => error # can't connect, or the URL isn't allowed
     redirect_to connectors_path, alert: "#{@connector.name}: #{error.message}"
   end
 

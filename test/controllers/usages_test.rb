@@ -31,11 +31,12 @@ class UsagesTest < ActionDispatch::IntegrationTest
     Rails.configuration.x.llm[:monthly_budget] = nil
   end
 
-  test "usage outlives a deleted chat" do
+  test "usage outlives a deleted chat and its messages" do
+    record(@user, chat: @chat, message: @chat.messages.create!(role: "assistant", content: "Hi"), input_tokens: 10)
     @chat.destroy!
 
     report = UsageReport.new(@user.ruby_llm_usages).totals
-    assert_equal 2, report[:requests]
+    assert_equal 3, report[:requests]
 
     get usage_path
     assert_includes response.body, "Other (titles, deleted chats)"

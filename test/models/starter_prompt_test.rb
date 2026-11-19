@@ -1,11 +1,6 @@
 require "test_helper"
 
 class StarterPromptTest < ActiveSupport::TestCase
-  test "new accounts get the starter connectors" do
-    user = User.create!(email_address: "fresh@example.com", password: "long enough pw")
-    assert_equal Rails.application.config_for(:starter)[:connectors].pluck(:name), user.connectors.order(:id).pluck(:name)
-  end
-
   test "code suggestions show only where code can run, and switch Code on" do
     code_titles = [ "Count Friday the 13ths", "Analyze a spreadsheet" ]
 

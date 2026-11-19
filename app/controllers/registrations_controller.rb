@@ -11,6 +11,7 @@ class RegistrationsController < ApplicationController
     @user = User.new(params.expect(user: %i[email_address password password_confirmation]))
 
     if @user.save
+      @user.add_starter_connectors
       start_new_session_for @user
       redirect_to root_path
     else
