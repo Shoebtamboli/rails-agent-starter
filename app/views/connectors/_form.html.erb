@@ -1,7 +1,5 @@
 <%= form_with model: connector, class: "space-y-4" do |form| %>
-  <% if connector.errors.any? %>
-    <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"><%= connector.errors.full_messages.to_sentence %></p>
-  <% end %>
+  <%= render "shared/errors", record: connector %>
 
   <div>
     <%= form.label :name, class: "field-label" %>

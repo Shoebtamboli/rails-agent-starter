@@ -2,6 +2,8 @@ class User < ApplicationRecord
   include Budgeted
 
   has_secure_password
+  normalizes :email_address, with: ->(e) { e.strip.downcase }
+
   has_many :sessions, dependent: :destroy
   has_many :chats, dependent: :destroy
   has_many :connectors, dependent: :destroy
@@ -11,13 +13,11 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true
   validates :password, length: { minimum: 10 }, allow_nil: true
 
-  normalizes :email_address, with: ->(e) { e.strip.downcase }
-
   def sessions_besides(session)
     sessions.excluding(session)
   end
 
   def add_starter_connectors
-    Array(Rails.application.config_for(:starter)[:connectors]).each { |attributes| connectors.create(attributes) }
+    Array(Rails.configuration.x.starter[:connectors]).each { |attributes| connectors.create(attributes) }
   end
 end

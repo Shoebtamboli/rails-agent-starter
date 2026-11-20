@@ -1,21 +1,21 @@
 # An MCP server reached over Streamable HTTP.
 class Connector < ApplicationRecord
-  belongs_to :user
+  # Hosts that resolve to these, besides private, loopback and link-local ones, aren't public servers.
+  NON_PUBLIC = %w[0.0.0.0/8 100.64.0.0/10 224.0.0.0/3 ::/128 ff00::/8].map { |range| IPAddr.new(range) }.freeze
 
   encrypts :auth_token
 
+  belongs_to :user
+
   validates :name, presence: true, uniqueness: { scope: :user_id }
   validates :url, presence: true
-  validate :url_is_allowed
+  validate :url_is_allowed, if: :url_changed? # Connector#mcp checks again before each connection
 
   scope :enabled, -> { where(enabled: true) }
 
   after_save_commit :refresh_tools_later, if: -> { saved_change_to_url? || saved_change_to_auth_token? }
   after_update -> { forget_sign_in(url_before_last_save) }, if: :saved_change_to_url?
   after_destroy -> { forget_sign_in(url) }
-
-  # Hosts that resolve to these, besides private, loopback and link-local ones, aren't public servers.
-  NON_PUBLIC = %w[0.0.0.0/8 100.64.0.0/10 224.0.0.0/3 ::/128 ff00::/8].map { |range| IPAddr.new(range) }.freeze
 
   # ponytail: checked on save and before each connection, so a DNS answer that changes in between
   # can still reach a private address. Route outbound traffic through an egress proxy if that matters.

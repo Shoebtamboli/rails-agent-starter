@@ -1,9 +1,7 @@
 <% content_for :title, "Account" %>
 
 <div class="max-w-xl space-y-10">
-  <% if @user.errors.any? %>
-    <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"><%= @user.errors.full_messages.to_sentence %></p>
-  <% end %>
+  <%= render "shared/errors", record: @user %>
 
   <section>
     <h2 class="text-base font-semibold">Email</h2>

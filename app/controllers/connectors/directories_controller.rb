@@ -3,7 +3,7 @@ class Connectors::DirectoriesController < ApplicationController
   layout "settings"
 
   def show
-    @servers_by_category = Rails.application.config_for(:connector_directory)[:servers].group_by { |server| server[:category] }
+    @servers_by_category = Rails.configuration.x.connector_directory[:servers].group_by { |server| server[:category] }
     @added_urls = Current.user.connectors.pluck(:url).to_set
   end
 end

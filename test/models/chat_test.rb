@@ -18,6 +18,7 @@ class ChatTest < ActiveSupport::TestCase
     tool = registered_tools.fetch(:current_time)
     assert tool.requires_approval?
     assert_not CurrentTime.requires_approval?, "the shared tool class must stay untouched"
+    assert Class.new(CurrentTime).read_only?, "subclasses of a read-only tool stay read-only"
   end
 
   test "plan mode keeps only read-only tools and adds plan instructions" do

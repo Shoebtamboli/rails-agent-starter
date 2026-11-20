@@ -2,9 +2,7 @@
 
 <%= render layout: "shared/auth_card", locals: { title: "Create your account" } do %>
   <%= form_with model: @user, url: registration_path, class: "space-y-4" do |form| %>
-    <% if @user.errors.any? %>
-      <p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300"><%= @user.errors.full_messages.to_sentence %></p>
-    <% end %>
+    <%= render "shared/errors", record: @user %>
     <div>
       <%= form.label :email_address, "Email", class: "field-label" %>
       <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", class: "field" %>

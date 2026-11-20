@@ -7,15 +7,15 @@
   <div id="<%= dom_id(tool) %>" class="ml-11 space-y-2 text-xs text-neutral-500">
     <details>
       <summary class="cursor-pointer select-none hover:text-neutral-800 dark:hover:text-neutral-200">
-        Output<%= " · exit #{run["exit_code"]}" if run.key?("exit_code") %><%= " · timed out" if run["timed_out"] %>
+        <%= code_run_label(run) %>
       </summary>
-      <pre class="mt-1 max-h-60 overflow-auto rounded-lg bg-neutral-50 p-3 whitespace-pre-wrap dark:bg-neutral-900"><%= [ run["stdout"], run["stderr"] ].compact_blank.join("\n").presence || tool.content.presence || "(no output)" %></pre>
+      <pre class="mt-1 max-h-60 overflow-auto rounded-lg bg-neutral-50 p-3 whitespace-pre-wrap dark:bg-neutral-900"><%= code_run_output(run, tool) %></pre>
     </details>
 
     <% if tool.attachments.attached? %>
       <div class="flex flex-wrap items-start gap-2">
         <% tool.attachments.each do |file| %>
-          <% if file.content_type.in?(MessagesHelper::INLINE_IMAGE_TYPES) %>
+          <% if inline_image?(file) %>
             <%= image_tag rails_blob_path(file, disposition: :inline), alt: file.filename.to_s, class: "max-h-80 rounded-lg border border-neutral-200 dark:border-neutral-700" %>
           <% else %>
             <%= link_to file.filename.to_s, rails_blob_path(file, disposition: :attachment),

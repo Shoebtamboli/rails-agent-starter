@@ -1,11 +1,17 @@
-<%# locals: (chat:, url:, starter_prompts: []) %>
+<%# locals: (chat:, url:, starter_prompts: [], model_options: grouped_model_options(chat.model_key)) %>
 <%= form_with url:, id: "composer", multipart: true,
     data: { controller: "composer speech", action: "turbo:submit-end->composer#reset" } do %>
-  <input type="hidden" name="skill_names[]" value="">
-  <input type="hidden" name="connector_ids[]" value="">
+  <%= hidden_field_tag "skill_names[]", "", id: nil %>
+  <%= hidden_field_tag "connector_ids[]", "", id: nil %>
 
   <div class="rounded-3xl border border-neutral-300 bg-white p-2 focus-within:border-neutral-400 dark:border-neutral-600 dark:bg-neutral-700 dark:focus-within:border-neutral-500">
     <ul data-composer-target="chips" class="flex flex-wrap gap-1.5 px-2 pt-1 empty:hidden"></ul>
+    <template data-composer-target="chip">
+      <li class="flex items-center gap-1 rounded-lg border border-neutral-200 py-0.5 pr-1 pl-2 text-xs dark:border-neutral-600">
+        <span></span>
+        <button type="button" class="rounded px-1 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800">×</button>
+      </li>
+    </template>
 
     <textarea name="content" rows="1" placeholder="Message..." autofocus aria-label="Message"
               data-composer-target="input" data-speech-target="input"
@@ -29,19 +35,19 @@
             options: connector_options(chat.user),
             selected: chat.connector_ids.map(&:to_s), empty: "No connectors yet.", manage: connectors_path %>
 
-      <input type="hidden" name="web_search" value="0">
+      <%= hidden_field_tag :web_search, "0", id: nil %>
       <label data-composer-target="webSearch" hidden title="Let the model search the web"
              class="composer-button cursor-pointer gap-1 px-2.5 text-xs has-checked:bg-neutral-900 has-checked:text-white dark:has-checked:bg-white dark:has-checked:text-neutral-900">
-        <input type="checkbox" name="web_search" value="1" class="peer sr-only" <%= "checked" if chat.web_search %>>
+        <%= checkbox_tag :web_search, "1", chat.web_search, id: nil, class: "peer sr-only" %>
         <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="7.5" /><path d="M2.5 10h15M10 2.5c2 2.2 3 4.7 3 7.5s-1 5.3-3 7.5c-2-2.2-3-4.7-3-7.5s1-5.3 3-7.5z" /></svg>
         Search
       </label>
 
       <% if Chat.code_execution_available? %>
-        <input type="hidden" name="run_code" value="0">
+        <%= hidden_field_tag :run_code, "0", id: nil %>
         <label title="Let the model run code in a sandbox on this server"
                class="composer-button cursor-pointer gap-1 px-2.5 text-xs has-checked:bg-neutral-900 has-checked:text-white dark:has-checked:bg-white dark:has-checked:text-neutral-900">
-          <input type="checkbox" name="run_code" value="1" data-composer-target="code" class="peer sr-only" <%= "checked" if chat.run_code %>>
+          <%= checkbox_tag :run_code, "1", chat.run_code, id: nil, class: "peer sr-only", data: { composer_target: "code" } %>
           <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l-4 4 4 4M13 6l4 4-4 4" /></svg>
           Code
         </label>
@@ -50,14 +56,13 @@
       <div class="flex rounded-full bg-neutral-100 p-0.5 text-xs dark:bg-neutral-800" role="radiogroup" aria-label="Mode">
         <% Chat::MODES.each do |mode, hint| %>
           <label title="<%= hint %>" class="cursor-pointer">
-            <input type="radio" name="mode" value="<%= mode %>" data-composer-target="mode" class="peer sr-only" <%= "checked" if chat.mode == mode %>>
+            <%= radio_button_tag :mode, mode, chat.mode == mode, class: "peer sr-only", data: { composer_target: "mode" } %>
             <span class="block rounded-full px-2.5 py-1 text-neutral-500 capitalize peer-checked:bg-white peer-checked:text-neutral-900 peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-neutral-400 dark:text-neutral-400 dark:peer-checked:bg-neutral-600 dark:peer-checked:text-white"><%= mode %></span>
           </label>
         <% end %>
       </div>
 
       <div class="ml-auto flex items-center gap-1">
-        <% model_options = grouped_model_options(chat.model_key) %>
         <% if model_options.present? %>
           <%= select_tag :model, model_options, aria: { label: "Model" },
                 data: { composer_target: "model", action: "composer#updateWebSearch" },

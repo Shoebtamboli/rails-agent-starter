@@ -36,7 +36,7 @@ class PagesTest < ActionDispatch::IntegrationTest
   end
 
   test "adding a server from the directory returns to the directory and marks it added" do
-    server = Rails.application.config_for(:connector_directory)[:servers].first
+    server = Rails.configuration.x.connector_directory[:servers].first
 
     post connectors_path, params: { connector: server.slice(:name, :url), return_to: "directory" }
     assert_redirected_to connectors_directory_path

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "files", "chips", "model", "webSearch", "menu", "badge", "option", "code", "mode", "send"]
+  static targets = ["input", "files", "chips", "chip", "model", "webSearch", "menu", "badge", "option", "code", "mode", "send"]
 
   connect() {
     this.resize()
@@ -27,18 +27,12 @@ export default class extends Controller {
 
   showFiles() {
     this.chipsTarget.replaceChildren(...[...this.filesTarget.files].map((file, index) => {
-      const chip = document.createElement("li")
-      chip.className = "flex items-center gap-1 rounded-lg border border-neutral-200 py-0.5 pr-1 pl-2 text-xs dark:border-neutral-600"
-      chip.textContent = file.name
+      const chip = this.chipTarget.content.firstElementChild.cloneNode(true)
+      chip.querySelector("span").textContent = file.name
 
-      const remove = document.createElement("button")
-      remove.type = "button"
-      remove.textContent = "×"
+      const remove = chip.querySelector("button")
       remove.setAttribute("aria-label", `Remove ${file.name}`)
-      remove.className = "rounded px-1 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
       remove.addEventListener("click", () => this.removeFile(index))
-
-      chip.append(remove)
       return chip
     }))
   }
