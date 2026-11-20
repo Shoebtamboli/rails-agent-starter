@@ -3,7 +3,7 @@ StarterPrompt = Data.define(:title, :feature, :prompt, :skills, :connector_ids, 
     skill_slugs = Skill.all.map(&:slug)
     connectors = user.connectors.enabled.pluck(:name, :id).to_h
 
-    Array(Rails.application.config_for(:starter)[:prompts]).filter_map do |entry|
+    Array(Rails.configuration.x.starter[:prompts]).filter_map do |entry|
       entry = entry.to_h.symbolize_keys
       skills = Array(entry[:skills]).map(&:to_s)
       connector_names = Array(entry[:connectors]).map(&:to_s)

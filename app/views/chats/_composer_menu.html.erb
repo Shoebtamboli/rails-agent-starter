@@ -9,7 +9,7 @@
   <% if options.any? %>
     <% options.each do |value, name, detail| %>
       <label class="flex cursor-pointer items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800">
-        <input type="checkbox" name="<%= field %>" data-composer-target="option" value="<%= value %>" <%= "checked" if selected.include?(value) %> class="mt-0.5 rounded">
+        <%= checkbox_tag field, value, selected.include?(value), id: nil, class: "mt-0.5 rounded", data: { composer_target: "option" } %>
         <span class="min-w-0">
           <span class="block text-sm"><%= name %></span>
           <% if detail.present? %><span class="block truncate text-xs text-neutral-500"><%= detail %></span><% end %>

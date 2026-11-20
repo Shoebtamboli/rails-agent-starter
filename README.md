@@ -78,7 +78,7 @@ Built on Rails 8's authentication generator, with no extra gems: users, database
 - **Sign-ups** are open by default except in production. Set `ALLOW_SIGNUPS=true` to open them in production, or keep them closed and create users yourself:
 
   ```bash
-  bin/rails runner 'User.create!(email_address: "you@example.com", password: "a long password")'
+  bin/rails runner 'User.create!(email_address: "you@example.com", password: "a long password").add_starter_connectors'
   ```
 
 - **Passwords** need at least 10 characters (`app/models/user.rb`).
@@ -245,7 +245,7 @@ The tests cover modes, approvals, skills, connector addresses, budgets, sign-up 
 
 ## Deploying
 
-The app is a standard Rails 8 app: SQLite, Solid Queue for jobs, Solid Cable for streaming, Kamal config in `config/deploy.yml`. Decide on `ALLOW_SIGNUPS`, review the [limits](#limits), and configure email for password reset before going live. Run `bin/rails credentials:edit` once to create your own credentials and `config/master.key`, and keep the key out of git. Connector tokens use keys derived from `secret_key_base` unless you run `bin/rails db:encryption:init` and store your own.
+The app is a standard Rails 8 app: SQLite, Solid Queue for jobs, Solid Cable for streaming, Kamal config in `config/deploy.yml`. Decide on `ALLOW_SIGNUPS`, review the [limits](#limits), and configure email for password reset (with `MAIL_FROM` as the sender) before going live. Run `bin/rails credentials:edit` once to create your own credentials and `config/master.key`, and keep the key out of git. Connector tokens use keys derived from `secret_key_base` unless you run `bin/rails db:encryption:init` and store your own.
 
 ## License
 

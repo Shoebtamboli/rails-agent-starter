@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_16_141013) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_20_080011) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -57,7 +57,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_16_141013) do
     t.boolean "run_code", default: false, null: false
     t.index ["claimed_until"], name: "index_chats_on_claimed_until", where: "claim_token IS NOT NULL"
     t.index ["ruby_llm_model_id"], name: "index_chats_on_ruby_llm_model_id"
-    t.index ["user_id"], name: "index_chats_on_user_id"
+    t.index ["user_id", "created_at"], name: "index_chats_on_user_id_and_created_at"
   end
 
   create_table "connectors", force: :cascade do |t|

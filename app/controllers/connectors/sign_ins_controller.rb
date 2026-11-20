@@ -1,6 +1,10 @@
 # OAuth sign-in for connectors whose server answers 401. ruby_llm does the protocol work:
 # discovery, dynamic client registration, PKCE, and storing the tokens.
 class Connectors::SignInsController < ApplicationController
+  # Starting a sign-in discovers the server and registers this app with it.
+  rate_limit to: 10, within: 1.minute, by: -> { Current.user.id }, only: :create,
+    with: -> { redirect_to connectors_path, alert: "Try again in a minute." }
+
   rescue_from RubyLLM::Error, RubyLLM::ConfigurationError, Faraday::Error, ArgumentError do |error|
     redirect_to connectors_path, alert: "Couldn't sign in to #{@connector&.name || "the server"}: #{error.message}"
   end

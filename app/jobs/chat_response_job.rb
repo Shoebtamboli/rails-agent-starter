@@ -1,5 +1,5 @@
 class ChatResponseJob < ApplicationJob
-  def perform(chat, content = nil, attachment_ids = [])
-    chat.respond(content, attachment_ids)
+  def perform(chat, content = nil, attachments = [])
+    chat.respond(content, attachments)
   end
 end

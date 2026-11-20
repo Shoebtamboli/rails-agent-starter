@@ -11,7 +11,7 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
       post registration_path, params: { user: { email_address: "New@Example.com", password: "long enough pw", password_confirmation: "long enough pw" } }
     end
     assert_redirected_to root_path
-    assert_equal Rails.application.config_for(:starter)[:connectors].pluck(:name),
+    assert_equal Rails.configuration.x.starter[:connectors].pluck(:name),
                  User.find_by!(email_address: "new@example.com").connectors.order(:id).pluck(:name)
 
     follow_redirect!

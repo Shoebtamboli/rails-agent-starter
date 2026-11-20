@@ -11,11 +11,11 @@ module Chat::Respondable
     blobs = files.map do |file|
       ActiveStorage::Blob.create_and_upload!(io: file, filename: file.original_filename, content_type: file.content_type)
     end
-    ChatResponseJob.perform_later(self, content, blobs.map(&:signed_id))
+    ChatResponseJob.perform_later(self, content, blobs)
   end
 
   # Without +content+ it continues the chat: after approvals, or to regenerate a reply.
-  def respond(content = nil, attachment_ids = [])
+  def respond(content = nil, attachments = [])
     raise BudgetExceeded, budget_exceeded_message if over_budget?
 
     broadcast_status(responding: true)
@@ -26,7 +26,7 @@ module Chat::Respondable
       watch_code_runs
 
       if content
-        ask(content, with: attachment_ids.map { |id| ActiveStorage::Blob.find_signed!(id) }) { |chunk| stream(chunk) }
+        ask(content, with: attachments) { |chunk| stream(chunk) }
       else
         complete { |chunk| stream(chunk) }
       end

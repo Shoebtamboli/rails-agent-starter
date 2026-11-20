@@ -1,5 +1,8 @@
 class Connectors::ChecksController < ApplicationController
   before_action :set_connector
+  # Each check connects to the server.
+  rate_limit to: 10, within: 1.minute, by: -> { Current.user.id },
+    with: -> { redirect_to connectors_path, alert: "Try again in a minute." }
 
   def create
     @connector.refresh_tools
