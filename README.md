@@ -247,7 +247,7 @@ The budget counts only priced requests on your keys. A user's own keys and your 
 
 ## Security
 
-What the starter does out of the box:
+To report a vulnerability, see [SECURITY.md](SECURITY.md). What the starter does out of the box:
 
 - **Content Security Policy:** scripts load only from the app, with a per-request nonce (`config/initializers/content_security_policy.rb`). If Active Storage serves files from a cloud bucket, add its host to `img_src`.
 - **Rate limits** on sign-in, sign-up, password reset and account changes (10 per 3 minutes), on messages (20 per minute per user), and on calls that reach other servers: connector tests, connector sign-ins and model-server checks (10 per minute per user).
