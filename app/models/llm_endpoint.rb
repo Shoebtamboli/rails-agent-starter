@@ -39,6 +39,14 @@ class LlmEndpoint
     @local
   end
 
+  # Whether the server answers right now (a one-second connect timeout), without registering anything.
+  def reachable?
+    fetch_models
+    true
+  rescue Faraday::Error, JSON::ParserError, KeyError
+    false
+  end
+
   def model_count
     RubyLLM.models.chat_models.all.count { |model| model.metadata.to_h.with_indifferent_access[:endpoint] == name }
   end

@@ -1,0 +1,28 @@
+<% content_for :title, "Agents" %>
+
+<div class="min-h-0 flex-1 overflow-y-auto px-4 py-10">
+  <div class="mx-auto w-full max-w-3xl">
+    <h1 class="text-xl font-semibold">Agents</h1>
+    <p class="mt-1 text-sm text-neutral-500">Agents do one job with a fixed setup and return structured results. They live in <code class="code">app/agents</code>; each new one shows up here.</p>
+
+    <% if @agents.empty? %>
+      <p class="mt-8 text-sm text-neutral-500">No agents yet. Add a class in <code class="code">app/agents</code> that inherits from <code class="code">ApplicationAgent</code>.</p>
+    <% else %>
+      <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+        <% @agents.each do |agent| %>
+          <% unavailable = agent.unavailable_reason %>
+          <li>
+            <%= link_to agent_path(agent.slug), class: "block h-full rounded-2xl border border-neutral-200 p-4 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-900" do %>
+              <span class="flex items-center justify-between gap-2">
+                <span class="text-sm font-medium"><%= agent.title %></span>
+                <%= render "agents/status", unavailable: %>
+              </span>
+              <span class="mt-1 block text-xs text-neutral-500"><%= agent.summary %></span>
+              <% if (model = agent.model_id) %><span class="mt-2 block font-mono text-[11px] text-neutral-400"><%= model %></span><% end %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</div>
