@@ -18,6 +18,11 @@ class User < ApplicationRecord
   validates :default_mode, inclusion: { in: Chat::MODES.keys }, allow_nil: true
   validates :custom_instructions, length: { maximum: 2_000 }
 
+  # There's no name field, so the greeting uses the email's local part: "jane.doe@..." is "Jane.doe".
+  def first_name
+    email_address.split("@").first.humanize
+  end
+
   def sessions_besides(session)
     sessions.excluding(session)
   end

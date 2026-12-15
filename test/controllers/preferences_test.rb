@@ -32,6 +32,7 @@ class PreferencesTest < ActionDispatch::IntegrationTest
     @user.update!(default_model: "openai:test-model", default_mode: "manual")
 
     get new_chat_path
+    assert_select "h1", "Hello, One" # the greeting controller adds the time of day in the browser
     assert_select "select[name=model] option[selected][value=?]", "openai:test-model"
     assert_select "input[name=mode][value=manual][checked]"
   end
