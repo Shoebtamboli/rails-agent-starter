@@ -6,6 +6,11 @@ class LlmEndpointTest < ActiveSupport::TestCase
     assert LlmEndpoint.find("lm-studio").local?
   end
 
+  test "instructions are sent in the system role, which local servers understand" do
+    config = RubyLLM.context { |settings| LlmEndpoint.find("ollama").configure(settings) }.config
+    assert config.openai_use_system_role
+  end
+
   test "sync registers listed models and hides ones the server dropped" do
     endpoint = with_models(LlmEndpoint.find("ollama"), [ { "id" => "qwen-test", "context_length" => 8192 } ])
 

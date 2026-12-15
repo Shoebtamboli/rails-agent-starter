@@ -55,6 +55,8 @@ class LlmEndpoint
     config.openai_api_base = api_base
     config.openai_api_key = api_key.presence || "none"
     config.openai_protocol = :chat_completions # local servers rarely implement /v1/responses
+    # Ollama drops OpenAI's newer "developer" role without an error, so instructions would go unseen.
+    config.openai_use_system_role = true
   end
 
   # Returns how many models the server lists; ones it no longer lists are hidden.
