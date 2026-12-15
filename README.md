@@ -4,7 +4,7 @@ A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https:
 
 ![A chat using the Microsoft Learn connector: two tool calls, then an answer with a comparison table. The composer below has Skills, Connectors and Code buttons and the Auto, Manual and Plan modes.](docs/screenshot.jpg)
 
-**Contents:** [Features](#features) · [Quick start](#quick-start) · [Make it yours](#make-it-yours) · [Models](#models) · [Modes](#modes) · [Connectors](#connectors) · [Code execution](#code-execution) · [More features](#more-features) · [Accounts and limits](#accounts-and-limits) · [Security](#security) · [Tests](#tests) · [Deploying](#deploying)
+**Contents:** [Features](#features) · [Quick start](#quick-start) · [Make it yours](#make-it-yours) · [Models](#models) · [Modes](#modes) · [Connectors](#connectors) · [Google Drive](#google-drive) · [Code execution](#code-execution) · [More features](#more-features) · [Accounts and limits](#accounts-and-limits) · [Security](#security) · [Tests](#tests) · [Deploying](#deploying)
 
 ## Features
 
@@ -22,6 +22,7 @@ A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https:
 **Agents**
 - **Tools** are Ruby classes, and **skills** bundle instructions with tools.
 - **Connectors** add any MCP server's tools, with OAuth sign-in when a server needs it. A built-in directory lists 166 servers: 141 that need no account, 24 services you sign in to, such as Notion, Linear, Jira, Stripe and Figma, and GitHub with a token.
+- **Google Drive**: users connect their own Google account, and chats can search and read their Drive files, read-only.
 - **Modes**: Auto runs tools right away, Manual asks before each one, and Plan proposes a plan first.
 
 **Ready for real users**
@@ -200,6 +201,37 @@ Connectors are MCP servers, reached over Streamable HTTP.
 
 Local `stdio` servers aren't offered in the UI on purpose, because they run commands on your server. If you need one, define it in code with `RubyLLM.mcp(command: ...)`.
 
+## Google Drive
+
+Users can connect their own Google account in Settings → Connectors, then switch **Google Drive** on per chat from the composer's **Connectors** menu. The model gets two read-only tools:
+
+- `google_drive_search` finds files by name or contents.
+- `google_drive_read` reads one as text: Google Docs and Slides as plain text, Sheets as CSV, and text files as they are, cut at 40,000 characters. PDFs, images and other files come back as a link instead.
+
+Being read-only, the tools stay available in Plan mode. Manual mode asks before each call. Each chat's tools use its own user's account, and tokens are stored encrypted. **Disconnect** revokes access at Google too.
+
+**Setting it up (once, by whoever runs the app):**
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Drive API**.
+2. Set up the **OAuth consent screen** (Google Auth Platform) for **External** users, add the `.../auth/drive.readonly` scope, and add yourself and your testers as **test users**.
+3. Create an **OAuth client ID** of type **Web application**. Add `http://localhost:3000/settings/google_account/callback` as an authorized redirect URI, plus your production URL's `/settings/google_account/callback`.
+4. Put the client's id and secret in `bin/rails credentials:edit`:
+
+   ```yaml
+   google:
+     client_id: 1234-abc.apps.googleusercontent.com
+     client_secret: GOCSPX-...
+   ```
+
+   or in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, then restart. Until then, the Connectors page says Google isn't set up.
+
+**Before you open it to everyone:** `drive.readonly` is one of Google's *restricted* scopes.
+- While your Google app's publishing status is **Testing**, it works for up to 100 test users, but their sign-in expires after 7 days and they connect again.
+- To publish it for anyone, Google requires verification, including a security assessment for restricted scopes.
+- If you only need files users pick or the app creates, the narrower `drive.file` scope avoids that review. Change `GoogleAccount::SCOPES`.
+
+The code is in `app/models/google_account.rb` (OAuth and tokens), `app/models/google_drive.rb` (the Drive API) and `app/tools/google_drive_*.rb`.
+
 ## Code execution
 
 Wherever code execution is on, every chat gives the model RubyLLM's [`run_code`](https://rubyllm.com/code-execution/) tool, and the model runs code when a task needs it. Manual mode asks before each run, and Plan mode has no `run_code`. Each run happens in a fresh folder inside a sandbox from the [mxc](https://crmne.github.io/mxc/) gem. A run:
@@ -274,7 +306,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). What the starter does
 
 - **Content Security Policy:** scripts load only from the app, with a per-request nonce (`config/initializers/content_security_policy.rb`). If Active Storage serves files from a cloud bucket, add its host to `img_src`.
 - **Rate limits** on sign-in, sign-up, password reset and account changes (10 per 3 minutes), on messages (20 per minute per user), and on calls that reach other servers: connector tests, connector sign-ins and model-server checks (10 per minute per user), and context breakdowns (20 per minute per user).
-- **Encrypted at rest:** users' API keys, connector bearer tokens and OAuth tokens.
+- **Encrypted at rest:** users' API keys, connector bearer tokens, and OAuth tokens for connectors and Google accounts.
 - **Safe rendering:** model replies are rendered as markdown with raw HTML stripped, and links are limited to safe schemes.
 - **Private logs:** message text and chat titles are filtered from request logs.
 - **Private networks:** connectors can't reach private addresses in production (see [Connectors](#connectors)).

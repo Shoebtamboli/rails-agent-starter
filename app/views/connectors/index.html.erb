@@ -9,6 +9,25 @@
   </div>
 </div>
 
+<section class="mb-6 flex items-center gap-3 rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-700" aria-labelledby="google_account_heading">
+  <div class="min-w-0 flex-1">
+    <p id="google_account_heading" class="text-sm font-medium">Google Drive</p>
+    <% if (account = Current.user.google_account) %>
+      <p class="truncate text-xs text-neutral-500">Connected as <%= account.email %>. Read-only: chats can search and read your files. Switch it on per chat from the Connectors menu.</p>
+    <% elsif GoogleAccount.configured? %>
+      <p class="text-xs text-neutral-500">Connect your Google account so chats can search and read your Drive files. Read-only.</p>
+    <% else %>
+      <p class="text-xs text-neutral-500">Not set up on this server. Whoever runs the app adds a Google OAuth client; see the README's Google Drive section.</p>
+    <% end %>
+  </div>
+  <% if Current.user.google_account %>
+    <%= button_to "Disconnect", google_account_path, method: :delete, class: "btn-secondary", form_class: "shrink-0",
+          form: { data: { turbo_confirm: "Disconnect your Google account? Chats lose access to your Drive." } } %>
+  <% elsif GoogleAccount.configured? %>
+    <%= button_to "Connect Google account", google_account_path, class: "btn-primary", form_class: "shrink-0", data: { turbo: false } %>
+  <% end %>
+</section>
+
 <div class="divide-y divide-neutral-200 rounded-xl border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
   <% @connectors.each do |connector| %>
     <div class="flex items-center gap-3 px-4 py-3">

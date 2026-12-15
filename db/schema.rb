@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_133747) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_145939) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -56,6 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_133747) do
     t.datetime "claimed_until"
     t.boolean "think", default: false, null: false
     t.string "think_effort"
+    t.boolean "google_drive", default: false, null: false
     t.index ["claimed_until"], name: "index_chats_on_claimed_until", where: "claim_token IS NOT NULL"
     t.index ["ruby_llm_model_id"], name: "index_chats_on_ruby_llm_model_id"
     t.index ["user_id", "created_at"], name: "index_chats_on_user_id_and_created_at"
@@ -73,6 +74,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_133747) do
     t.boolean "needs_sign_in", default: false, null: false
     t.index ["user_id", "name"], name: "index_connectors_on_user_id_and_name", unique: true
     t.index ["user_id"], name: "index_connectors_on_user_id"
+  end
+
+  create_table "google_accounts", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "email", null: false
+    t.text "access_token", null: false
+    t.text "refresh_token"
+    t.datetime "expires_at", null: false
+    t.string "scope"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_google_accounts_on_user_id", unique: true
   end
 
   create_table "messages", force: :cascade do |t|
@@ -288,6 +301,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_133747) do
   add_foreign_key "chats", "ruby_llm_models"
   add_foreign_key "chats", "users"
   add_foreign_key "connectors", "users"
+  add_foreign_key "google_accounts", "users"
   add_foreign_key "messages", "chats"
   add_foreign_key "provider_keys", "users"
   add_foreign_key "sessions", "users"
