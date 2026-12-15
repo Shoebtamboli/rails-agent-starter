@@ -1,0 +1,27 @@
+<% content_for :title, "Preferences" %>
+
+<div class="max-w-xl">
+  <%= render "shared/errors", record: @user %>
+
+  <%= form_with model: @user, url: preferences_path, method: :patch, class: "space-y-6" do |form| %>
+    <div>
+      <%= form.label :default_model, "Default model", class: "field-label" %>
+      <%= form.select :default_model, grouped_model_options(@user.default_model), { include_blank: "The app's default" }, class: "field" %>
+      <p class="field-hint">New chats start with this model. You can still pick another in the composer.</p>
+    </div>
+
+    <div>
+      <%= form.label :default_mode, "Default mode", class: "field-label" %>
+      <%= form.select :default_mode, Chat::MODES.map { |mode, hint| [ "#{mode.capitalize}: #{hint}", mode ] }, {}, class: "field" %>
+    </div>
+
+    <div>
+      <%= form.label :custom_instructions, "Instructions for every chat", class: "field-label" %>
+      <%= form.text_area :custom_instructions, rows: 6, maxlength: 2_000, class: "field",
+            placeholder: "For example: I'm a Rails developer. Keep answers short and show code first." %>
+      <p class="field-hint">Sent to the model with each of your chats, up to 2,000 characters.</p>
+    </div>
+
+    <%= form.submit "Save preferences", class: "btn-secondary cursor-pointer" %>
+  <% end %>
+</div>

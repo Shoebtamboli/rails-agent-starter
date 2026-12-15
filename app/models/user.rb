@@ -13,6 +13,11 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true
   validates :password, length: { minimum: 10 }, allow_nil: true
 
+  # Preferences: what a new chat starts with, and instructions sent with every chat.
+  normalizes :default_model, :default_mode, :custom_instructions, with: ->(value) { value.strip.presence }
+  validates :default_mode, inclusion: { in: Chat::MODES.keys }, allow_nil: true
+  validates :custom_instructions, length: { maximum: 2_000 }
+
   def sessions_besides(session)
     sessions.excluding(session)
   end

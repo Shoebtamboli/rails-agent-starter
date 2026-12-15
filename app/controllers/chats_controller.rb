@@ -11,12 +11,12 @@ class ChatsController < ApplicationController
   end
 
   def new
-    @chat = Current.user.chats.new
-    @model_options = helpers.grouped_model_options(nil)
+    @chat = Current.user.chats.new(mode: Current.user.default_mode || "auto")
+    @model_options = helpers.grouped_model_options(Current.user.default_model)
 
     if @model_options.blank? && Rails.configuration.x.detect_local_models
       LlmEndpoint.sync_all(local_only: true)
-      @model_options = helpers.grouped_model_options(nil)
+      @model_options = helpers.grouped_model_options(Current.user.default_model)
     end
     @starter_prompts = StarterPrompt.for(Current.user)
   end

@@ -150,7 +150,12 @@ module Chat::Configurable
   end
 
   def instructions
-    [ *skills.map(&:instructions), (PLAN_INSTRUCTIONS if plan?), summary_instructions ].compact.join("\n\n")
+    [ user_instructions, *skills.map(&:instructions), (PLAN_INSTRUCTIONS if plan?), summary_instructions ].compact.join("\n\n")
+  end
+
+  # The user's own instructions from Settings → Preferences, sent with every chat of theirs.
+  def user_instructions
+    "The user's instructions for all their chats:\n#{user.custom_instructions}" if user.custom_instructions
   end
 
   def skill_tools
