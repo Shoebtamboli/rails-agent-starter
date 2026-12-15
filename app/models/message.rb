@@ -18,4 +18,9 @@ class Message < ApplicationRecord
   def broadcast_content(text)
     broadcast_update_to chat, target: [ self, :content ], content: ApplicationController.helpers.markdown(text)
   end
+
+  # Open while it streams; the finished message re-renders it closed.
+  def broadcast_thinking(text)
+    broadcast_replace_to chat, target: [ self, :thinking ], partial: "messages/thinking", locals: { message: self, text:, open: true }
+  end
 end

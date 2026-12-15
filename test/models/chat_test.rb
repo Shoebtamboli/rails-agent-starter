@@ -193,8 +193,39 @@ class ChatTest < ActiveSupport::TestCase
   test "streaming keeps chunks that are only line breaks" do
     @chat.messages.create!(role: :assistant, content: "")
 
-    [ "## Tips", "\n\n", "Body" ].each { |text| @chat.send(:stream, Data.define(:content).new(text)) }
+    [ "## Tips", "\n\n", "Body" ].each { |text| @chat.send(:stream, chunk(text)) }
     assert_equal "## Tips\n\nBody", @chat.instance_variable_get(:@streamed_text)
+  end
+
+  test "thinking streams into an open Thinking box until the answer starts" do
+    reply = @chat.messages.create!(role: :assistant, content: "")
+
+    html = capture_turbo_stream_broadcasts(@chat) { @chat.send(:stream, chunk(thinking: "Let me <b>see</b>")) }.sole.to_html
+    assert_includes html, %(target="thinking_message_#{reply.id}")
+    assert_includes html, "<details"
+    assert_match(/<details[^>]* open/, html)
+    assert_includes html, "Let me &lt;b&gt;see&lt;/b&gt;"
+
+    @chat.instance_variable_set(:@streamed_at, nil) # past the throttle
+    html = capture_turbo_stream_broadcasts(@chat) { @chat.send(:stream, chunk("Answer")) }.sole.to_html
+    assert_includes html, %(target="content_message_#{reply.id}")
+  end
+
+  test "a finished reply keeps its thinking in a closed box, and replies without any show none" do
+    reply = @chat.messages.create!(role: :assistant, content: "Done", thinking_text: "Because")
+    html = ApplicationController.render(partial: "messages/assistant", locals: { assistant: reply })
+    assert_match(/<details[^>]*>\s*<summary/, html)
+    assert_no_match(/<details[^>]* open/, html)
+    assert_includes html, "Because"
+
+    reply.update!(thinking_text: nil)
+    assert_match(/<details[^>]* hidden/, ApplicationController.render(partial: "messages/assistant", locals: { assistant: reply }))
+  end
+
+  test "prompt caching is asked for when config/llm.yml has it on" do
+    assert_equal({}, @chat.prepare.to_llm.caching)
+
+    with_llm_config(prompt_caching: false) { assert_nil Chat.find(@chat.id).prepare.to_llm.caching }
   end
 
   test "a streaming reply is shown as rendered markdown" do
@@ -230,6 +261,18 @@ class ChatTest < ActiveSupport::TestCase
   end
 
   private
+
+  def chunk(content = "", thinking: nil)
+    RubyLLM::Chunk.new(role: :assistant, content:, thinking: (RubyLLM::Thinking.build(text: thinking) if thinking))
+  end
+
+  def with_llm_config(**settings)
+    previous = Rails.configuration.x.llm.slice(*settings.keys)
+    Rails.configuration.x.llm.merge!(settings)
+    yield
+  ensure
+    Rails.configuration.x.llm.merge!(previous)
+  end
 
   def with_code_execution_available(available = true)
     ApplicationSandbox.instance_variable_set(:@available, available)

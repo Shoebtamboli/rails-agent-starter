@@ -124,19 +124,22 @@ module Chat::Respondable
     last if last&.role.to_s == "assistant"
   end
 
+  # Shows the reply as it streams: its thinking first, then its text once that starts.
   def stream(chunk)
-    unless chunk.content.to_s.empty? # not blank?: a "\n\n" chunk separates paragraphs
-      reply = messages.last
-      if @streamed_reply_id != reply&.id
-        @streamed_reply_id, @streamed_text, @streamed_at = reply&.id, +"", nil
-      end
-      @streamed_text << chunk.content
+    text, thought = chunk.content.to_s, chunk.thinking&.text.to_s
+    return if text.empty? && thought.empty? # not blank?: a "\n\n" chunk separates paragraphs
 
-      now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      if @streamed_at.nil? || now - @streamed_at >= STREAM_INTERVAL
-        @streamed_at = now
-        reply&.broadcast_content(@streamed_text)
-      end
+    reply = messages.last
+    if @streamed_reply_id != reply&.id
+      @streamed_reply_id, @streamed_text, @streamed_thinking, @streamed_at = reply&.id, +"", +"", nil
+    end
+    @streamed_text << text
+    @streamed_thinking << thought
+
+    now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    if @streamed_at.nil? || now - @streamed_at >= STREAM_INTERVAL
+      @streamed_at = now
+      @streamed_text.empty? ? reply&.broadcast_thinking(@streamed_thinking) : reply&.broadcast_content(@streamed_text)
     end
   end
 

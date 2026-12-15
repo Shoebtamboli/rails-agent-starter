@@ -1,0 +1,7 @@
+<%# locals: (message:, text:, open: false) %>
+<%# Always rendered, hidden while empty, so a streaming reply's thinking has a target (Message#broadcast_thinking). %>
+<details id="<%= dom_id(message, :thinking) %>" <%= "open" if open %> <%= "hidden" if text.blank? %>
+         class="ml-11 rounded-xl border border-neutral-200 px-3 py-2 text-xs text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
+  <summary class="cursor-pointer select-none font-medium">Thinking</summary>
+  <div class="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap"><%= text %></div>
+</details>
