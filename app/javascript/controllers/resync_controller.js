@@ -1,10 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Updates broadcast while the connection was down are lost, so re-render the page when it comes back.
+// The same goes for a page that loaded during a reply (stale): it missed what came before it connected.
 export default class extends Controller {
+  static values = { stale: Boolean }
+
   connect() {
+    this.dropped = this.staleValue
     this.observer = new MutationObserver(() => this.connectionChanged())
     this.observer.observe(this.element, { attributes: true, attributeFilter: ["connected"] })
+    if (this.element.hasAttribute("connected")) this.connectionChanged()
   }
 
   disconnect() {

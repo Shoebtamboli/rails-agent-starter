@@ -35,7 +35,7 @@ class ChatsController < ApplicationController
 
   def show
     @approvals = @chat.open_approvals
-    @responding = @chat.responding?
+    @responding = @chat.responding? || @chat.starting?
   end
 
   def update

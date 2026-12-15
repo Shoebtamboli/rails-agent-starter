@@ -106,6 +106,12 @@ module Chat::Respondable
     reply.present? && reply.content.blank? && reply.created_at > 10.minutes.ago && !paused_on_tools?
   end
 
+  # A new chat whose first reply is queued, or still connecting to its connectors: nothing is saved
+  # yet, so responding? can't tell. Only for what the page shows, as a run that fails here leaves no trace.
+  def starting?
+    created_at > 10.seconds.ago && messages.none? && !over_budget?
+  end
+
   private
 
   # Not broadcast_append_to: it would also pass the partial a chat: local, which _error doesn't take.

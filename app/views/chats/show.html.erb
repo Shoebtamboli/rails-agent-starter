@@ -1,5 +1,5 @@
 <% content_for :title, @chat.display_title %>
-<%= turbo_stream_from @chat, id: dom_id(@chat, :stream), data: { controller: "resync", turbo_permanent: true } %>
+<%= turbo_stream_from @chat, id: dom_id(@chat, :stream), data: { controller: "resync", resync_stale_value: @responding, turbo_permanent: true } %>
 
 <header class="flex shrink-0 items-center gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-700">
   <%= render "chats/title", chat: @chat %>
