@@ -109,6 +109,8 @@ module Chat::Configurable
     with_tool_options(rounds: Rails.configuration.x.llm[:tool_rounds], calls: Rails.configuration.x.llm[:tool_calls])
     with_provider_tools(:web_search) if web_search? && supports_web_search?
     with_thinking if think? && supports_thinking?
+    # No ttl: some providers (Mistral, Cohere) refuse cache options they don't support.
+    with_caching if Rails.configuration.x.llm[:prompt_caching]
 
     if supports_tools?
       case mode

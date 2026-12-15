@@ -21,6 +21,18 @@ shared:
   # window, older messages are summarized before the next one is sent.
   summarize_at: 0.75
 
+  # Files users attach to messages. Larger files, and types not listed, are
+  # dropped. What a model can read still depends on its provider.
+  attachments:
+    max_size_mb: 25
+    # Patterns such as image/*, application/pdf or text/csv. Empty: any type.
+    types: []
+
+  # Ask providers to cache the conversation so far, so each reply resends it at
+  # a discount. Anthropic needs this to cache; OpenAI, Gemini and DeepSeek
+  # cache on their own. Cached tokens show in Settings → Usage.
+  prompt_caching: true
+
   # Name each chat after its first exchange (one short extra request to the
   # chat's model). Without it, chats are named after their first message.
   auto_title: true
