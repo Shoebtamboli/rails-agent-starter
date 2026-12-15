@@ -6,5 +6,5 @@
 # Exact "content" and "title" keep what people write to the models out of the logs (and #inspect),
 # without hiding keys like content_type.
 Rails.application.config.filter_parameters += [
-  :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc, /\Acontent\z/, /\Atitle\z/, /\Ainput\z/
+  :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc, /\Acontent\z/, /\Atitle\z/, /\Ainput\z/, /\Aprompt\z/
 ]

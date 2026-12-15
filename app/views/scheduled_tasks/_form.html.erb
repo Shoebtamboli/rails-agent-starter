@@ -1,0 +1,57 @@
+<%# locals: (task:) %>
+<%= form_with model: task, class: "space-y-6" do |form| %>
+  <%= render "shared/errors", record: task %>
+
+  <div>
+    <%= form.label :title, "Name", class: "field-label" %>
+    <%= form.text_field :title, required: true, maxlength: 50, placeholder: "Morning Rails news", class: "field" %>
+  </div>
+
+  <div>
+    <%= form.label :prompt, "What should it do?", class: "field-label" %>
+    <%= form.text_area :prompt, required: true, rows: 5, maxlength: 10_000, class: "field",
+          placeholder: "For example: Find what's new in Rails this week and summarize it in five bullet points." %>
+    <p class="field-hint">Sent as the first message of a new chat on every run. Earlier runs aren't included.</p>
+  </div>
+
+  <%# The day shows only for weekly tasks, and the time for all but hourly ones. %>
+  <fieldset class="group grid gap-4 sm:grid-cols-2">
+    <legend class="sr-only">Schedule</legend>
+    <div>
+      <%= form.label :frequency, "Repeats", class: "field-label" %>
+      <%= form.select :frequency, ScheduledTask::FREQUENCIES.invert.to_a, {}, class: "field" %>
+    </div>
+    <div class="hidden group-has-[option[value=weekly]:checked]:block">
+      <%= form.label :weekday, "Day", class: "field-label" %>
+      <%= form.select :weekday, Date::DAYNAMES.each_with_index.to_a.rotate, {}, class: "field" %>
+    </div>
+    <div class="group-has-[option[value=hourly]:checked]:hidden">
+      <%= form.label :run_time, "Time", class: "field-label" %>
+      <%= form.time_field :run_time, value: task.run_time, required: true, class: "field" %>
+    </div>
+    <div>
+      <%= form.label :time_zone, "Time zone", class: "field-label" %>
+      <%= form.select :time_zone, TZInfo::Timezone.all_identifiers, {}, class: "field", data: { controller: ("time-zone" if task.new_record? && task.errors.empty?) } %>
+    </div>
+  </fieldset>
+
+  <div>
+    <%= form.label :model, class: "field-label" %>
+    <%= form.select :model, grouped_model_options(task.model), { include_blank: "Pick a model" }, required: true, class: "field" %>
+    <p class="field-hint">A model on your own machine only answers while that machine is on. <%= link_to "Manage models", models_path, class: "underline" %></p>
+  </div>
+
+  <div>
+    <%= form.label :mode, class: "field-label" %>
+    <%= form.select :mode, Chat::MODES.map { |mode, hint| [ "#{mode.capitalize}: #{hint}", mode ] }, {}, class: "field" %>
+    <p class="field-hint">Nobody is watching a scheduled run. In Auto it uses the tools you pick below without asking, including ones that change things. In Manual it stops at the first tool and waits for you in the chat.</p>
+  </div>
+
+  <%= render "choices", legend: "Connectors", field: "scheduled_task[connector_ids][]", options: connector_options(Current.user), selected: task.connector_ids %>
+  <%= render "choices", legend: "Skills", field: "scheduled_task[skill_names][]", options: skill_options, selected: task.skill_names %>
+
+  <div class="flex items-center gap-2 pt-2">
+    <%= form.submit task.new_record? ? "Schedule task" : "Save task", class: "btn-primary cursor-pointer" %>
+    <%= link_to "Cancel", scheduled_tasks_path, class: "btn-secondary" %>
+  </div>
+<% end %>

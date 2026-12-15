@@ -1,0 +1,41 @@
+<% content_for :title, "Scheduled tasks" %>
+
+<div class="min-h-0 flex-1 overflow-y-auto px-4 py-10">
+  <div class="mx-auto w-full max-w-3xl">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-semibold">Scheduled tasks</h1>
+        <p class="mt-1 text-sm text-neutral-500">Prompts that run on their own. Each run opens as a new chat. Tasks run only while the app is running; a missed one runs once when it's back.</p>
+      </div>
+      <%= link_to "New task", new_scheduled_task_path, class: "btn-primary shrink-0" %>
+    </div>
+
+    <% if @tasks.empty? %>
+      <p class="mt-8 rounded-xl border border-dashed border-neutral-300 px-4 py-8 text-center text-sm text-neutral-500 dark:border-neutral-600">No scheduled tasks yet. Try a morning news summary or a weekly report.</p>
+    <% else %>
+      <ul class="mt-6 divide-y divide-neutral-200 rounded-xl border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
+        <% @tasks.each do |task| %>
+          <li class="flex items-center gap-3 px-4 py-3">
+            <div class="<%= class_names("min-w-0 flex-1", "opacity-60" => !task.enabled?) %>">
+              <p class="truncate text-sm font-medium"><%= link_to task.title, edit_scheduled_task_path(task), class: "hover:underline" %></p>
+              <p class="text-xs text-neutral-500">
+                <%= task.schedule_text %> (<%= task.time_zone %>) ·
+                <%= task.enabled? ? "next #{task.next_run_at.in_time_zone(task.time_zone).strftime("%a %b %-d, %H:%M")}" : "paused" %>
+              </p>
+              <% if (status = task.last_run_status) %>
+                <p class="mt-0.5 text-xs text-neutral-500">
+                  Last run <%= time_ago_in_words(task.last_run_at) %> ago: <%= task.last_chat ? link_to(status, chat_path(task.last_chat), class: "underline") : status %>
+                </p>
+              <% end %>
+            </div>
+            <%= button_to "Run now", scheduled_task_run_path(task), class: "btn-secondary cursor-pointer", form_class: "shrink-0", aria: { label: "Run #{task.title} now" } %>
+            <%= button_to scheduled_task_path(task), method: :patch, params: { scheduled_task: { enabled: !task.enabled? } }, class: "switch",
+                  role: "switch", aria: { checked: task.enabled? }, title: task.enabled? ? "Pause" : "Resume" do %>
+              <span class="sr-only"><%= task.title %> enabled</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</div>

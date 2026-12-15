@@ -1,0 +1,14 @@
+<%# locals: (legend:, field:, options:, selected:) %>
+<fieldset>
+  <legend class="field-label"><%= legend %></legend>
+  <%= hidden_field_tag field, "", id: nil %>
+  <div class="mt-1 max-h-56 overflow-y-auto rounded-lg border border-neutral-300 p-1 dark:border-neutral-600">
+    <% options.each do |value, name, hint| %>
+      <label class="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-700">
+        <%= check_box_tag field, value, selected.include?(value), id: nil, class: "mt-0.5 rounded" %>
+        <span class="min-w-0"><span class="block"><%= name %></span><span class="block truncate text-xs text-neutral-500"><%= hint %></span></span>
+      </label>
+    <% end %>
+    <% if options.empty? %><p class="px-2 py-1.5 text-sm text-neutral-500">None yet.</p><% end %>
+  </div>
+</fieldset>

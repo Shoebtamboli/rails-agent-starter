@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_145939) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_172911) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -276,6 +276,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_145939) do
     t.check_constraint "status IN ('pending', 'succeeded', 'failed', 'cancelled')"
   end
 
+  create_table "scheduled_tasks", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "title", null: false
+    t.text "prompt", null: false
+    t.string "frequency", default: "daily", null: false
+    t.string "run_time", default: "09:00", null: false
+    t.integer "weekday", default: 1, null: false
+    t.string "time_zone", default: "UTC", null: false
+    t.string "model", null: false
+    t.string "mode", default: "auto", null: false
+    t.json "skill_names", default: [], null: false
+    t.json "connector_ids", default: [], null: false
+    t.boolean "enabled", default: true, null: false
+    t.datetime "next_run_at"
+    t.datetime "last_run_at"
+    t.integer "last_chat_id"
+    t.string "last_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["last_chat_id"], name: "index_scheduled_tasks_on_last_chat_id"
+    t.index ["next_run_at"], name: "index_scheduled_tasks_on_next_run_at", where: "enabled"
+    t.index ["user_id"], name: "index_scheduled_tasks_on_user_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -304,5 +328,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_145939) do
   add_foreign_key "google_accounts", "users"
   add_foreign_key "messages", "chats"
   add_foreign_key "provider_keys", "users"
+  add_foreign_key "scheduled_tasks", "chats", column: "last_chat_id", on_delete: :nullify
+  add_foreign_key "scheduled_tasks", "users"
   add_foreign_key "sessions", "users"
 end

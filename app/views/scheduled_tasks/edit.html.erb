@@ -1,0 +1,11 @@
+<% content_for :title, "Edit scheduled task" %>
+
+<div class="min-h-0 flex-1 overflow-y-auto px-4 py-10">
+  <div class="mx-auto w-full max-w-xl">
+    <h1 class="mb-6 text-xl font-semibold">Edit scheduled task</h1>
+    <%= render "form", task: @task %>
+
+    <%= button_to "Delete task", scheduled_task_path(@task), method: :delete, class: "mt-8 cursor-pointer text-sm text-red-600 hover:underline dark:text-red-400",
+          form: { data: { turbo_confirm: "Delete this task? Its chats are kept." } } %>
+  </div>
+</div>
