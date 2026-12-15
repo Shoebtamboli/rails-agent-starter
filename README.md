@@ -122,7 +122,7 @@ It declares its `model` and a `context` pointing at the Ollama endpoint, and has
 
 - **Describe it** with class attributes on the agent: `summary`, `input_label`, `example_input` and `setup_hint`.
 - **Run** works in a background job (`AgentRunJob`) and streams the result to that page only, through a signed stream for that user. Lists of objects show as tables, and the raw JSON is one click away.
-- **Nothing is saved:** the input and result stay out of the database, which matters for data like clinical notes. Usage is still recorded against the user.
+- **Input and result aren't kept**, which matters for data like clinical notes. The result only goes to the page. The input is encrypted before it enters the job queue, where production keeps it until finished jobs are cleared (hourly), or until a failed job is discarded. Neither is logged in production. Usage is still recorded against the user.
 - **Readiness:** an agent shows **Not set up**, with Run off, when its model isn't registered, its provider has no key, or its own server, such as Ollama, isn't answering.
 - **Custom runs:** override `result_for(input)` when a reply needs more than parsing; `ClinicalNotesAgent` uses it to clean placeholders.
 
@@ -317,7 +317,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). What the starter does
 - **Rate limits** on sign-in, sign-up, password reset and account changes (10 per 3 minutes), on messages (20 per minute per user), and on calls that reach other servers: connector tests, connector sign-ins and model-server checks (10 per minute per user), and context breakdowns (20 per minute per user).
 - **Encrypted at rest:** users' API keys, connector bearer tokens, and OAuth tokens for connectors and Google accounts.
 - **Safe rendering:** model replies are rendered as markdown with raw HTML stripped, and links are limited to safe schemes.
-- **Private logs:** message text and chat titles are filtered from request logs.
+- **Private logs:** message text, chat titles and agent input are filtered from request logs, and job arguments aren't logged.
 - **Private networks:** connectors can't reach private addresses in production (see [Connectors](#connectors)).
 
 ## Tests

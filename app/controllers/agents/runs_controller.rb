@@ -16,7 +16,8 @@ class Agents::RunsController < ApplicationController
       return render turbo_stream: turbo_stream.update("agent_run", partial: "agents/notice", locals: { text: "Paste some input, up to #{MAX_INPUT.to_fs(:delimited)} characters." })
     end
 
-    AgentRunJob.perform_later(Current.user, agent.slug, input, run_id)
+    # Encrypted, since the job queue keeps its arguments in the database until finished jobs are cleared.
+    AgentRunJob.perform_later(Current.user, agent.slug, ActiveRecord::Encryption.encryptor.encrypt(input), run_id)
     render turbo_stream: turbo_stream.update("agent_run", partial: "agents/running", locals: { agent: })
   end
 end

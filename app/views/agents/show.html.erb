@@ -31,7 +31,7 @@
       <%= form.text_area :input, value: @input, rows: 8, required: true, maxlength: Agents::RunsController::MAX_INPUT, class: "field font-mono text-xs" %>
       <div class="flex items-center gap-3">
         <%= form.submit "Run", class: "btn-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-40", disabled: unavailable.present? %>
-        <p class="text-xs text-neutral-500">Runs in the background. The input and result aren't saved.</p>
+        <p class="text-xs text-neutral-500">Runs in the background. The input and result aren't kept.</p>
       </div>
     <% end %>
 
