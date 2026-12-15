@@ -63,7 +63,7 @@ To give every user a model, set server-wide keys instead. Use `bin/rails credent
 | Change the message box | `app/views/chats/_composer.html.erb` |
 | Add roles or teams | `app/models/user.rb`, and the `Current.user` lookups in the controllers |
 
-Each of these folders ships with one small, tested example to copy: the `CurrentTime` tool, the **Dates and times** skill, and `ActionItemsAgent`. RubyLLM's [docs](https://rubyllm.com) cover agents, structured output, embeddings and more.
+Each of these folders ships with one small, tested example to copy: the `CurrentTime` tool, the **Dates and times** skill, and two agents, `ActionItemsAgent` and `ClinicalNotesAgent`. RubyLLM's [docs](https://rubyllm.com) cover agents, structured output, embeddings and more.
 
 ### Tools — `app/tools`
 
@@ -110,6 +110,15 @@ ActionItemsAgent.new.ask("Dana will send the deck by Friday. Sam books the room.
 ```
 
 Its instructions are in `app/prompts/action_items_agent/instructions.txt.erb`, its schema is `ActionItemsSchema` in `app/schemas`, and it has the `CurrentTime` tool. Today's date is written into its instructions, because local models can't call tools while a schema constrains their reply. Its test uses `RubyLLM::TestHelper` to script the model's replies, so it runs without a provider.
+
+`ClinicalNotesAgent` shows an agent built for one model: it runs on [MedGemma](https://ollama.com/library/medgemma2) on your machine (`ollama pull medgemma2:e4b`), with no API key, and turns a clinical note into structured data — summary, diagnoses with their status, medications with what changed, allergies and follow-ups:
+
+```ruby
+ClinicalNotesAgent.new.ask(note).parsed
+# => { "summary" => "...", "diagnoses" => [{ "name" => "Type 2 diabetes", "status" => "active" }], "medications" => [...], ... }
+```
+
+It declares its `model` and a `context` pointing at the Ollama endpoint, and has no tools: with a JSON schema, Ollama limits the reply to the schema, so a local model can't call a tool anyway. Its output is extraction for a clinician to review, not medical advice; keep patient data on servers you're allowed to send it to.
 
 ### Starter prompts — `config/starter.yml`
 
