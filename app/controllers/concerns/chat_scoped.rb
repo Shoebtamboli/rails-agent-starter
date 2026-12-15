@@ -8,6 +8,6 @@ module ChatScoped
   private
 
   def set_chat
-    @chat = Current.user.chats.find(params[:chat_id])
+    @chat = Current.user.chats.find_by!(public_id: params[:chat_id])
   end
 end

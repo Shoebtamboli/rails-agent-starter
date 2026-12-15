@@ -51,6 +51,6 @@ class ChatsController < ApplicationController
   private
 
   def set_chat
-    @chat = Current.user.chats.find(params[:id])
+    @chat = Current.user.chats.find_by!(public_id: params[:id])
   end
 end
