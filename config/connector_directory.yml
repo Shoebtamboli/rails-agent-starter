@@ -10,8 +10,11 @@
 # account: after Add, the connector shows Sign in (OAuth). When checked in
 # December 2026, each answered MCP over Streamable HTTP with 401 and offered
 # dynamic client registration, which RubyLLM uses to register this app.
-# Asana, GitHub, Box, HubSpot and Slack aren't listed: their servers have no
-# dynamic registration, so each app would need its own OAuth client first.
+# Asana, Box, HubSpot and Slack aren't listed: their servers have no dynamic
+# registration, so each app would need its own OAuth client first.
+#
+# token_url servers take a token the user creates on that service instead of
+# signing in: Add opens the connector form with a link to token_url.
 shared:
   servers:
   - name: Microsoft Learn
@@ -132,6 +135,11 @@ shared:
     category: Work apps
     description: Run the actions you set up in Zapier across its connected apps.
     sign_in: true
+  - name: GitHub
+    url: https://api.githubcopilot.com/mcp/
+    category: Developer platforms
+    description: Work with repositories, issues, pull requests and code on GitHub.
+    token_url: https://github.com/settings/personal-access-tokens/new
   - name: Sentry
     url: https://mcp.sentry.dev/mcp
     category: Developer platforms

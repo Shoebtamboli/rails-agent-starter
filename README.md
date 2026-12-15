@@ -21,7 +21,7 @@ A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https:
 
 **Agents**
 - **Tools** are Ruby classes, and **skills** bundle instructions with tools.
-- **Connectors** add any MCP server's tools, with OAuth sign-in when a server needs it. A built-in directory lists 165 servers: 141 that need no account, and 24 services you sign in to, such as Notion, Linear, Jira, Stripe and Figma.
+- **Connectors** add any MCP server's tools, with OAuth sign-in when a server needs it. A built-in directory lists 166 servers: 141 that need no account, 24 services you sign in to, such as Notion, Linear, Jira, Stripe and Figma, and GitHub with a token.
 - **Modes**: Auto runs tools right away, Manual asks before each one, and Plan proposes a plan first.
 
 **Ready for real users**
@@ -184,10 +184,11 @@ Read-only tools are Ruby tools that call `read_only`, and MCP tools whose server
 Connectors are MCP servers, reached over Streamable HTTP.
 
 - **Add one:** Connectors → **Add connector**, then enter its URL and an optional bearer token (stored encrypted). **Test** lists its tools.
-- **Or pick one:** Connectors → **Browse directory** lists 165 servers:
+- **Or pick one:** Connectors → **Browse directory** lists 166 servers:
   - 12 docs and search servers run by their vendors (Microsoft Learn, AWS Knowledge, Cloudflare Docs, Context7, DeepWiki, Exa Search, Hugging Face, Wolfram, Astro, Svelte, GitMCP, Javadocs).
   - 129 public-data servers (arXiv, PubMed, NOAA weather, Congress.gov, World Bank, Wikipedia and more), hosted by [cyanheads](https://github.com/cyanheads).
-  - 24 services run by their vendors that need the user's own account, marked **Sign in**: Notion, Linear, Atlassian (Jira and Confluence), Airtable, monday.com, Todoist, Dropbox, Granola, Fireflies, Intercom, Canva, Figma, Webflow, Zapier, Sentry, Vercel, Cloudflare, Netlify, Supabase, Neon, Prisma, Stripe, PayPal and Square. **Add** takes the user straight to **Sign in**. Each server offers dynamic client registration, so RubyLLM registers the app with it and nothing needs setting up first. Asana, GitHub, Box, HubSpot and Slack aren't listed: their servers need an OAuth client registered for your app in advance.
+  - 24 services run by their vendors that need the user's own account, marked **Sign in**: Notion, Linear, Atlassian (Jira and Confluence), Airtable, monday.com, Todoist, Dropbox, Granola, Fireflies, Intercom, Canva, Figma, Webflow, Zapier, Sentry, Vercel, Cloudflare, Netlify, Supabase, Neon, Prisma, Stripe, PayPal and Square. **Add** takes the user straight to **Sign in**. Each server offers dynamic client registration, so RubyLLM registers the app with it and nothing needs setting up first. Asana, Box, HubSpot and Slack aren't listed: their servers need an OAuth client registered for your app in advance.
+  - **GitHub**, marked **Token**: GitHub's server takes a personal access token instead of sign-in. **Add** opens the connector form filled in, with a link to create the token on github.com.
 - **Use it:** switch it on per chat from the composer's **Connectors** menu. Tool names get the connector's name as a prefix, so they don't clash.
 
 **Servers that need an account** work in one of two ways:
