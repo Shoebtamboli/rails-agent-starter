@@ -37,6 +37,10 @@ class Connector < ApplicationRecord
     Rails.configuration.x.connector_directory[:servers].any? { |server| server[:sign_in] && server[:url] == url }
   end
 
+  def self.directory_token_url(url)
+    Rails.configuration.x.connector_directory[:servers].find { |server| server[:url] == url }&.dig(:token_url) if url.present?
+  end
+
   def mcp
     problems = errors_for_url
     raise ArgumentError, "#{name}'s URL is not allowed: #{problems.to_sentence}" if problems.any?

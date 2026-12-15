@@ -2,7 +2,7 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <div class="flex items-start justify-between gap-4">
-  <p class="text-sm text-neutral-500">MCP servers ready to add. Ones marked <span class="font-medium text-neutral-700 dark:text-neutral-300">Sign in</span> use your account with that service; the rest need none. Adding one doesn't switch it on in any chat.</p>
+  <p class="text-sm text-neutral-500">MCP servers ready to add. Ones marked <span class="font-medium text-neutral-700 dark:text-neutral-300">Sign in</span> use your account with that service, and ones marked <span class="font-medium text-neutral-700 dark:text-neutral-300">Token</span> take a token you create there; the rest need none. Adding one doesn't switch it on in any chat.</p>
   <%= link_to "Back to connectors", connectors_path, class: "btn-secondary shrink-0" %>
 </div>
 
@@ -14,14 +14,16 @@
         <div class="min-w-0 flex-1">
           <p class="text-sm font-medium">
             <%= server[:name] %>
-            <% if server[:sign_in] %>
-              <span class="ml-1 rounded-full bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-neutral-700 dark:text-neutral-300">Sign in</span>
+            <% if server[:sign_in] || server[:token_url] %>
+              <span class="ml-1 rounded-full bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-neutral-700 dark:text-neutral-300"><%= server[:sign_in] ? "Sign in" : "Token" %></span>
             <% end %>
           </p>
           <p class="text-xs text-neutral-500"><%= server[:description] %></p>
         </div>
         <% if @added_urls.include?(server[:url]) %>
           <span class="shrink-0 text-xs text-neutral-500">Added</span>
+        <% elsif server[:token_url] %>
+          <%= link_to "Add", new_connector_path(connector: server.slice(:name, :url)), class: "btn-secondary shrink-0" %>
         <% else %>
           <%= button_to "Add", connectors_path, params: { connector: { name: server[:name], url: server[:url] }, return_to: "directory" },
                 class: "btn-secondary", form_class: "shrink-0" %>

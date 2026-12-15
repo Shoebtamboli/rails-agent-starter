@@ -60,6 +60,22 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_select "#flash", text: /Added Notion\. Sign in to use it\./
   end
 
+  test "adding GitHub from the directory opens a filled-in form that asks for a token" do
+    get connectors_directory_path
+    assert_select "li", text: /GitHub\s+Token/
+    assert_select "a[href=?]", new_connector_path(connector: { name: "GitHub", url: "https://api.githubcopilot.com/mcp/" }), text: "Add"
+
+    get new_connector_path(connector: { name: "GitHub", url: "https://api.githubcopilot.com/mcp/" })
+    assert_select "input[name='connector[name]'][value=GitHub]"
+    assert_select "input[name='connector[auth_token]'][required]"
+    assert_select "a[href=?]", "https://github.com/settings/personal-access-tokens/new"
+
+    post connectors_path, params: { connector: { name: "GitHub", url: "https://api.githubcopilot.com/mcp/", auth_token: "github_pat_test" } }
+    connector = users(:one).connectors.find_by!(name: "GitHub")
+    assert_equal "github_pat_test", connector.auth_token
+    assert_not connector.needs_sign_in?
+  end
+
   test "sending a message queues the reply without calling a model" do
     chat = users(:one).chats.create!(model: "test-model", provider: "openai", assume_model_exists: true)
 

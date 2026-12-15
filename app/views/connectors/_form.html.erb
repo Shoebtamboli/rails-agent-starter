@@ -1,3 +1,4 @@
+<%# locals: (connector:, token_url: nil) %>
 <%= form_with model: connector, class: "space-y-4" do |form| %>
   <%= render "shared/errors", record: connector %>
 
@@ -15,9 +16,13 @@
 
   <div>
     <%= form.label :auth_token, "Bearer token", class: "field-label" %>
-    <%= form.password_field :auth_token, value: nil, autocomplete: "off",
-          placeholder: connector.auth_token.present? ? "Saved — leave blank to keep" : "Optional", class: "field" %>
-    <p class="field-hint">Stored encrypted. Sent as Authorization: Bearer. Leave blank for public servers and for servers you sign in to.</p>
+    <%= form.password_field :auth_token, value: nil, autocomplete: "off", required: token_url.present?,
+          placeholder: connector.auth_token.present? ? "Saved — leave blank to keep" : (token_url ? "Paste your token" : "Optional"), class: "field" %>
+    <% if token_url %>
+      <p class="field-hint">This server needs a token: <%= link_to "create one on #{URI(token_url).host}", token_url, target: "_blank", rel: "noopener", class: "underline" %>, then paste it here. Stored encrypted.</p>
+    <% else %>
+      <p class="field-hint">Stored encrypted. Sent as Authorization: Bearer. Leave blank for public servers and for servers you sign in to.</p>
+    <% end %>
   </div>
 
   <label class="flex items-center gap-2 text-sm">

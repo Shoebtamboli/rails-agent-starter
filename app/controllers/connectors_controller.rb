@@ -7,8 +7,10 @@ class ConnectorsController < ApplicationController
     @connectors = Current.user.connectors.order(:name)
   end
 
+  # The directory's token servers open this form filled in, with a link to where the token is made.
   def new
-    @connector = Current.user.connectors.new
+    @connector = Current.user.connectors.new(params.fetch(:connector, {}).permit(:name, :url))
+    @token_url = Connector.directory_token_url(@connector.url)
   end
 
   def create
@@ -20,6 +22,7 @@ class ConnectorsController < ApplicationController
         redirect_to params[:return_to] == "directory" ? connectors_directory_path : connectors_path, notice: "Added #{@connector.name}."
       end
     else
+      @token_url = Connector.directory_token_url(@connector.url)
       render :new, status: :unprocessable_content
     end
   end
