@@ -7,6 +7,14 @@ class ChatControlsTest < ActionDispatch::IntegrationTest
     @question = @chat.messages.create!(role: "user", content: "First question")
   end
 
+  test "chats are addressed by a random id, not their number" do
+    assert_no_match(/\/#{@chat.id}\z/, chat_path(@chat))
+    get chat_path(@chat)
+    assert_response :success
+    get "/chats/#{@chat.id}"
+    assert_response :not_found
+  end
+
   test "renaming sets the title, and a blank name falls back to the first message" do
     patch chat_path(@chat), params: { chat: { title: "  \"Trip ideas\"  " } }
     assert_equal "Trip ideas", @chat.reload.title
