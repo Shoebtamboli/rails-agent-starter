@@ -7,7 +7,7 @@ class ApplicationSandbox < MXC::Sandbox
   priority :low
 
   # Asked once per process. A host that can't start a sandbox (Linux without Bubblewrap,
-  # a default Docker container) hides the Code button instead of failing at boot.
+  # a default Docker container) leaves run_code out instead of failing at boot.
   def self.available?
     return @available if defined?(@available)
 

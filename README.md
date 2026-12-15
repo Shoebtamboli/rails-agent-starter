@@ -1,10 +1,12 @@
 # Rails Agent Starter
 
-A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https://rubyllm.com) 2.2**. It has chat, tools, MCP connectors, approvals, code execution and accounts. Fork it, connect a model, and add your own business logic.
+[![CI](https://github.com/Shoebtamboli/rails-agent-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Shoebtamboli/rails-agent-starter/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-![A chat using the Microsoft Learn connector: two tool calls, then an answer with a comparison table. The composer below has Skills, Connectors and Code buttons and the Auto, Manual and Plan modes.](docs/screenshot.jpg)
+A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https://rubyllm.com) 2.2**. It has chat, tools, MCP connectors, approvals, scheduled tasks, memory, code execution, accounts and an admin page. Start a project from it, connect a model, and add your own business logic. It runs on SQLite, with no Redis, Node or JavaScript build.
 
-**Contents:** [Features](#features) · [Quick start](#quick-start) · [Make it yours](#make-it-yours) · [Models](#models) · [Modes](#modes) · [Connectors](#connectors) · [Google Drive](#google-drive) · [Code execution](#code-execution) · [More features](#more-features) · [Accounts and limits](#accounts-and-limits) · [Security](#security) · [Tests](#tests) · [Deploying](#deploying)
+![A chat using the Microsoft Learn connector: two tool calls, then an answer with a comparison table. The sidebar has Search chats, Agents and Scheduled; the composer has Skills, Connectors and the Auto, Manual and Plan modes.](docs/screenshot.jpg)
+
+**Contents:** [Features](#features) · [Quick start](#quick-start) · [Make it yours](#make-it-yours) · [Models](#models) · [Modes](#modes) · [Connectors](#connectors) · [Google Drive](#google-drive) · [Code execution](#code-execution) · [More features](#more-features) · [Accounts and limits](#accounts-and-limits) · [Security](#security) · [Tests](#tests) · [Deploying](#deploying) · [Contributing](#contributing)
 
 ## Features
 
@@ -46,6 +48,8 @@ cd my_app
 bin/setup
 ```
 
+For your own project, click **Use this template** on GitHub instead, and clone the repository it makes: you get a clean history.
+
 `bin/setup` installs gems, creates the database and starts the app at http://localhost:3000. Sign in as `dev@example.com` with password `dev-password-123` (from `db/seeds.rb`), or sign up. The dev account comes with the 12 Docs & Search connectors from the directory, so seeding contacts those servers once.
 
 > `.ruby-version` names the Ruby that Docker and CI use. If your version manager says it isn't installed, any Ruby 3.3+ works (for example `rbenv local 3.4.7`).
@@ -53,7 +57,7 @@ bin/setup
 **Then connect a model.** The new-chat page walks you through it, with no restart needed:
 
 - **Paste an API key** for any of the 18 providers RubyLLM supports with just a key: OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, xAI, OpenRouter, Perplexity, Cohere, Z.ai, Ollama Cloud and more. It's stored encrypted and used only for your chats. Azure, Bedrock and Vertex AI need cloud settings, so configure those in `config/initializers/ruby_llm.rb`.
-- **Or run a model on your machine.** Start [Ollama](https://ollama.com) (`ollama pull llama3.2`) or LM Studio's server, and the app finds it.
+- **Or run a model on your machine.** Start [Ollama](https://ollama.com) (`ollama pull llama3.2`) or LM Studio's server, and the app finds it. Small models that always think, such as Qwen, can take minutes to answer even a short message.
 
 To give every user a model, set server-wide keys instead. Use `bin/rails credentials:edit` (`anthropic_api_key: ...`) or environment variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, …), then restart.
 
@@ -337,6 +341,12 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). What the starter does
 - **Private logs:** message text, chat titles, agent input, scheduled prompts and chat searches are filtered from request logs, and job arguments aren't logged.
 - **Private networks:** connectors can't reach private addresses in production (see [Connectors](#connectors)).
 
+**Where data goes.** Tell your users, if you have any:
+
+- Messages, attached files, memories and tool results go to the provider of the chat's model. With a model on your own server, they stay there.
+- What the model sends to a connector's tools goes to whoever runs that server. Many in the directory are run by third parties this project has no connection to.
+- Messages, memories, scheduled prompts and files are stored unencrypted in your database and storage folder. Encrypt the disk, and protect your backups.
+
 ## Tests
 
 ```bash
@@ -347,12 +357,40 @@ The tests cover modes, approvals, skills, connectors, budgets, accounts, keeping
 
 ## Deploying
 
-It's a standard Rails 8 app: SQLite, Solid Queue for jobs, Solid Cable for live updates, and Kamal (`config/deploy.yml`). Before going live:
+It's a standard Rails 8 app: SQLite, Solid Queue for jobs, Solid Cable for live updates, and Kamal. Before going live:
 
-1. Run `bin/rails credentials:edit` to create your own credentials and `config/master.key`. Keep the key out of git.
-2. Decide on `ALLOW_SIGNUPS`, and review the [limits](#limits).
-3. Set up email for password reset: `MAIL_FROM`, the mailer's `default_url_options`, and SMTP.
-4. Optionally, run `bin/rails db:encryption:init` and store the keys. Otherwise connector tokens are encrypted with keys derived from `secret_key_base`.
+1. **Credentials:** run `bin/rails credentials:edit` to create your own credentials and `config/master.key`. Keep the key out of git.
+2. **Server:** put your server, registry and domain in `config/deploy.yml`.
+3. **HTTPS:** turn on `config.assume_ssl` and `config.force_ssl` in `config/environments/production.rb`. They're off, as in a new Rails app; without them, sign-in cookies can travel unencrypted. Set `config.hosts` to your domain there too.
+4. **Email:** set `MAIL_FROM`, the mailer's `default_url_options` and SMTP, or password reset won't arrive.
+5. **Access:** decide on `ALLOW_SIGNUPS`, and review the [limits](#limits).
+6. **Jobs:** keep `SOLID_QUEUE_IN_PUMA` set, as `config/deploy.yml` does, or run `bin/jobs` separately. Without either, chats don't answer and scheduled tasks don't run.
+7. **Models:** after the first deploy, run `bin/rails ruby_llm:load_models`, and `bin/rails llm:sync_endpoints` if you have your own model servers.
+8. **Your account:** create it, then [make it an admin](#admin-page).
+9. **Backups:** everything is in `storage/`: the databases and uploaded files. Back it up.
+10. **Encryption keys** (optional): run `bin/rails db:encryption:init` and store the keys. Otherwise keys and tokens are encrypted with keys derived from `secret_key_base`, so changing that loses them.
+
+### Environment variables
+
+All are optional.
+
+| Variable | What it does |
+|---|---|
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, … | Server-wide keys, used for every user |
+| `LLM_DEFAULT_MODEL` | Model for new chats |
+| `LLM_MONTHLY_BUDGET` | Monthly budget per user, in US dollars |
+| `OLLAMA_API_BASE`, `LM_STUDIO_API_BASE` | Where those servers are, if not on this machine |
+| `ALLOW_SIGNUPS` | `true` lets anyone create an account |
+| `ALLOW_PRIVATE_CONNECTORS` | `true` lets connectors reach private addresses |
+| `CODE_EXECUTION` | `true` or `false` switches code execution on or off |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on [Google Drive](#google-drive) |
+| `MAIL_FROM` | Sender of the app's emails |
+| `SOLID_QUEUE_IN_PUMA` | Any value runs background jobs inside the web server |
+| `JOB_CONCURRENCY` | Number of job worker processes |
+
+## Contributing
+
+Bug reports and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## License
 
