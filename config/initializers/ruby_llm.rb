@@ -1,13 +1,12 @@
-# Providers users can add a key for. Server-wide keys: credentials (anthropic_api_key) or ENV (ANTHROPIC_API_KEY).
-Rails.application.config.x.llm_providers = {
-  "openai" => "OpenAI",
-  "anthropic" => "Anthropic",
-  "gemini" => "Google Gemini",
-  "deepseek" => "DeepSeek",
-  "mistral" => "Mistral",
-  "openrouter" => "OpenRouter",
-  "xai" => "xAI"
-}.freeze
+# Providers users can add a key for: every RubyLLM provider whose only setting is an API key.
+# Azure, Bedrock and Vertex AI need cloud settings, so configure those in code; Ollama and GPUStack
+# are servers, found as endpoints (config/llm.yml). Server-wide keys: credentials (anthropic_api_key)
+# or ENV (ANTHROPIC_API_KEY).
+labels = { "gemini" => "Google Gemini", "xai" => "xAI", "zai" => "Z.ai", "ollama_cloud" => "Ollama Cloud" }
+Rails.application.config.x.llm_providers = RubyLLM::Provider.providers
+  .select { |slug, provider| provider.configuration_requirements == [ :"#{slug}_api_key" ] }
+  .to_h { |slug, provider| [ slug.to_s, labels.fetch(slug.to_s, provider.display_name) ] }
+  .sort_by { |_slug, label| label.downcase }.to_h.freeze
 
 RubyLLM.configure do |config|
   Rails.application.config.x.llm_providers.each_key do |provider|

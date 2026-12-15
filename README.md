@@ -47,7 +47,7 @@ bin/setup
 
 **Then connect a model.** The new-chat page walks you through it, with no restart needed:
 
-- **Paste an API key** for OpenAI, Anthropic, Gemini, DeepSeek, Mistral, OpenRouter or xAI. It's stored encrypted and used only for your chats.
+- **Paste an API key** for any of the 18 providers RubyLLM supports with just a key: OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, xAI, OpenRouter, Perplexity, Cohere, Z.ai, Ollama Cloud and more. It's stored encrypted and used only for your chats. Azure, Bedrock and Vertex AI need cloud settings, so configure those in `config/initializers/ruby_llm.rb`.
 - **Or run a model on your machine.** Start [Ollama](https://ollama.com) (`ollama pull llama3.2`) or LM Studio's server, and the app finds it.
 
 To give every user a model, set server-wide keys instead. Use `bin/rails credentials:edit` (`anthropic_api_key: ...`) or environment variables (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, …), then restart.
