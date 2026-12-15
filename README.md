@@ -4,7 +4,9 @@
 
 A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https://rubyllm.com) 2.2**. It has chat, tools, MCP connectors, approvals, scheduled tasks, memory, code execution, accounts and an admin page. Start a project from it, connect a model, and add your own business logic. It runs on SQLite, with no Redis, Node or JavaScript build.
 
-![A chat using the Microsoft Learn connector: two tool calls, then an answer with a comparison table. The sidebar has Search chats, Agents and Scheduled; the composer has Skills, Connectors and the Auto, Manual and Plan modes.](docs/screenshot.jpg)
+![Switching on the Microsoft Learn connector, then asking a question: the model thinks, searches the docs, and streams its answer as a table.](docs/demo.gif)
+
+<sub>A real chat with a 9B model running on a laptop, sped up.</sub>
 
 ## Features
 
