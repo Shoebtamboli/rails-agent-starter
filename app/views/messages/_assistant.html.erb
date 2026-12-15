@@ -1,11 +1,6 @@
 <%# locals: (message: nil, assistant: message) %>
 <div id="<%= dom_id(assistant) %>" class="space-y-2">
-  <% if assistant.thinking_text.present? %>
-    <details class="ml-11 rounded-xl border border-neutral-200 px-3 py-2 text-xs text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
-      <summary class="cursor-pointer select-none font-medium">Thinking</summary>
-      <div class="mt-2 whitespace-pre-wrap"><%= assistant.thinking_text %></div>
-    </details>
-  <% end %>
+  <%= render "messages/thinking", message: assistant, text: assistant.thinking_text %>
   <div class="<%= class_names("flex gap-4", hidden: assistant.content.blank? && assistant.tool_call?) %>">
     <div class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-neutral-300 text-[10px] font-semibold text-neutral-500 dark:border-neutral-600 dark:text-neutral-400">AI</div>
     <div id="<%= dom_id(assistant, :content) %>" class="markdown min-w-0 flex-1 text-sm leading-relaxed"><%= markdown(assistant.content) %></div>
