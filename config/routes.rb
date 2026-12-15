@@ -16,6 +16,11 @@ Rails.application.routes.draw do
     end
   end
 
+  # Agents in app/agents, by slug (clinical_notes). Runs stream back to the page; nothing is saved.
+  resources :agents, only: %i[index show], param: :slug do
+    resource :run, only: :create, module: :agents
+  end
+
   get "settings", to: redirect("/settings/account"), as: :settings
   scope "settings" do
     resource :account, only: %i[show update destroy] do

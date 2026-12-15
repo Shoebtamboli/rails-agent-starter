@@ -1,0 +1,4 @@
+<%# locals: (unavailable:) %>
+<span class="<%= class_names("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium",
+      "bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-300" => unavailable.nil?,
+      "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300" => unavailable) %>"><%= unavailable ? "Not set up" : "Ready" %></span>

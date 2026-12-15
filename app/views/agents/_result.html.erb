@@ -1,0 +1,9 @@
+<%# locals: (result:) %>
+<div class="space-y-4">
+  <h2 class="text-sm font-semibold">Result</h2>
+  <%= agent_value(result) %>
+  <details class="text-xs">
+    <summary class="cursor-pointer select-none text-neutral-500">Raw JSON</summary>
+    <pre class="code mt-2 max-h-96 overflow-auto whitespace-pre-wrap p-3"><%= JSON.pretty_generate(result) %></pre>
+  </details>
+</div>

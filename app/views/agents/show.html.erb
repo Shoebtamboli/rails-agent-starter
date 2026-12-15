@@ -1,0 +1,40 @@
+<% content_for :title, @agent.title %>
+<%# Subscribed before Run is pressed, so a fast result isn't missed. Only this user can subscribe. %>
+<%= turbo_stream_from Current.user, :agent_runs, @run_id %>
+<% unavailable = @agent.unavailable_reason %>
+
+<div class="min-h-0 flex-1 overflow-y-auto px-4 py-10">
+  <div class="mx-auto w-full max-w-3xl">
+    <%= link_to "← Agents", agents_path, class: "text-xs text-neutral-500 hover:text-neutral-900 dark:hover:text-white" %>
+    <div class="mt-2 flex items-center gap-3">
+      <h1 class="text-xl font-semibold"><%= @agent.title %></h1>
+      <%= render "agents/status", unavailable: %>
+    </div>
+    <p class="mt-1 text-sm text-neutral-500"><%= @agent.summary %></p>
+    <% if (model = @agent.model_id) %><p class="mt-1 font-mono text-xs text-neutral-400"><%= model %></p><% end %>
+
+    <% if unavailable %>
+      <div class="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+        <p><%= unavailable %></p>
+        <% if @agent.setup_hint %><p class="mt-1"><%= @agent.setup_hint %></p><% end %>
+      </div>
+    <% end %>
+
+    <%= form_with url: agent_run_path(@agent.slug), class: "mt-6 space-y-3" do |form| %>
+      <%= form.hidden_field :run_id, value: @run_id %>
+      <div class="flex items-end justify-between gap-3">
+        <%= form.label :input, @agent.input_label, class: "field-label" %>
+        <% if @agent.example_input %>
+          <%= link_to "Use an example", agent_path(@agent.slug, example: 1), class: "text-xs text-neutral-500 underline" %>
+        <% end %>
+      </div>
+      <%= form.text_area :input, value: @input, rows: 8, required: true, maxlength: Agents::RunsController::MAX_INPUT, class: "field font-mono text-xs" %>
+      <div class="flex items-center gap-3">
+        <%= form.submit "Run", class: "btn-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-40", disabled: unavailable.present? %>
+        <p class="text-xs text-neutral-500">Runs in the background. The input and result aren't saved.</p>
+      </div>
+    <% end %>
+
+    <div id="agent_run" class="mt-6"></div>
+  </div>
+</div>

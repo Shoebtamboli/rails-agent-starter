@@ -21,6 +21,7 @@ A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https:
 
 **Agents**
 - **Tools** are Ruby classes, and **skills** bundle instructions with tools.
+- **Agents** do one job with a fixed setup. The **Agents** page in the sidebar lists them and lets you try each one.
 - **Connectors** add any MCP server's tools, with OAuth sign-in when a server needs it. A built-in directory lists 166 servers: 141 that need no account, 24 services you sign in to, such as Notion, Linear, Jira, Stripe and Figma, and GitHub with a token.
 - **Google Drive**: users connect their own Google account, and chats can search and read their Drive files, read-only.
 - **Modes**: Auto runs tools right away, Manual asks before each one, and Plan proposes a plan first.
@@ -108,7 +109,7 @@ before answering. Never guess an order's status.
 
 ### Agents — `app/agents`
 
-An agent is a chat set up once as a class, to call from a job, a controller or the console. The example, `ClinicalNotesAgent`, is built for one model: it runs on MedGemma on your machine (`ollama pull medgemma2:e4b`), with no API key, and turns a clinical note into structured data — summary, diagnoses with their status, medications with what changed, allergies and follow-ups:
+An agent is a chat set up once as a class, to call from a job, a controller or the console, or to try from the **Agents** page in the sidebar. The example, `ClinicalNotesAgent`, is built for one model: it runs on MedGemma on your machine (`ollama pull medgemma2:e4b`), with no API key, and turns a clinical note into structured data — summary, diagnoses with their status, medications with what changed, allergies and follow-ups:
 
 ```ruby
 ClinicalNotesAgent.extract(note)
@@ -116,6 +117,14 @@ ClinicalNotesAgent.extract(note)
 ```
 
 It declares its `model` and a `context` pointing at the Ollama endpoint, and has no tools: with a JSON schema, Ollama limits the reply to the schema, so a local model can't call a tool anyway. Its instructions are in `app/prompts/clinical_notes_agent/instructions.txt.erb` and its schema is `ClinicalNoteSchema` in `app/schemas`. `extract` then cleans the reply in Ruby, turning placeholders like "N/A" or "NKDA" into empty values: a schema fixes the shape of a reply, not what goes in it. Its test uses `RubyLLM::TestHelper` to script the model's replies, so it runs without Ollama. Its output is extraction for a clinician to review, not medical advice; keep patient data on servers you're allowed to send it to.
+
+**The Agents page** (`/agents`) lists every class in `app/agents` with nothing to register, and gives each one a page to try it:
+
+- **Describe it** with class attributes on the agent: `summary`, `input_label`, `example_input` and `setup_hint`.
+- **Run** works in a background job (`AgentRunJob`) and streams the result to that page only, through a signed stream for that user. Lists of objects show as tables, and the raw JSON is one click away.
+- **Nothing is saved:** the input and result stay out of the database, which matters for data like clinical notes. Usage is still recorded against the user.
+- **Readiness:** an agent shows **Not set up**, with Run off, when its model isn't registered, its provider has no key, or its own server, such as Ollama, isn't answering.
+- **Custom runs:** override `result_for(input)` when a reply needs more than parsing; `ClinicalNotesAgent` uses it to clean placeholders.
 
 ### Starter prompts — `config/starter.yml`
 
