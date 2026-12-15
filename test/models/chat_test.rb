@@ -34,6 +34,13 @@ class ChatTest < ActiveSupport::TestCase
     assert_includes system_prompt, "plan mode"
   end
 
+  test "the user's instructions from Preferences go with every chat" do
+    @chat.user.update!(custom_instructions: "Answer in French.")
+
+    system_prompt = @chat.prepare.to_llm.messages.select { |message| message.role == :system }.map(&:content).join
+    assert_includes system_prompt, "Answer in French."
+  end
+
   test "apply_settings ignores unknown skills, connectors and modes" do
     @chat.apply_settings(mode: "yolo", skill_names: [ "concise", "missing" ], connector_ids: [ "999" ])
 

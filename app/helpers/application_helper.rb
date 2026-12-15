@@ -10,7 +10,7 @@ module ApplicationHelper
   end
 
   def settings_tabs
-    { "Account" => [ account_path, "accounts" ], "Usage" => [ usage_path, "usages" ], "Connectors" => [ connectors_path, "connectors" ],
+    { "Account" => [ account_path, "accounts" ], "Preferences" => [ preferences_path, "preferences" ], "Usage" => [ usage_path, "usages" ], "Connectors" => [ connectors_path, "connectors" ],
       "Skills" => [ skills_path, "skills" ], "Models" => [ models_path, "models" ] }.map do |label, (path, controller)|
       [ label, path, controller_path.split("/").first == controller ]
     end

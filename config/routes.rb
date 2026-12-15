@@ -20,6 +20,7 @@ Rails.application.routes.draw do
     resource :account, only: %i[show update destroy] do
       resource :other_sessions, only: :destroy, module: :accounts
     end
+    resource :preferences, only: %i[show update]
     resource :usage, only: :show
 
     resources :connectors, except: :show do
