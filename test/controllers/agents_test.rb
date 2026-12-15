@@ -44,10 +44,16 @@ class AgentsTest < ActionDispatch::IntegrationTest
   test "running queues the job and shows it working; empty input and bad run ids are refused" do
     run_id = SecureRandom.uuid
 
-    assert_enqueued_with(job: AgentRunJob, args: [ users(:one), "clinical_notes", "A note.", run_id ]) do
+    assert_enqueued_jobs(1, only: AgentRunJob) do
       post agent_run_path("clinical_notes"), params: { input: " A note. ", run_id: }, as: :turbo_stream
     end
     assert_match(/is working/, response.body)
+
+    _user, slug, encrypted, queued_run_id = ActiveJob::Arguments.deserialize(enqueued_jobs.last["arguments"])
+    assert_equal [ "clinical_notes", run_id ], [ slug, queued_run_id ]
+    assert_not_includes encrypted, "A note", "the queue only holds ciphertext"
+    assert_equal "A note.", ActiveRecord::Encryption.encryptor.decrypt(encrypted)
+    assert_not AgentRunJob.log_arguments?
 
     assert_no_enqueued_jobs { post agent_run_path("clinical_notes"), params: { input: " ", run_id: }, as: :turbo_stream }
     assert_match(/Paste some input/, response.body)
@@ -65,7 +71,7 @@ class AgentsTest < ActionDispatch::IntegrationTest
     stub_replies({ summary: "Review.", diagnoses: [ { name: "<b>Asthma</b>", status: "active" } ], medications: [], allergies: [], follow_ups: [] }.to_json)
 
     broadcasts = capture_turbo_stream_broadcasts([ users(:one), :agent_runs, run_id ]) do
-      AgentRunJob.perform_now(users(:one), "clinical_notes", "Asthma, well controlled.", run_id)
+      AgentRunJob.perform_now(users(:one), "clinical_notes", encrypt("Asthma, well controlled."), run_id)
     end
 
     html = broadcasts.sole.to_html
@@ -80,12 +86,16 @@ class AgentsTest < ActionDispatch::IntegrationTest
     stub_replies RubyLLM::ServerError.new("model crashed")
 
     html = capture_turbo_stream_broadcasts([ users(:one), :agent_runs, run_id ]) do
-      AgentRunJob.perform_now(users(:one), "clinical_notes", "A note.", run_id)
+      AgentRunJob.perform_now(users(:one), "clinical_notes", encrypt("A note."), run_id)
     end.sole.to_html
     assert_match(/couldn.t finish: model crashed/, html)
   end
 
   private
+
+  def encrypt(text)
+    ActiveRecord::Encryption.encryptor.encrypt(text)
+  end
 
   # Pins whether the Ollama endpoint answers, so the result doesn't depend on this machine.
   def with_ollama(up:)
