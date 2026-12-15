@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_172911) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_090100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -86,6 +86,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_172911) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_google_accounts_on_user_id", unique: true
+  end
+
+  create_table "memories", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "content", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_memories_on_user_id"
   end
 
   create_table "messages", force: :cascade do |t|
@@ -317,6 +325,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_172911) do
     t.string "default_model"
     t.string "default_mode"
     t.text "custom_instructions"
+    t.boolean "memory_enabled", default: false, null: false
+    t.boolean "admin", default: false, null: false
+    t.decimal "budget_override", precision: 10, scale: 2
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
@@ -326,6 +337,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_172911) do
   add_foreign_key "chats", "users"
   add_foreign_key "connectors", "users"
   add_foreign_key "google_accounts", "users"
+  add_foreign_key "memories", "users"
   add_foreign_key "messages", "chats"
   add_foreign_key "provider_keys", "users"
   add_foreign_key "scheduled_tasks", "chats", column: "last_chat_id", on_delete: :nullify

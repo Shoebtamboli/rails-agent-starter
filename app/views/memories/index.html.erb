@@ -1,0 +1,38 @@
+<% content_for :title, "Memory" %>
+
+<div class="max-w-xl space-y-6">
+  <div class="flex items-start gap-4">
+    <div class="min-w-0 flex-1">
+      <p class="text-sm font-medium">Remember things between chats</p>
+      <p class="text-xs text-neutral-500">While this is on, chats can save short facts you tell them, and everything below is sent to the model with each of your chats. You can also ask a chat to remember or forget something. Saving needs a model that supports tools.</p>
+    </div>
+    <%= button_to memories_switch_path, method: :patch, params: { enabled: !Current.user.memory_enabled? }, class: "switch mt-0.5",
+          role: "switch", aria: { checked: Current.user.memory_enabled? }, title: Current.user.memory_enabled? ? "Turn off" : "Turn on" do %>
+      <span class="sr-only">Memory enabled</span>
+    <% end %>
+  </div>
+
+  <%= render "shared/errors", record: @memory %>
+  <%= form_with model: @memory, class: "flex items-end gap-2" do |form| %>
+    <div class="flex-1">
+      <%= form.label :content, "Add a memory", class: "field-label" %>
+      <%= form.text_field :content, required: true, maxlength: 300, placeholder: "I prefer short answers with code first", class: "field" %>
+    </div>
+    <%= form.submit "Add", class: "btn-secondary cursor-pointer py-2" %>
+  <% end %>
+
+  <div class="<%= class_names("divide-y divide-neutral-200 rounded-xl border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700", "opacity-60" => !Current.user.memory_enabled?) %>">
+    <% @memories.each do |memory| %>
+      <div class="flex items-center gap-3 px-4 py-2.5">
+        <p class="min-w-0 flex-1 text-sm"><%= memory.content %></p>
+        <span class="shrink-0 text-xs text-neutral-500"><%= memory.created_at.strftime("%b %-d, %Y") %></span>
+        <%= button_to memory_path(memory), method: :delete, class: "reply-action", title: "Forget", aria: { label: "Forget: #{memory.content}" } do %>
+          <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h12M8 6V4.5h4V6M6.5 6l.5 9.5h6l.5-9.5" /></svg>
+        <% end %>
+      </div>
+    <% end %>
+    <% if @memories.empty? %>
+      <p class="px-4 py-8 text-center text-sm text-neutral-500">Nothing remembered yet.</p>
+    <% end %>
+  </div>
+</div>

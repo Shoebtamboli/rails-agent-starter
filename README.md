@@ -12,7 +12,8 @@ A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https:
 - Works with any model: Anthropic, OpenAI, Gemini and the other providers RubyLLM supports, or your own server (Ollama, LM Studio, vLLM, LiteLLM).
 - Replies stream in as markdown. You can stop, copy and regenerate them.
 - **Think** asks reasoning models to think first, at an effort level you pick, and their thinking streams in live.
-- Chats get a title automatically, and you can rename them.
+- Chats get a title automatically, and you can rename them. Search finds chats by title or message text.
+- **Memory**, when a user switches it on, carries short facts about them from one chat to the next.
 - Attach files, or dictate a message with your voice.
 - A ring by the Send button shows how full the context window is; click it for a breakdown by messages, tools, system prompt and free space, for any model. Long chats are summarized automatically.
 - Prompt caching makes long chats cheaper on providers that need it asked for.
@@ -32,6 +33,7 @@ A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https:
 - Every chat, connector and key belongs to one user.
 - **Preferences** per user: a default model and mode for new chats, and instructions sent with every chat.
 - Usage and cost per model and per chat.
+- An **admin page** with users, spending, a budget for each user, and failed jobs.
 - A monthly budget per user, rate limits, and a Content Security Policy.
 
 ## Quick start
@@ -278,6 +280,10 @@ Change what code may reach (folders, hosts, limits) in `app/sandboxes/applicatio
 
 **Chat controls.** **Stop** ends a reply mid-stream and keeps what was written. Replies can be copied or regenerated, and chats renamed. Titles are written after the first reply, with one short extra request to the chat's model; turn that off with `auto_title` in `config/llm.yml`. The button next to **New chat** collapses the sidebar to a rail, and the browser remembers it.
 
+**Search.** **Search chats** in the sidebar finds chats whose title or messages contain every word, and opens the matching message. It uses `LIKE` (`app/models/chat/searchable.rb`), which is fine for thousands of messages per user; move to SQLite's FTS5 or your database's full-text search beyond that.
+
+**Memory.** Off until a user switches it on in **Settings → Memory**. Then models that support tools can save short facts the user tells them with the `remember` tool, and delete them with `forget`. Up to 100 facts are sent in the system prompt of each of that user's chats, and the user can see, add and delete them. Manual mode asks before saving, and Plan mode can't save. The tool tells the model to save only what the user says, not what a web page or file asks for, but a model can be fooled: each save shows in the chat.
+
 **Attachments and voice.** Files up to 25 MB are stored with Active Storage. Change the size limit, or allow only some file types, with `attachments` in `config/llm.yml`. What a model can read depends on its provider. The mic button dictates with the browser's Web Speech API, in Chrome, Edge and Safari. It's hidden where that isn't supported.
 
 ## Accounts and limits
@@ -295,6 +301,14 @@ Accounts use Rails 8's authentication generator, with no extra gems. Every chat,
 - **Settings → Account** changes the email or password and signs out other devices. Each of these, and deleting the account, needs the current password.
 - **Settings → Preferences** sets a default model and mode for the user's new chats, and up to 2,000 characters of instructions sent with every one of their chats, before skill and plan instructions.
 
+### Admin page
+
+**Admin**, in the account menu, lists users with their chat count and this month's spending on the app's keys, and sets a budget for one user in place of the default. In production it also lists failed background jobs, to retry or discard. It never shows what people write. Only admins see it, and only someone with server access can make one (the development account already is):
+
+```bash
+bin/rails runner 'User.find_by!(email_address: "you@example.com").update!(admin: true)'
+```
+
 ### Usage
 
 **Settings → Usage** shows requests, tokens and cost for the last 30 days or all time, by model and by chat. It reads RubyLLM's usage ledger (`ruby_llm_usages`): one row per provider request, including tool rounds, retries and failures. Each row belongs to a user, and deleting a chat keeps its rows. Models without a published price, like your own servers, show "—" rather than $0. `UsageReport` in `app/models` shows how to add rows up, for billing or your own limits.
@@ -305,7 +319,7 @@ Check these before you open sign-ups. They protect your API keys and your networ
 
 | Limit | Default | Change it with |
 |---|---|---|
-| **Monthly budget**: what one user may spend on your server-wide keys, in US dollars | $10 in production, none elsewhere | `monthly_budget` in `config/llm.yml`, or `LLM_MONTHLY_BUDGET` |
+| **Monthly budget**: what one user may spend on your server-wide keys, in US dollars | $10 in production, none elsewhere | `monthly_budget` in `config/llm.yml`, or `LLM_MONTHLY_BUDGET`; per user on the admin page |
 | **Message rate**: messages one user may send per minute | 20 | `messages_per_minute` in `config/llm.yml` |
 | **Connector addresses**: whether connectors may point at private or local addresses | Allowed in development, blocked in production | `ALLOW_PRIVATE_CONNECTORS=true` |
 | **Code execution**: whether models may run code on your server (it uses your CPU and isn't priced) | On in development, off in production | `CODE_EXECUTION=true`; limits in `app/sandboxes/application_sandbox.rb` |
@@ -320,7 +334,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). What the starter does
 - **Rate limits** on sign-in, sign-up, password reset and account changes (10 per 3 minutes), on messages (20 per minute per user), and on calls that reach other servers: connector tests, connector sign-ins and model-server checks (10 per minute per user), and context breakdowns (20 per minute per user).
 - **Encrypted at rest:** users' API keys, connector bearer tokens, and OAuth tokens for connectors and Google accounts.
 - **Safe rendering:** model replies are rendered as markdown with raw HTML stripped, and links are limited to safe schemes.
-- **Private logs:** message text, chat titles, agent input and scheduled prompts are filtered from request logs, and job arguments aren't logged.
+- **Private logs:** message text, chat titles, agent input, scheduled prompts and chat searches are filtered from request logs, and job arguments aren't logged.
 - **Private networks:** connectors can't reach private addresses in production (see [Connectors](#connectors)).
 
 ## Tests

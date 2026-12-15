@@ -32,6 +32,10 @@ Rails.application.routes.draw do
     end
     resource :preferences, only: %i[show update]
     resource :usage, only: :show
+    resources :memories, only: %i[index create destroy]
+    namespace :memories do
+      resource :switch, only: :update
+    end
 
     resources :connectors, except: :show do
       resource :check, only: :create, module: :connectors
@@ -51,6 +55,13 @@ Rails.application.routes.draw do
     resources :provider_keys, only: %i[create destroy]
     resources :models, only: :index
     resource :endpoint_sync, only: :create
+  end
+
+  # Admins only (User#admin): see Admin::BaseController.
+  get "admin", to: redirect("/admin/users"), as: :admin
+  namespace :admin do
+    resources :users, only: %i[index update]
+    resources :failed_jobs, only: %i[index update destroy]
   end
 
   get "up" => "rails/health#show", as: :rails_health_check

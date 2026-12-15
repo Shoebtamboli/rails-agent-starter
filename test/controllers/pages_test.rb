@@ -6,7 +6,7 @@ class PagesTest < ActionDispatch::IntegrationTest
   test "every page renders" do
     chat = users(:one).chats.create!(model: "test-model", provider: "openai", assume_model_exists: true)
 
-    [ new_chat_path, chats_path, chat_path(chat), account_path, usage_path, connectors_path, new_connector_path, connectors_directory_path, skills_path, models_path ].each do |path|
+    [ new_chat_path, chats_path, chat_path(chat), account_path, usage_path, connectors_path, new_connector_path, connectors_directory_path, skills_path, models_path, memories_path ].each do |path|
       get path
       assert_response :success, path
     end
