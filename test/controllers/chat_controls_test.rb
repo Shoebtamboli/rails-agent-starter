@@ -25,7 +25,7 @@ class ChatControlsTest < ActionDispatch::IntegrationTest
       model: "test-model", status: "succeeded", input_tokens: 420)
 
     get chat_path(@chat)
-    assert_select "#chat_context [role=tooltip]", text: /Context: 420 of 1k tokens \(42%\)/
+    assert_select "#context_popover turbo-frame#context_breakdown[src=?][loading=lazy]", chat_context_path(@chat)
     assert_select "#chat_context button[aria-label^=?]", "Context: 420 of 1k tokens (42%)"
     assert_select "#context_divider + #message_#{reply.id + 1}"
     assert_select "#context_divider", text: /They asked one question/
@@ -33,10 +33,27 @@ class ChatControlsTest < ActionDispatch::IntegrationTest
 
   test "the context ring shows before the first reply too" do
     get chat_path(@chat)
-    assert_select "#chat_context [role=tooltip]", text: /Context: 0 of 1k tokens \(0%\)/
+    assert_select "#chat_context button[aria-label^=?]", "Context: 0 of 1k tokens (0%)"
 
     get new_chat_path
-    assert_select "#chat_context [role=tooltip]", text: /Context: empty/
+    assert_select "#context_popover", text: /Context: empty/
+    assert_select "#context_popover turbo-frame", count: 0
+  end
+
+  test "the context popover breaks down what the window holds, for the chat's owner only" do
+    @chat.messages.create!(role: "assistant", content: "First answer")
+    RubyLLM::ActiveRecord::Usage.create!(owner: users(:one), chat: @chat, operation: "chat", provider: "openai",
+      model: "test-model", status: "succeeded", input_tokens: 300)
+
+    get chat_context_path(@chat)
+    assert_response :success
+    assert_select "turbo-frame#context_breakdown", text: /30% used/
+    assert_select "td", text: /Messages/
+    assert_select "td", text: /Free space/
+
+    sign_in_as users(:two)
+    get chat_context_path(@chat)
+    assert_response :not_found
   end
 
   test "approving a plan switches to auto and carries it out, once" do

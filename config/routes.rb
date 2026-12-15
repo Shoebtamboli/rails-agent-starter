@@ -12,6 +12,7 @@ Rails.application.routes.draw do
       resource :cancellation, only: :create
       resource :regeneration, only: :create
       resource :plan_approval, only: :create
+      resource :context, only: :show
     end
   end
 
