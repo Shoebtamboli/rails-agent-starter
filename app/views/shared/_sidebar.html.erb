@@ -4,12 +4,12 @@
   <div class="flex items-center gap-1.5 p-3 sidebar-collapsed:flex-col sidebar-collapsed:px-2">
     <%= link_to new_chat_path, title: "New chat",
         class: "flex flex-1 items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 sidebar-collapsed:order-last sidebar-collapsed:flex-none sidebar-collapsed:p-2 dark:border-neutral-600 dark:hover:bg-neutral-800" do %>
-      <svg class="size-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 4.5v11M4.5 10h11" /></svg>
+      <svg class="size-5 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 4.5v11M4.5 10h11" /></svg>
       <span class="sidebar-collapsed:sr-only">New chat</span>
     <% end %>
     <button type="button" data-sidebar-target="toggle" data-action="sidebar#toggle" aria-label="Collapse sidebar" aria-expanded="true"
-            class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-neutral-500 hover:bg-neutral-200/70 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white">
-      <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="3.5" width="14" height="13" rx="2" /><path d="M8 3.5v13" /></svg>
+            class="grid shrink-0 cursor-pointer place-items-center rounded-lg border border-transparent p-2 text-neutral-500 hover:bg-neutral-200/70 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white">
+      <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="3.5" width="14" height="13" rx="2" /><path d="M8 3.5v13" /></svg>
     </button>
   </div>
 
