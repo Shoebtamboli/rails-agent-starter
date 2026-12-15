@@ -17,7 +17,10 @@
     <% elsif GoogleAccount.configured? %>
       <p class="text-xs text-neutral-500">Connect your Google account so chats can search and read your Drive files. Read-only.</p>
     <% else %>
-      <p class="text-xs text-neutral-500">Not set up on this server. Whoever runs the app adds a Google OAuth client; see the README's Google Drive section.</p>
+      <p class="text-xs text-neutral-500">
+        <%= GoogleAccount.placeholder? ? "The Google client id or secret in this server's credentials is still a placeholder." : "Not set up on this server yet: it needs a Google OAuth client, made once by whoever runs the app." %>
+      </p>
+      <%= render "connectors/google_setup" %>
     <% end %>
   </div>
   <% if Current.user.google_account %>

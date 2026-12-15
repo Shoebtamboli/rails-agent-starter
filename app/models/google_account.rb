@@ -1,7 +1,7 @@
 # A user's connected Google account, for the Google Drive tools (app/tools/google_drive_*.rb).
 #
 # Whoever runs the app creates one OAuth client in Google Cloud (see the README) and puts its id and
-# secret in credentials (google: client_id, client_secret) or GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET.
+# secret in credentials (google: client_id, client_secret) or GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET, which win.
 # Each user then connects their own account; their tokens are stored encrypted.
 class GoogleAccount < ApplicationRecord
   # drive.readonly is a restricted scope: fine for up to 100 test users while the Google app is in
@@ -20,16 +20,24 @@ class GoogleAccount < ApplicationRecord
 
   belongs_to :user
 
+  # ENV wins over credentials, so a deploy (or a test) can override what's in the credentials file.
   def self.client_id
-    Rails.application.credentials.dig(:google, :client_id) || ENV["GOOGLE_CLIENT_ID"]
+    ENV.fetch("GOOGLE_CLIENT_ID") { Rails.application.credentials.dig(:google, :client_id) }
   end
 
   def self.client_secret
-    Rails.application.credentials.dig(:google, :client_secret) || ENV["GOOGLE_CLIENT_SECRET"]
+    ENV.fetch("GOOGLE_CLIENT_SECRET") { Rails.application.credentials.dig(:google, :client_secret) }
   end
 
+  # A real client id looks like 1234567890-abc123.apps.googleusercontent.com; placeholders such as
+  # "PASTE-CLIENT-ID" leave Google switched off instead of failing at Google's sign-in page.
   def self.configured?
-    client_id.present? && client_secret.present?
+    client_id.to_s.match?(/\A\d+-\w+\.apps\.googleusercontent\.com\z/) && client_secret.present? && !client_secret.match?(/paste|your|change|example/i)
+  end
+
+  # Credentials were added, but they're placeholders: the Connectors page says so.
+  def self.placeholder?
+    !configured? && (client_id.present? || client_secret.present?)
   end
 
   # access_type=offline and prompt=consent so Google returns a refresh token every time.

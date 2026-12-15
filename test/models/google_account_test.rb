@@ -46,11 +46,23 @@ class GoogleAccountTest < ActiveSupport::TestCase
     assert_nil users(:one).reload.google_account
   end
 
+  test "placeholder credentials leave Google switched off" do
+    assert GoogleAccount.configured?
+
+    ENV["GOOGLE_CLIENT_ID"] = "PASTE-CLIENT-ID.apps.googleusercontent.com"
+    assert_not GoogleAccount.configured?
+    assert GoogleAccount.placeholder?
+
+    ENV["GOOGLE_CLIENT_ID"] = "1234567890-test.apps.googleusercontent.com"
+    ENV["GOOGLE_CLIENT_SECRET"] = "PASTE-CLIENT-SECRET"
+    assert_not GoogleAccount.configured?
+  end
+
   test "the consent URL asks for read-only Drive access and a refresh token" do
     url = GoogleAccount.authorization_url(redirect_uri: "http://localhost/cb", state: "abc")
     query = Rack::Utils.parse_query(URI(url).query)
 
-    assert_equal [ "client-id.apps.googleusercontent.com", "abc", "offline", "consent" ], query.values_at("client_id", "state", "access_type", "prompt")
+    assert_equal [ "1234567890-test.apps.googleusercontent.com", "abc", "offline", "consent" ], query.values_at("client_id", "state", "access_type", "prompt")
     assert_includes query["scope"], "https://www.googleapis.com/auth/drive.readonly"
   end
 end
