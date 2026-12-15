@@ -15,5 +15,19 @@ module RailsAgentStarter
     config.x.allow_signups = ENV.fetch("ALLOW_SIGNUPS") { Rails.env.production? ? "false" : "true" } == "true"
     config.x.detect_local_models = !Rails.env.test?
     config.x.allow_private_connectors = ENV.fetch("ALLOW_PRIVATE_CONNECTORS") { Rails.env.production? ? "false" : "true" } == "true"
+
+    # Development has no Solid Queue, so `rails server` checks for due scheduled tasks itself.
+    server do
+      if Rails.env.development?
+        Thread.new do
+          loop do
+            sleep 60 - Time.now.sec
+            Rails.application.reloader.wrap { ScheduledTask.run_due }
+          rescue StandardError => error
+            Rails.logger.error("Scheduled tasks: #{error.message}")
+          end
+        end
+      end
+    end
   end
 end

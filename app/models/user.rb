@@ -5,6 +5,7 @@ class User < ApplicationRecord
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
   has_many :sessions, dependent: :destroy
+  has_many :scheduled_tasks, dependent: :destroy
   has_many :chats, dependent: :destroy
   has_many :connectors, dependent: :destroy
   has_many :provider_keys, dependent: :destroy

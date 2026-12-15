@@ -22,6 +22,7 @@ A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https:
 **Agents**
 - **Tools** are Ruby classes, and **skills** bundle instructions with tools.
 - **Agents** do one job with a fixed setup. The **Agents** page in the sidebar lists them and lets you try each one.
+- **Scheduled tasks** run a prompt every hour, day, weekday or week, each time as a new chat.
 - **Connectors** add any MCP server's tools, with OAuth sign-in when a server needs it. A built-in directory lists 166 servers: 141 that need no account, 24 services you sign in to, such as Notion, Linear, Jira, Stripe and Figma, and GitHub with a token.
 - **Google Drive**: users connect their own Google account, and chats can search and read their Drive files, read-only.
 - **Modes**: Auto runs tools right away, Manual asks before each one, and Plan proposes a plan first.
@@ -263,6 +264,8 @@ Change what code may reach (folders, hosts, limits) in `app/sandboxes/applicatio
 
 ## More features
 
+**Scheduled tasks.** The **Scheduled** page in the sidebar runs a prompt every hour, day, weekday or week, in the user's time zone. Each run is a new chat with the task's model, mode, skills and connectors, so budgets and usage work as usual. Scheduled runs have nobody watching: Auto uses the chosen tools without asking, and Manual stops at the first one until the user approves it in the chat. A run missed while the app was down happens once when it's back. A user can have 20 tasks (`ScheduledTask::MAX_PER_USER`). In production Solid Queue checks for due tasks every minute (`config/recurring.yml`), so its scheduler has to be running: `bin/jobs`, or `SOLID_QUEUE_IN_PUMA`. In development `rails server` checks itself (`config/application.rb`).
+
 **Web search.** The composer's **Search** button appears when the selected model's provider offers hosted search: Anthropic, OpenAI, Gemini, xAI and OpenRouter. Sources show as links under the reply. The search runs at the provider, which bills it separately, and Manual mode doesn't pause it. Support is decided per provider in `app/models/web_search.rb`.
 
 **Thinking.** The composer's **Think** button appears for models where RubyLLM can switch thinking on (Claude, GPT-5, Gemini and others whose registry entry lists an effort, budget or toggle). With Think on, a picker offers **Auto effort**, **Low**, **Medium** or **High**; a level the model doesn't list falls back to its default, so a request never fails over it. The model's thinking streams into an open **Thinking** box above the reply, which closes when the answer starts. Local models that always think, such as Qwen on Ollama, show their thinking too, but have no switch.
@@ -317,7 +320,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). What the starter does
 - **Rate limits** on sign-in, sign-up, password reset and account changes (10 per 3 minutes), on messages (20 per minute per user), and on calls that reach other servers: connector tests, connector sign-ins and model-server checks (10 per minute per user), and context breakdowns (20 per minute per user).
 - **Encrypted at rest:** users' API keys, connector bearer tokens, and OAuth tokens for connectors and Google accounts.
 - **Safe rendering:** model replies are rendered as markdown with raw HTML stripped, and links are limited to safe schemes.
-- **Private logs:** message text, chat titles and agent input are filtered from request logs, and job arguments aren't logged.
+- **Private logs:** message text, chat titles, agent input and scheduled prompts are filtered from request logs, and job arguments aren't logged.
 - **Private networks:** connectors can't reach private addresses in production (see [Connectors](#connectors)).
 
 ## Tests

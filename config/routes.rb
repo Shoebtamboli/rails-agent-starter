@@ -21,6 +21,10 @@ Rails.application.routes.draw do
     resource :run, only: :create, module: :agents
   end
 
+  resources :scheduled_tasks, except: :show do
+    resource :run, only: :create, module: :scheduled_tasks
+  end
+
   get "settings", to: redirect("/settings/account"), as: :settings
   scope "settings" do
     resource :account, only: %i[show update destroy] do
