@@ -15,7 +15,7 @@ shared:
   #   connectors: connector names
   #   mode:       auto, manual or plan
   #   attach:     true opens the file picker
-  #   run_code:   true switches on Code (see code_execution in config/llm.yml)
+  #   run_code:   true hides it where models can't run code (code_execution in config/llm.yml)
   prompts:
     - title: Plan a three-day trip
       feature: Plan mode

@@ -8,8 +8,7 @@
             data-composer-skills-param="<%= suggestion.skills.to_json %>"
             data-composer-connectors-param="<%= suggestion.connector_ids.map(&:to_s).to_json %>"
             data-composer-mode-param="<%= suggestion.mode %>"
-            data-composer-attach-param="<%= suggestion.attach %>"
-            data-composer-run-code-param="<%= suggestion.run_code %>">
+            data-composer-attach-param="<%= suggestion.attach %>">
       <span class="block text-sm font-medium"><%= suggestion.title %></span>
       <% if suggestion.feature.present? %><span class="mt-0.5 block text-xs text-neutral-500"><%= suggestion.feature %></span><% end %>
     </button>
