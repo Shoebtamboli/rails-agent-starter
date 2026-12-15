@@ -48,6 +48,19 @@ class ConnectorTest < ActiveSupport::TestCase
     assert_not connector.reload.needs_sign_in?
   end
 
+  test "directory servers marked sign_in start out needing sign-in, unless a token is set" do
+    assert users(:one).connectors.create!(name: "Linear", url: "https://mcp.linear.app/mcp").needs_sign_in?
+    assert_not users(:two).connectors.create!(name: "Linear", url: "https://mcp.linear.app/mcp", auth_token: "lin_api_x").needs_sign_in?
+    assert_not users(:one).connectors.create!(name: "Docs", url: "https://learn.microsoft.com/api/mcp").needs_sign_in?
+  end
+
+  test "every directory entry is a complete https server" do
+    Rails.configuration.x.connector_directory[:servers].each do |server|
+      assert server.values_at(:name, :url, :category, :description).all?(&:present?), server[:name]
+      assert server[:url].start_with?("https://"), server[:name]
+    end
+  end
+
   test "removing the last connector for a server deletes the user's sign-in for it" do
     url = "https://mcp.example.com/mcp"
     connector = users(:one).connectors.create!(name: "Linear", url:)

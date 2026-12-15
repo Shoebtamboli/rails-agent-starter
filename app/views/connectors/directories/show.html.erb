@@ -2,7 +2,7 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <div class="flex items-start justify-between gap-4">
-  <p class="text-sm text-neutral-500">Free MCP servers that need no account. Adding one doesn't switch it on in any chat.</p>
+  <p class="text-sm text-neutral-500">MCP servers ready to add. Ones marked <span class="font-medium text-neutral-700 dark:text-neutral-300">Sign in</span> use your account with that service; the rest need none. Adding one doesn't switch it on in any chat.</p>
   <%= link_to "Back to connectors", connectors_path, class: "btn-secondary shrink-0" %>
 </div>
 
@@ -12,7 +12,12 @@
     <% servers.each do |server| %>
       <li class="flex items-center gap-3 px-4 py-3">
         <div class="min-w-0 flex-1">
-          <p class="text-sm font-medium"><%= server[:name] %></p>
+          <p class="text-sm font-medium">
+            <%= server[:name] %>
+            <% if server[:sign_in] %>
+              <span class="ml-1 rounded-full bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-neutral-700 dark:text-neutral-300">Sign in</span>
+            <% end %>
+          </p>
           <p class="text-xs text-neutral-500"><%= server[:description] %></p>
         </div>
         <% if @added_urls.include?(server[:url]) %>
