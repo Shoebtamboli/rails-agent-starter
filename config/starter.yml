@@ -22,6 +22,11 @@ shared:
       prompt: Plan a three-day trip to Lisbon for someone who likes food and history.
       mode: plan
 
+    - title: What time is it in Tokyo?
+      feature: Skill
+      prompt: What's the date and time in Tokyo right now, and how many days until New Year's there?
+      skills: [dates]
+
     - title: Ask the Microsoft docs
       feature: Connector
       prompt: Using Microsoft Learn, explain the difference between the hot, cool and archive tiers in Azure Blob Storage.
