@@ -1,5 +1,5 @@
 # An example tool. Models don't know today's date, so this one tells them; the "dates" skill
-# (app/skills/dates) and ActionItemsAgent (app/agents) use it.
+# (app/skills/dates) uses it.
 #
 # A tool is a RubyLLM tool: a description the model reads, parameters, and #execute. Treat
 # arguments as untrusted input, and return { error: ... } for mistakes the model can fix.

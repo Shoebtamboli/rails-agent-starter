@@ -30,8 +30,24 @@ class ClinicalNotesAgentTest < ActiveSupport::TestCase
     }
     stub_replies extraction.to_json
 
-    reply = ClinicalNotesAgent.new.ask("Known type 2 diabetes. Query peripheral neuropathy. Start empagliflozin 10 mg once daily.")
+    result = ClinicalNotesAgent.extract("Known type 2 diabetes. Query peripheral neuropathy. Start empagliflozin 10 mg once daily.")
 
-    assert_equal extraction.deep_stringify_keys, reply.parsed
+    assert_equal extraction.deep_stringify_keys, result
+  end
+
+  test "placeholders a small model writes become empty values" do
+    reply = {
+      summary: "Diabetes review.", diagnoses: [],
+      medications: [ { name: "Glibenclamide", dose: "not specified", change: "stopped" } ],
+      allergies: [ "NKDA", "Penicillin (rash)", "none known" ],
+      follow_ups: [ { action: "Referral to podiatry", due: "None" }, { action: "Repeat HbA1c", due: "3 months" } ]
+    }
+    stub_replies reply.to_json
+
+    result = ClinicalNotesAgent.extract("...")
+
+    assert_equal "", result["medications"].sole["dose"]
+    assert_equal [ "Penicillin (rash)" ], result["allergies"]
+    assert_equal [ "", "3 months" ], result["follow_ups"].pluck("due")
   end
 end
