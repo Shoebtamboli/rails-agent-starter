@@ -19,6 +19,15 @@ module ChatsHelper
     grouped_options_for_select(groups.transform_values { |options| options.sort_by(&:first) }.sort.to_h, selected)
   end
 
+  # The part of +text+ around the first of +words+, with each word marked. Everything is escaped.
+  def search_excerpt(text, words)
+    pattern = Regexp.union(words.map { |word| /#{Regexp.escape(word)}/i })
+    start = [ text.index(pattern).to_i - 60, 0 ].max
+    excerpt = "#{"…" if start.positive?}#{text[start, 200].squish}#{"…" if text.size > start + 200}"
+
+    safe_join(excerpt.split(/(#{pattern})/).map { |part| part.match?(/\A#{pattern}\z/) ? tag.mark(part, class: "rounded bg-amber-200 px-0.5 text-inherit dark:bg-amber-700") : part })
+  end
+
   def skill_options
     Skill.all.map { |skill| [ skill.slug, skill.name, skill.description ] }
   end

@@ -7,17 +7,25 @@
       <%= link_to "New chat", new_chat_path, class: "btn-primary" %>
     </div>
 
+    <%= form_with url: chats_path, method: :get, class: "mb-4 flex gap-2", role: "search" do |form| %>
+      <%= form.search_field :q, value: @query, placeholder: "Search titles and messages", aria: { label: "Search chats" }, autofocus: true, class: "field mt-0" %>
+      <%= form.submit "Search", name: nil, class: "btn-secondary cursor-pointer" %>
+    <% end %>
+
     <div class="divide-y divide-neutral-200 rounded-xl border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
       <% @chats.each do |chat| %>
-        <%= link_to chat_path(chat), class: "block px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-900" do %>
+        <%= link_to chat_path(chat, anchor: (dom_id(@matches[chat.id]) if @matches[chat.id])), class: "block px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-900" do %>
           <span class="block truncate text-sm font-medium"><%= chat.display_title %></span>
           <span class="mt-0.5 block truncate text-xs text-neutral-500">
             <%= chat.model_id %> · <%= chat.mode %> · <%= pluralize(@message_counts.fetch(chat.id, 0), "message") %> · <%= chat.created_at.strftime("%b %-d, %Y") %>
           </span>
+          <% if (match = @matches[chat.id]) %>
+            <span class="mt-1 block text-xs text-neutral-600 dark:text-neutral-300"><%= search_excerpt(match.content, Chat.search_words(@query)) %></span>
+          <% end %>
         <% end %>
       <% end %>
       <% if @chats.empty? %>
-        <p class="px-4 py-8 text-center text-sm text-neutral-500">No chats yet.</p>
+        <p class="px-4 py-8 text-center text-sm text-neutral-500"><%= @query.present? ? "No chats match “#{@query}”." : "No chats yet." %></p>
       <% end %>
     </div>
   </div>

@@ -1,0 +1,24 @@
+<% content_for :title, "Admin: failed jobs" %>
+
+<% if @failures.nil? %>
+  <p class="rounded-xl border border-dashed border-neutral-300 px-4 py-8 text-center text-sm text-neutral-500 dark:border-neutral-600">
+    Failed jobs are kept by Solid Queue, which runs jobs in production. Here they run inside the web server, so failures are only in the log.
+  </p>
+<% else %>
+  <p class="mb-4 text-sm text-neutral-500">
+    Background jobs that stopped with an error<%= ": the newest #{@failures.size} of #{number_with_delimiter(@count)}" if @count > @failures.size %>. Chats show most errors, such as an unavailable model, to their user instead.
+  </p>
+  <div class="divide-y divide-neutral-200 rounded-xl border border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
+    <% @failures.each do |failure| %>
+      <div class="flex items-start gap-3 px-4 py-3">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium"><%= failure.job.class_name %> <span class="font-normal text-neutral-500">· <%= time_ago_in_words(failure.created_at) %> ago</span></p>
+          <p class="mt-0.5 font-mono text-xs break-words text-neutral-600 dark:text-neutral-300"><%= failure.exception_class %>: <%= failure.message.to_s.truncate(300) %></p>
+        </div>
+        <%= button_to "Retry", admin_failed_job_path(failure), method: :patch, class: "btn-secondary cursor-pointer" %>
+        <%= button_to "Discard", admin_failed_job_path(failure), method: :delete, class: "btn-secondary cursor-pointer", form: { data: { turbo_confirm: "Discard this job? It won't run again." } } %>
+      </div>
+    <% end %>
+    <% if @failures.empty? %><p class="px-4 py-8 text-center text-sm text-neutral-500">No failed jobs.</p><% end %>
+  </div>
+<% end %>

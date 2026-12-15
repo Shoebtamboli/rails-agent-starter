@@ -6,7 +6,9 @@ class ChatsController < ApplicationController
     with: -> { redirect_back_or_to root_path, alert: "You're sending messages too quickly. Wait a minute and try again." }
 
   def index
-    @chats = Current.user.chats.order(created_at: :desc).with_opener_content
+    @query = params[:q].to_s.strip
+    @chats = Current.user.chats.search(@query).order(created_at: :desc).with_opener_content
+    @matches = Chat.search_matches(@chats, @query)
     @message_counts = Message.where(chat: Current.user.chats).group(:chat_id).count
   end
 

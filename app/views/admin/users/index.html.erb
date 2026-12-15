@@ -1,0 +1,62 @@
+<% content_for :title, "Admin: users" %>
+<% default_budget = Rails.configuration.x.llm[:monthly_budget] %>
+
+<div class="space-y-6">
+  <section>
+    <h2 class="mb-2 text-sm font-medium">Everyone's usage this month</h2>
+    <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <% usage_stat_cards(@totals).each do |label, value| %>
+        <div class="rounded-xl border border-neutral-200 px-4 py-3 dark:border-neutral-700">
+          <dt class="text-xs text-neutral-500"><%= label %></dt>
+          <dd class="mt-1 text-xl font-semibold tabular-nums"><%= value %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
+
+  <section>
+    <%= form_with url: admin_users_path, method: :get, class: "mb-3 flex gap-2", role: "search" do |form| %>
+      <%= form.search_field :email, value: @query, placeholder: "Find by email", aria: { label: "Find users by email" }, class: "field mt-0 max-w-xs" %>
+      <%= form.submit "Find", name: nil, class: "btn-secondary cursor-pointer" %>
+    <% end %>
+
+    <div class="overflow-x-auto rounded-xl border border-neutral-200 dark:border-neutral-700">
+      <table class="w-full text-sm">
+        <thead class="bg-neutral-50 text-left text-xs text-neutral-500 dark:bg-neutral-900">
+          <tr>
+            <th class="px-4 py-2 font-medium">User</th>
+            <th class="px-4 py-2 text-right font-medium">Chats</th>
+            <th class="px-4 py-2 font-medium">Last chat</th>
+            <th class="px-4 py-2 text-right font-medium">Spent this month</th>
+            <th class="px-4 py-2 font-medium">Monthly budget (USD)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-neutral-200 dark:divide-neutral-700">
+          <% @users.each do |user| %>
+            <tr>
+              <td class="max-w-64 px-4 py-2.5">
+                <span class="block truncate"><%= user.email_address %></span>
+                <span class="text-xs text-neutral-500"><%= "Admin · " if user.admin? %>joined <%= user.created_at.strftime("%b %-d, %Y") %></span>
+              </td>
+              <td class="px-4 py-2.5 text-right tabular-nums"><%= number_with_delimiter(@chat_counts.fetch(user.id, 0)) %></td>
+              <td class="px-4 py-2.5 whitespace-nowrap"><%= @last_chats[user.id]&.strftime("%b %-d, %Y") || "—" %></td>
+              <td class="px-4 py-2.5 text-right tabular-nums"><%= usage_cost(@spending.fetch(user.id, 0)) %></td>
+              <td class="px-4 py-2.5">
+                <%= form_with model: user, url: admin_user_path(user), class: "flex items-center gap-2" do |form| %>
+                  <%= form.number_field :budget_override, id: dom_id(user, :budget), min: 0, step: "0.01", placeholder: default_budget ? "#{default_budget} (default)" : "No limit",
+                        aria: { label: "Monthly budget for #{user.email_address}" }, class: "field mt-0 w-32 py-1" %>
+                  <%= form.submit "Save", class: "btn-secondary cursor-pointer py-1" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <% if @users.empty? %><p class="px-4 py-8 text-center text-sm text-neutral-500">No users match “<%= @query %>”.</p><% end %>
+    </div>
+    <p class="mt-2 text-xs text-neutral-500">
+      <% if @matching_count > @users.size %>Showing the newest <%= @users.size %> of <%= number_with_delimiter(@matching_count) %>. <% end %>
+      Spending and budgets count only the app's own API keys, not users' keys or your own model servers. A blank budget uses the default; 0 blocks the app's keys.
+    </p>
+  </section>
+</div>

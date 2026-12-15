@@ -7,6 +7,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :scheduled_tasks, dependent: :destroy
   has_many :chats, dependent: :destroy
+  has_many :memories, dependent: :destroy
   has_many :connectors, dependent: :destroy
   has_many :provider_keys, dependent: :destroy
   has_one :google_account, dependent: :destroy
@@ -19,6 +20,9 @@ class User < ApplicationRecord
   normalizes :default_model, :default_mode, :custom_instructions, with: ->(value) { value.strip.presence }
   validates :default_mode, inclusion: { in: Chat::MODES.keys }, allow_nil: true
   validates :custom_instructions, length: { maximum: 2_000 }
+
+  # Set by an admin; blank uses the app's monthly_budget.
+  validates :budget_override, numericality: { greater_than_or_equal_to: 0, less_than: 1_000_000 }, allow_nil: true
 
   # There's no name field, so the greeting uses the email's local part: "jane.doe@..." is "Jane.doe".
   def first_name
