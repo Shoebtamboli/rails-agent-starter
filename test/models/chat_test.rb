@@ -237,9 +237,8 @@ class ChatTest < ActiveSupport::TestCase
     assert_not_includes html, "<script>"
   end
 
-  test "Code adds run_code: as it is in auto, behind approval in manual, never in plan" do
+  test "every chat gets run_code where code can run: as it is in auto, behind approval in manual, never in plan" do
     with_code_execution_available do
-      @chat.apply_settings(run_code: "1")
       assert_not registered_tools.fetch(:run_code).requires_approval?
 
       @chat.update!(mode: "manual")
@@ -247,15 +246,11 @@ class ChatTest < ActiveSupport::TestCase
 
       @chat.update!(mode: "plan")
       assert_not registered_tools.key?(:run_code)
-
-      @chat.update!(mode: "auto", run_code: false)
-      assert_not registered_tools.key?(:run_code)
     end
   end
 
-  test "Code adds nothing where the host can't start a sandbox" do
+  test "no run_code where the host can't start a sandbox" do
     with_code_execution_available(false) do
-      @chat.update!(run_code: true)
       assert_not registered_tools.key?(:run_code)
     end
   end

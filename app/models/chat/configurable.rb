@@ -32,12 +32,11 @@ module Chat::Configurable
     LlmEndpoint.find(model&.metadata&.dig("endpoint"))
   end
 
-  def apply_settings(model: nil, mode: nil, skill_names: nil, connector_ids: nil, web_search: nil, run_code: nil, think: nil, think_effort: nil)
+  def apply_settings(model: nil, mode: nil, skill_names: nil, connector_ids: nil, web_search: nil, think: nil, think_effort: nil)
     self.mode = mode if MODES.key?(mode)
     self.web_search = web_search unless web_search.nil?
     self.think = think unless think.nil?
     self.think_effort = (think_effort if THINK_EFFORTS.include?(think_effort)) unless think_effort.nil?
-    self.run_code = run_code unless run_code.nil?
     self.skill_names = Array(skill_names).compact_blank & Skill.all.map(&:slug) unless skill_names.nil?
     self.connector_ids = user.connectors.where(id: Array(connector_ids).compact_blank).ids unless connector_ids.nil?
 
@@ -92,11 +91,11 @@ module Chat::Configurable
     end
   end
 
-  # Names of the chat's skills, connectors and Code, whose tools the model can't use.
+  # Names of the chat's skills and connectors, whose tools the model can't use.
   def tools_switched_off
     return [] if supports_tools?
 
-    skills.select { |skill| skill.tools.any? }.map(&:name) + connectors.pluck(:name) + (run_code? ? [ "Code" ] : [])
+    skills.select { |skill| skill.tools.any? }.map(&:name) + connectors.pluck(:name)
   end
 
   def model_key
@@ -179,10 +178,10 @@ module Chat::Configurable
     connectors.map(&:mcp)
   end
 
-  # Adds RubyLLM's run_code tool when this chat has Code on, and returns it. Not in plan mode:
+  # Adds RubyLLM's run_code tool wherever the host can run code, and returns it. Not in plan mode:
   # running code isn't read-only.
   def add_run_code
-    return unless run_code? && Chat.code_execution_available?
+    return unless Chat.code_execution_available?
 
     settings = Rails.configuration.x.llm[:code_execution]
     options = { sandbox: ApplicationSandbox, languages: Array(settings[:languages]).map(&:to_sym), python: Array(settings[:python]).presence }

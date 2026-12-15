@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "files", "chips", "chip", "model", "webSearch", "thinking", "menu", "badge", "option", "code", "mode", "send"]
+  static targets = ["input", "files", "chips", "chip", "model", "webSearch", "thinking", "menu", "badge", "option", "mode", "send"]
 
   connect() {
     this.resize()
@@ -58,11 +58,10 @@ export default class extends Controller {
     badge.hidden = checked === 0
   }
 
-  suggest({ params: { prompt, skills = [], connectors = [], mode = "auto", attach = false, runCode = false } }) {
+  suggest({ params: { prompt, skills = [], connectors = [], mode = "auto", attach = false } }) {
     this.inputTarget.value = prompt
     this.check("skill_names[]", skills)
     this.check("connector_ids[]", connectors)
-    if (this.hasCodeTarget) this.codeTarget.checked = runCode
     this.modeTargets.forEach((radio) => { radio.checked = radio.value === mode })
 
     this.menuTargets.forEach((menu) => this.updateCount(menu))

@@ -14,7 +14,7 @@ A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https:
 - Chats get a title automatically, and you can rename them.
 - Attach files, or dictate a message with your voice.
 - A ring by the Send button shows how full the context window is. Long chats are summarized automatically.
-- Web search and code execution, switched on per chat.
+- Web search, switched on per chat, and code execution, used by the model when a task needs it.
 - Light and dark themes, and it works on mobile.
 
 **Agents**
@@ -184,7 +184,7 @@ Local `stdio` servers aren't offered in the UI on purpose, because they run comm
 
 ## Code execution
 
-The composer's **Code** button gives the model RubyLLM's [`run_code`](https://rubyllm.com/code-execution/) tool. Each run happens in a fresh folder inside a sandbox from the [mxc](https://crmne.github.io/mxc/) gem. A run:
+Wherever code execution is on, every chat gives the model RubyLLM's [`run_code`](https://rubyllm.com/code-execution/) tool, and the model runs code when a task needs it. Manual mode asks before each run, and Plan mode has no `run_code`. Each run happens in a fresh folder inside a sandbox from the [mxc](https://crmne.github.io/mxc/) gem. A run:
 
 - can read system programs and the chat's attachments, and write only to its own folder;
 - has no network access;
@@ -192,7 +192,7 @@ The composer's **Code** button gives the model RubyLLM's [`run_code`](https://ru
 
 Files a run writes (a chart, a CSV) come back in the chat: images inline, anything else as a download. Settings → Usage counts runs and sandbox seconds.
 
-Code execution is on in development and off in production unless you set `CODE_EXECUTION=true`. `code_execution` in `config/llm.yml` sets the languages and Python packages. A host that can't start a sandbox hides the button and logs why.
+Code execution is on in development and off in production unless you set `CODE_EXECUTION=true`. `code_execution` in `config/llm.yml` sets the languages and Python packages. A host that can't start a sandbox leaves the tool out and logs why.
 
 | Host | What you need |
 |---|---|

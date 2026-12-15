@@ -1,7 +1,7 @@
 require "test_helper"
 
 class StarterPromptTest < ActiveSupport::TestCase
-  test "code suggestions show only where code can run, and switch Code on" do
+  test "code suggestions show only where code can run" do
     code_titles = [ "Count Friday the 13ths", "Analyze a spreadsheet" ]
 
     ApplicationSandbox.instance_variable_set(:@available, false)
@@ -9,7 +9,7 @@ class StarterPromptTest < ActiveSupport::TestCase
 
     ApplicationSandbox.instance_variable_set(:@available, true)
     prompts = StarterPrompt.for(users(:one)).index_by(&:title).values_at(*code_titles)
-    assert prompts.all?(&:run_code)
+    assert prompts.all?
     assert prompts.last.attach, "the spreadsheet suggestion opens the file picker"
   ensure
     ApplicationSandbox.remove_instance_variable(:@available)
