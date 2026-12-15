@@ -11,11 +11,13 @@ A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https:
 **Chat**
 - Works with any model: Anthropic, OpenAI, Gemini and the other providers RubyLLM supports, or your own server (Ollama, LM Studio, vLLM, LiteLLM).
 - Replies stream in as markdown. You can stop, copy and regenerate them.
+- **Think** asks reasoning models to think first, at an effort level you pick, and their thinking streams in live.
 - Chats get a title automatically, and you can rename them.
 - Attach files, or dictate a message with your voice.
-- A ring by the Send button shows how full the context window is. Long chats are summarized automatically.
+- A ring by the Send button shows how full the context window is; click it for a breakdown by messages, tools, system prompt and free space, for any model. Long chats are summarized automatically.
+- Prompt caching makes long chats cheaper on providers that need it asked for.
 - Web search, switched on per chat, and code execution, used by the model when a task needs it.
-- Light and dark themes, and it works on mobile.
+- A sidebar that collapses to a rail, light and dark themes, and it works on mobile.
 
 **Agents**
 - **Tools** are Ruby classes, and **skills** bundle instructions with tools.
@@ -25,6 +27,7 @@ A ChatGPT-style app for building AI agents on **Rails 8** and **[RubyLLM](https:
 **Ready for real users**
 - Sign-up, sign-in and password reset, using Rails 8's built-in authentication.
 - Every chat, connector and key belongs to one user.
+- **Preferences** per user: a default model and mode for new chats, and instructions sent with every chat.
 - Usage and cost per model and per chat.
 - A monthly budget per user, rate limits, and a Content Security Policy.
 
@@ -38,7 +41,7 @@ cd my_app
 bin/setup
 ```
 
-`bin/setup` installs gems, creates the database and starts the app at http://localhost:3000. Sign in as `dev@example.com` with password `dev-password-123` (from `db/seeds.rb`), or sign up.
+`bin/setup` installs gems, creates the database and starts the app at http://localhost:3000. Sign in as `dev@example.com` with password `dev-password-123` (from `db/seeds.rb`), or sign up. The dev account comes with the 12 Docs & Search connectors from the directory, so seeding contacts those servers once.
 
 > `.ruby-version` names the Ruby that Docker and CI use. If your version manager says it isn't installed, any Ruby 3.3+ works (for example `rbenv local 3.4.7`).
 
@@ -55,15 +58,17 @@ To give every user a model, set server-wide keys instead. Use `bin/rails credent
 |---|---|
 | Let the model do something | `app/tools/` |
 | Bundle instructions with tools | `app/skills/` |
+| Set up a chat once, to call from a job or controller | `app/agents/`, with `app/prompts/` and `app/schemas/` |
 | Change the suggestions and connectors new users get | `config/starter.yml` |
 | Offer different servers in the connector directory | `config/connector_directory.yml` |
 | Change what model-written code can reach | `app/sandboxes/application_sandbox.rb` |
 | Change how a chat is put together (tools, MCP, instructions) | `Chat#prepare` in `app/models/chat/configurable.rb` |
+| Change the system prompt (user instructions, skills, plan mode, summary) | `Chat#instructions` in the same file |
 | Change the reply loop, streaming or error handling | `Chat#respond` in `app/models/chat/respondable.rb` |
 | Change the message box | `app/views/chats/_composer.html.erb` |
 | Add roles or teams | `app/models/user.rb`, and the `Current.user` lookups in the controllers |
 
-Each of these folders ships with one small, tested example to copy: the `CurrentTime` tool, the **Dates and times** skill, and two agents, `ActionItemsAgent` and `ClinicalNotesAgent`. RubyLLM's [docs](https://rubyllm.com) cover agents, structured output, embeddings and more.
+Each of these folders ships with one small, tested example to copy: the `CurrentTime` tool, the **Dates and times** skill, and the `ClinicalNotesAgent` agent. RubyLLM's [docs](https://rubyllm.com) cover agents, structured output, embeddings and more.
 
 ### Tools — `app/tools`
 
@@ -102,30 +107,21 @@ before answering. Never guess an order's status.
 
 ### Agents — `app/agents`
 
-An agent is a chat set up once as a class, to call from a job, a controller or the console. `ActionItemsAgent` turns notes into a list of action items as structured data:
+An agent is a chat set up once as a class, to call from a job, a controller or the console. The example, `ClinicalNotesAgent`, is built for one model: it runs on MedGemma on your machine (`ollama pull medgemma2:e4b`), with no API key, and turns a clinical note into structured data — summary, diagnoses with their status, medications with what changed, allergies and follow-ups:
 
 ```ruby
-ActionItemsAgent.new.ask("Dana will send the deck by Friday. Sam books the room.").parsed
-# => { "items" => [{ "task" => "Send the deck", "owner" => "Dana", "due" => "2026-12-18" }, ...] }
-```
-
-Its instructions are in `app/prompts/action_items_agent/instructions.txt.erb`, its schema is `ActionItemsSchema` in `app/schemas`, and it has the `CurrentTime` tool. Today's date is written into its instructions, because local models can't call tools while a schema constrains their reply. Its test uses `RubyLLM::TestHelper` to script the model's replies, so it runs without a provider.
-
-`ClinicalNotesAgent` shows an agent built for one model: it runs on [MedGemma](https://ollama.com/library/medgemma2) on your machine (`ollama pull medgemma2:e4b`), with no API key, and turns a clinical note into structured data — summary, diagnoses with their status, medications with what changed, allergies and follow-ups:
-
-```ruby
-ClinicalNotesAgent.new.ask(note).parsed
+ClinicalNotesAgent.extract(note)
 # => { "summary" => "...", "diagnoses" => [{ "name" => "Type 2 diabetes", "status" => "active" }], "medications" => [...], ... }
 ```
 
-It declares its `model` and a `context` pointing at the Ollama endpoint, and has no tools: with a JSON schema, Ollama limits the reply to the schema, so a local model can't call a tool anyway. Its output is extraction for a clinician to review, not medical advice; keep patient data on servers you're allowed to send it to.
+It declares its `model` and a `context` pointing at the Ollama endpoint, and has no tools: with a JSON schema, Ollama limits the reply to the schema, so a local model can't call a tool anyway. Its instructions are in `app/prompts/clinical_notes_agent/instructions.txt.erb` and its schema is `ClinicalNoteSchema` in `app/schemas`. `extract` then cleans the reply in Ruby, turning placeholders like "N/A" or "NKDA" into empty values: a schema fixes the shape of a reply, not what goes in it. Its test uses `RubyLLM::TestHelper` to script the model's replies, so it runs without Ollama. Its output is extraction for a clinician to review, not medical advice; keep patient data on servers you're allowed to send it to.
 
 ### Starter prompts — `config/starter.yml`
 
 This file sets what a brand-new user starts with:
 
 - **Connectors** added to every new account. The default is Microsoft Learn's public docs server.
-- **Suggestions** shown under an empty chat. Clicking one fills in the message *and* its settings (skills, connectors, mode, Code), without sending it. A suggestion is hidden when a skill or connector it needs is missing.
+- **Suggestions** shown under an empty chat. Clicking one fills in the message *and* its settings (skills, connectors, mode), without sending it. A suggestion is hidden when a skill or connector it needs is missing, or, with `run_code: true`, where models can't run code.
 
 ```yaml
 prompts:
@@ -226,11 +222,15 @@ Change what code may reach (folders, hosts, limits) in `app/sandboxes/applicatio
 
 **Web search.** The composer's **Search** button appears when the selected model's provider offers hosted search: Anthropic, OpenAI, Gemini, xAI and OpenRouter. Sources show as links under the reply. The search runs at the provider, which bills it separately, and Manual mode doesn't pause it. Support is decided per provider in `app/models/web_search.rb`.
 
-**Context and summaries.** The ring next to the Send button shows how much of the context window the last request used; hover or tap it for the numbers. When that reaches `summarize_at` (75% by default, in `config/llm.yml`), the chat first asks its model to summarize the older messages. That is one extra request, counted in the user's usage. From then on the model gets the summary plus only the newer messages. The transcript keeps everything, and a divider marks where the summary starts; click it to read the summary. The trimming is in `Chat#eager_load_messages` (`app/models/chat/summarizable.rb`).
+**Thinking.** The composer's **Think** button appears for models where RubyLLM can switch thinking on (Claude, GPT-5, Gemini and others whose registry entry lists an effort, budget or toggle). With Think on, a picker offers **Auto effort**, **Low**, **Medium** or **High**; a level the model doesn't list falls back to its default, so a request never fails over it. The model's thinking streams into an open **Thinking** box above the reply, which closes when the answer starts. Local models that always think, such as Qwen on Ollama, show their thinking too, but have no switch.
+
+**Context and summaries.** The ring next to the Send button shows how much of the context window the last request used. Click it for a breakdown: messages, MCP tools, other tools, system prompt and summary, the share kept free for summarizing, and free space. It works with any model: parts are estimated from their text, then scaled to the token count the provider reported for the last request, so the total is exact and the split approximate (`ContextBreakdown` in `app/models`). It loads when opened, since counting MCP tools connects to their servers. When that reaches `summarize_at` (75% by default, in `config/llm.yml`), the chat first asks its model to summarize the older messages. That is one extra request, counted in the user's usage. From then on the model gets the summary plus only the newer messages. The transcript keeps everything, and a divider marks where the summary starts; click it to read the summary. The trimming is in `Chat#eager_load_messages` (`app/models/chat/summarizable.rb`).
 
 > Ollama runs models with less context than they support unless you raise `num_ctx` (or `OLLAMA_CONTEXT_LENGTH`), so a local chat can run out before the ring fills up.
 
-**Chat controls.** **Stop** ends a reply mid-stream and keeps what was written. Replies can be copied or regenerated, and chats renamed. Titles are written after the first reply, with one short extra request to the chat's model; turn that off with `auto_title` in `config/llm.yml`.
+**Prompt caching.** With `prompt_caching: true` in `config/llm.yml` (the default), each request asks the provider to cache the conversation so far, so the next reply resends it at a discount. Anthropic only caches when asked; OpenAI, Gemini and DeepSeek cache on their own and ignore it. Cached tokens show in Settings → Usage.
+
+**Chat controls.** **Stop** ends a reply mid-stream and keeps what was written. Replies can be copied or regenerated, and chats renamed. Titles are written after the first reply, with one short extra request to the chat's model; turn that off with `auto_title` in `config/llm.yml`. The button next to **New chat** collapses the sidebar to a rail, and the browser remembers it.
 
 **Attachments and voice.** Files up to 25 MB are stored with Active Storage. Change the size limit, or allow only some file types, with `attachments` in `config/llm.yml`. What a model can read depends on its provider. The mic button dictates with the browser's Web Speech API, in Chrome, Edge and Safari. It's hidden where that isn't supported.
 
@@ -247,6 +247,7 @@ Accounts use Rails 8's authentication generator, with no extra gems. Every chat,
 - **Passwords** need at least 10 characters.
 - **Password reset** sends an email. In development nothing is sent; preview it at http://localhost:3000/rails/mailers/passwords_mailer/reset. In production, set `MAIL_FROM`, `config.action_mailer.default_url_options` and your SMTP settings.
 - **Settings → Account** changes the email or password and signs out other devices. Each of these, and deleting the account, needs the current password.
+- **Settings → Preferences** sets a default model and mode for the user's new chats, and up to 2,000 characters of instructions sent with every one of their chats, before skill and plan instructions.
 
 ### Usage
 
@@ -270,7 +271,7 @@ The budget counts only priced requests on your keys. A user's own keys and your 
 To report a vulnerability, see [SECURITY.md](SECURITY.md). What the starter does out of the box:
 
 - **Content Security Policy:** scripts load only from the app, with a per-request nonce (`config/initializers/content_security_policy.rb`). If Active Storage serves files from a cloud bucket, add its host to `img_src`.
-- **Rate limits** on sign-in, sign-up, password reset and account changes (10 per 3 minutes), on messages (20 per minute per user), and on calls that reach other servers: connector tests, connector sign-ins and model-server checks (10 per minute per user).
+- **Rate limits** on sign-in, sign-up, password reset and account changes (10 per 3 minutes), on messages (20 per minute per user), and on calls that reach other servers: connector tests, connector sign-ins and model-server checks (10 per minute per user), and context breakdowns (20 per minute per user).
 - **Encrypted at rest:** users' API keys, connector bearer tokens and OAuth tokens.
 - **Safe rendering:** model replies are rendered as markdown with raw HTML stripped, and links are limited to safe schemes.
 - **Private logs:** message text and chat titles are filtered from request logs.
@@ -282,7 +283,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). What the starter does
 bin/rails test
 ```
 
-The tests cover modes, approvals, skills, connectors, budgets, accounts, keeping each user's data separate, and every page, all without calling a model. CI runs them on Ruby 3.3, 3.4 and the version in `.ruby-version`, along with RuboCop and Brakeman.
+The tests cover modes, approvals, skills, connectors, budgets, accounts, keeping each user's data separate, and every page, all without calling a model. The agent's test shows how: `RubyLLM::TestHelper` scripts the model's replies, tool calls included. CI runs them on Ruby 3.3, 3.4 and the version in `.ruby-version`, along with RuboCop and Brakeman.
 
 ## Deploying
 
