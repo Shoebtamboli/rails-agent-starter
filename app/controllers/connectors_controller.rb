@@ -14,7 +14,11 @@ class ConnectorsController < ApplicationController
   def create
     @connector = Current.user.connectors.new(connector_params)
     if @connector.save
-      redirect_to params[:return_to] == "directory" ? connectors_directory_path : connectors_path, notice: "Added #{@connector.name}."
+      if @connector.needs_sign_in? # straight to its Sign in button
+        redirect_to connectors_path, notice: "Added #{@connector.name}. Sign in to use it."
+      else
+        redirect_to params[:return_to] == "directory" ? connectors_directory_path : connectors_path, notice: "Added #{@connector.name}."
+      end
     else
       render :new, status: :unprocessable_content
     end

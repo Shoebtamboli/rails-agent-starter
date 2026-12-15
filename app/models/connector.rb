@@ -15,6 +15,9 @@ class Connector < ApplicationRecord
 
   scope :enabled, -> { where(enabled: true) }
 
+  # A server the directory marks sign_in shows Sign in right away, before the first check answers 401.
+  before_create -> { self.needs_sign_in = true }, if: -> { auth_token.blank? && self.class.directory_sign_in?(url) }
+
   after_save_commit :refresh_tools_later, if: -> { saved_change_to_url? || saved_change_to_auth_token? }
   after_update -> { forget_sign_in(url_before_last_save) }, if: :saved_change_to_url?
   after_destroy -> { forget_sign_in(url) }
@@ -28,6 +31,10 @@ class Connector < ApplicationRecord
     end
   rescue IPAddr::InvalidAddressError
     false
+  end
+
+  def self.directory_sign_in?(url)
+    Rails.configuration.x.connector_directory[:servers].any? { |server| server[:sign_in] && server[:url] == url }
   end
 
   def mcp

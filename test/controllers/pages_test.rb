@@ -45,6 +45,21 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_select "li", text: /#{Regexp.escape(server[:name])}.*Added/m
   end
 
+  test "adding a sign-in server from the directory goes straight to its Sign in button" do
+    server = Rails.configuration.x.connector_directory[:servers].find { |entry| entry[:name] == "Notion" }
+
+    get connectors_directory_path
+    assert_select "li", text: /Notion\s+Sign in/
+
+    post connectors_path, params: { connector: server.slice(:name, :url), return_to: "directory" }
+    assert_redirected_to connectors_path
+    assert users(:one).connectors.find_by!(url: server[:url]).needs_sign_in?
+
+    follow_redirect!
+    assert_select "button", text: "Sign in"
+    assert_select "#flash", text: /Added Notion\. Sign in to use it\./
+  end
+
   test "sending a message queues the reply without calling a model" do
     chat = users(:one).chats.create!(model: "test-model", provider: "openai", assume_model_exists: true)
 
