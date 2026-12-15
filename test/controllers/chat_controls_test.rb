@@ -15,6 +15,20 @@ class ChatControlsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "a new chat shows Stop before its first reply begins, but not once that's unlikely" do
+    post chats_path, params: { content: "Hi", model: "openai:test-model" }
+    chat = users(:one).chats.order(:id).last
+
+    get chat_path(chat)
+    assert_select "#chat_status [data-responding]"
+    assert_select "turbo-cable-stream-source[data-resync-stale-value=true]" # re-checks once it connects
+
+    travel 11.seconds do
+      get chat_path(chat)
+      assert_select "#chat_status [data-responding]", count: 0
+    end
+  end
+
   test "renaming sets the title, and a blank name falls back to the first message" do
     patch chat_path(@chat), params: { chat: { title: "  \"Trip ideas\"  " } }
     assert_equal "Trip ideas", @chat.reload.title
