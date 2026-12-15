@@ -34,6 +34,10 @@ Rails.application.routes.draw do
     # One fixed callback URL: ruby_llm registers one OAuth client per server and callback URL, shared by all users.
     get "connectors/sign_in/callback", to: "connectors/sign_ins#show", as: :connector_sign_in_callback
 
+    resource :google_account, only: %i[create destroy]
+    # The redirect URI registered with the Google OAuth client.
+    get "google_account/callback", to: "google_accounts#show", as: :google_account_callback
+
     resources :skills, only: :index
     resources :provider_keys, only: %i[create destroy]
     resources :models, only: :index

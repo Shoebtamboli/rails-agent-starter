@@ -23,8 +23,14 @@ module ChatsHelper
     Skill.all.map { |skill| [ skill.slug, skill.name, skill.description ] }
   end
 
+  # The user's enabled connectors, then Google Drive once they've connected a Google account.
   def connector_options(user)
-    user.connectors.enabled.order(:name).map { |connector| [ connector.id.to_s, connector.name, connector.url ] }
+    options = user.connectors.enabled.order(:name).map { |connector| [ connector.id.to_s, connector.name, connector.url ] }
+    user.google_account ? options + [ [ Chat::GOOGLE_DRIVE, "Google Drive", user.google_account.email ] ] : options
+  end
+
+  def selected_connectors(chat)
+    chat.connector_ids.map(&:to_s) + (chat.google_drive? ? [ Chat::GOOGLE_DRIVE ] : [])
   end
 
   def tools_switched_off_notice(chat)

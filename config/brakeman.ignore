@@ -22,6 +22,29 @@
         601
       ],
       "note": "Intended: sends the user to the sign-in page of an MCP server they added themselves (POST, own connectors only)."
+    },
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "8695b4b7b32752fb1db669d68bb88e100fb89289455ee03e01767b81699617f4",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "app/controllers/google_accounts_controller.rb",
+      "line": 12,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(GoogleAccount.authorization_url(:redirect_uri => google_account_callback_url, :state => SecureRandom.urlsafe_base64(24)), :allow_other_host => true)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "GoogleAccountsController",
+        "method": "create"
+      },
+      "user_input": "GoogleAccount.authorization_url(:redirect_uri => google_account_callback_url, :state => SecureRandom.urlsafe_base64(24))",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Intended: sends the user to Google's fixed consent URL (GoogleAccount::AUTHORIZE_URL) with parameters the app builds; nothing comes from the request."
     }
   ],
   "brakeman_version": "8.1.0"

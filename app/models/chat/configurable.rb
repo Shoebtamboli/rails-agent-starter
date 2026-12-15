@@ -7,6 +7,9 @@ module Chat::Configurable
     "plan" => "Read-only: proposes a plan for you to approve first."
   }.freeze
 
+  # The value the composer's Connectors menu sends for Google Drive, beside the connector ids.
+  GOOGLE_DRIVE = "google_drive".freeze
+
   # Effort levels offered beside Think. Blank leaves it to the model's default.
   THINK_EFFORTS = %w[low medium high].freeze
 
@@ -38,7 +41,10 @@ module Chat::Configurable
     self.think = think unless think.nil?
     self.think_effort = (think_effort if THINK_EFFORTS.include?(think_effort)) unless think_effort.nil?
     self.skill_names = Array(skill_names).compact_blank & Skill.all.map(&:slug) unless skill_names.nil?
-    self.connector_ids = user.connectors.where(id: Array(connector_ids).compact_blank).ids unless connector_ids.nil?
+    unless connector_ids.nil?
+      self.connector_ids = user.connectors.where(id: Array(connector_ids).compact_blank - [ GOOGLE_DRIVE ]).ids
+      self.google_drive = Array(connector_ids).include?(GOOGLE_DRIVE)
+    end
 
     # Not with_model: it builds a client from the global config, which fails for endpoint models.
     provider, model_id = model.to_s.split(":", 2)
@@ -95,7 +101,7 @@ module Chat::Configurable
   def tools_switched_off
     return [] if supports_tools?
 
-    skills.select { |skill| skill.tools.any? }.map(&:name) + connectors.pluck(:name)
+    skills.select { |skill| skill.tools.any? }.map(&:name) + connectors.pluck(:name) + (drive_tools.any? ? [ "Google Drive" ] : [])
   end
 
   def model_key
@@ -124,13 +130,13 @@ module Chat::Configurable
     if supports_tools?
       case mode
       when "plan"
-        with_tools(*skill_tools.select(&:read_only?), *mcp_servers.flat_map { |server| server.tools.select(&:read_only?) })
+        with_tools(*skill_tools.select(&:read_only?), *drive_tools, *mcp_servers.flat_map { |server| server.tools.select(&:read_only?) })
       when "manual"
-        with_tools(*skill_tools.map { |tool| requiring_approval(tool) })
+        with_tools(*skill_tools.map { |tool| requiring_approval(tool) }, *drive_tools.each { |tool| always_require_approval(tool) })
         with_mcp(*mcp_servers.each { |server| server.class.requires_approval }) if connectors.any?
         add_run_code&.then { |tool| always_require_approval(tool) }
       else
-        with_tools(*skill_tools)
+        with_tools(*skill_tools, *drive_tools)
         with_mcp(*mcp_servers) if connectors.any?
         add_run_code
       end
@@ -176,6 +182,12 @@ module Chat::Configurable
 
   def mcp_servers
     connectors.map(&:mcp)
+  end
+
+  # Google Drive's read-only tools, built with this chat's user's account, when the chat has it on.
+  def drive_tools
+    account = user.google_account if google_drive?
+    account ? [ GoogleDriveSearch.new(account), GoogleDriveRead.new(account) ] : []
   end
 
   # Adds RubyLLM's run_code tool wherever the host can run code, and returns it. Not in plan mode:

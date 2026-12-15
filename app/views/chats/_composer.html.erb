@@ -33,7 +33,7 @@
 
       <%= render "chats/composer_menu", id: "connectors_menu", label: "Connectors", field: "connector_ids[]",
             options: connector_options(chat.user),
-            selected: chat.connector_ids.map(&:to_s), empty: "No connectors yet.", manage: connectors_path %>
+            selected: selected_connectors(chat), empty: "No connectors yet.", manage: connectors_path %>
 
       <%= hidden_field_tag :web_search, "0", id: nil %>
       <label data-composer-target="webSearch" hidden title="Let the model search the web"
