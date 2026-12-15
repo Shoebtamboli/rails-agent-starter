@@ -48,11 +48,12 @@ class GoogleAccountsTest < ActionDispatch::IntegrationTest
   end
 
   test "without a Google OAuth client, the page says so and connecting is refused" do
-    ENV.delete("GOOGLE_CLIENT_ID")
+    ENV.update("GOOGLE_CLIENT_ID" => "", "GOOGLE_CLIENT_SECRET" => "") # blank, so the credentials file isn't read either
 
     get connectors_path
     assert_select "button", text: "Connect Google account", count: 0
-    assert_select "p", text: /Not set up on this server/
+    assert_select "p", text: /Not set up on this server yet/
+    assert_select "details code", text: "http://www.example.com/settings/google_account/callback"
 
     post google_account_path
     assert_match(/isn't set up/, flash[:alert])

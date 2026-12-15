@@ -9,7 +9,7 @@ module GoogleTestHelper
       @real_google_http = GoogleAccount.http
       GoogleAccount.http = Faraday.new { |builder| builder.request(:url_encoded); builder.adapter(:test, @google_stubs) }
       @google_env = ENV.to_h.slice("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET")
-      ENV.update("GOOGLE_CLIENT_ID" => "client-id.apps.googleusercontent.com", "GOOGLE_CLIENT_SECRET" => "client-secret")
+      ENV.update("GOOGLE_CLIENT_ID" => "1234567890-test.apps.googleusercontent.com", "GOOGLE_CLIENT_SECRET" => "GOCSPX-test")
     end
 
     teardown do

@@ -1,0 +1,16 @@
+<%# Shown on the Connectors page until the server has a Google OAuth client (GoogleAccount.configured?). %>
+<details class="mt-2 text-xs text-neutral-600 dark:text-neutral-400" <%= "open" if GoogleAccount.placeholder? %>>
+  <summary class="cursor-pointer select-none font-medium text-neutral-700 dark:text-neutral-300">How to set it up</summary>
+  <ol class="mt-2 list-decimal space-y-1.5 pl-4">
+    <li>In <%= link_to "Google Cloud Console", "https://console.cloud.google.com/", target: "_blank", rel: "noopener", class: "underline" %>, create a project and enable the <strong>Google Drive API</strong>.</li>
+    <li>Set up the <strong>OAuth consent screen</strong> for <strong>External</strong> users, add the scope <code class="code">https://www.googleapis.com/auth/drive.readonly</code>, and add each person who will connect as a <strong>test user</strong>.</li>
+    <li>Create an <strong>OAuth client ID</strong> of type <strong>Web application</strong> with this authorized redirect URI:
+      <code class="code mt-1 block w-fit select-all"><%= google_account_callback_url %></code></li>
+    <li>Run <code class="code">bin/rails credentials:edit</code> and add the client's id and secret, or set <code class="code">GOOGLE_CLIENT_ID</code> and <code class="code">GOOGLE_CLIENT_SECRET</code>:
+      <pre class="code mt-1 w-fit whitespace-pre">google:
+  client_id: 1234567890-abc.apps.googleusercontent.com
+  client_secret: GOCSPX-...</pre></li>
+    <li>Restart the server. This page then shows <strong>Connect Google account</strong>.</li>
+  </ol>
+  <p class="mt-2">While the Google app is in testing, up to 100 test users can connect, and each connection lasts 7 days. The README's Google Drive section covers opening it to everyone.</p>
+</details>
