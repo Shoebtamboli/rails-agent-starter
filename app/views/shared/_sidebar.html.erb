@@ -1,14 +1,19 @@
 <%# locals: (chats:, user:) %>
-<aside class="hidden w-64 shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 md:flex dark:border-neutral-700 dark:bg-neutral-900">
-  <div class="p-3">
-    <%= link_to new_chat_path,
-        class: "flex items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800" do %>
-      <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 4.5v11M4.5 10h11" /></svg>
-      New chat
+<aside data-controller="sidebar"
+       class="hidden w-64 shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 transition-[width] md:flex sidebar-collapsed:w-14 dark:border-neutral-700 dark:bg-neutral-900">
+  <div class="flex items-center gap-1.5 p-3 sidebar-collapsed:flex-col sidebar-collapsed:px-2">
+    <%= link_to new_chat_path, title: "New chat",
+        class: "flex flex-1 items-center gap-2 rounded-lg border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 sidebar-collapsed:order-last sidebar-collapsed:flex-none sidebar-collapsed:p-2 dark:border-neutral-600 dark:hover:bg-neutral-800" do %>
+      <svg class="size-4 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 4.5v11M4.5 10h11" /></svg>
+      <span class="sidebar-collapsed:sr-only">New chat</span>
     <% end %>
+    <button type="button" data-sidebar-target="toggle" data-action="sidebar#toggle" aria-label="Collapse sidebar" aria-expanded="true"
+            class="grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-neutral-500 hover:bg-neutral-200/70 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-white">
+      <svg class="size-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="3.5" width="14" height="13" rx="2" /><path d="M8 3.5v13" /></svg>
+    </button>
   </div>
 
-  <nav class="min-h-0 flex-1 overflow-y-auto px-3 pb-3" aria-label="Chats">
+  <nav class="min-h-0 flex-1 overflow-y-auto px-3 pb-3 sidebar-collapsed:invisible" aria-label="Chats">
     <% if chats.present? %>
       <ul class="space-y-0.5">
         <% chats.each do |chat| %>
@@ -20,12 +25,12 @@
     <% end %>
   </nav>
 
-  <div class="border-t border-neutral-200 p-3 dark:border-neutral-700">
+  <div class="border-t border-neutral-200 p-3 sidebar-collapsed:px-2 dark:border-neutral-700">
     <button type="button" popovertarget="account_menu" style="anchor-name: --account_menu"
             class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-neutral-200/70 dark:hover:bg-neutral-800">
       <span class="grid size-7 shrink-0 place-items-center rounded-full bg-neutral-900 text-xs font-medium text-white uppercase dark:bg-white dark:text-neutral-900"><%= user.email_address.first %></span>
-      <span class="min-w-0 flex-1 truncate text-sm"><%= user.email_address %></span>
-      <svg class="size-4 shrink-0 text-neutral-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l4-4 4 4M6 12l4 4 4-4" /></svg>
+      <span class="min-w-0 flex-1 truncate text-sm sidebar-collapsed:sr-only"><%= user.email_address %></span>
+      <svg class="size-4 shrink-0 text-neutral-400 sidebar-collapsed:hidden" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8l4-4 4 4M6 12l4 4 4-4" /></svg>
     </button>
 
     <div id="account_menu" popover class="popover-menu w-56" style="position-anchor: --account_menu">
