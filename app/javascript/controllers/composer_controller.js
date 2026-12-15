@@ -1,16 +1,19 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["input", "files", "chips", "chip", "model", "webSearch", "menu", "badge", "option", "code", "mode", "send"]
+  static targets = ["input", "files", "chips", "chip", "model", "webSearch", "thinking", "menu", "badge", "option", "code", "mode", "send"]
 
   connect() {
     this.resize()
-    this.updateWebSearch()
+    this.updateToggles()
   }
 
-  updateWebSearch() {
-    if (!this.hasModelTarget || !this.hasWebSearchTarget) return
-    this.webSearchTarget.hidden = this.modelTarget.selectedOptions[0]?.dataset.webSearch !== "true"
+  // Search and Think show only for models that support them (data-web-search / data-thinking on each option).
+  updateToggles() {
+    if (!this.hasModelTarget) return
+    const model = this.modelTarget.selectedOptions[0]?.dataset ?? {}
+    if (this.hasWebSearchTarget) this.webSearchTarget.hidden = model.webSearch !== "true"
+    if (this.hasThinkingTarget) this.thinkingTarget.hidden = model.thinking !== "true"
   }
 
   // Shift+Enter adds a line; Enter during IME composition picks a candidate.

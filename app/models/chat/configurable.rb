@@ -29,9 +29,10 @@ module Chat::Configurable
     LlmEndpoint.find(model&.metadata&.dig("endpoint"))
   end
 
-  def apply_settings(model: nil, mode: nil, skill_names: nil, connector_ids: nil, web_search: nil, run_code: nil)
+  def apply_settings(model: nil, mode: nil, skill_names: nil, connector_ids: nil, web_search: nil, run_code: nil, think: nil)
     self.mode = mode if MODES.key?(mode)
     self.web_search = web_search unless web_search.nil?
+    self.think = think unless think.nil?
     self.run_code = run_code unless run_code.nil?
     self.skill_names = Array(skill_names).compact_blank & Skill.all.map(&:slug) unless skill_names.nil?
     self.connector_ids = user.connectors.where(id: Array(connector_ids).compact_blank).ids unless connector_ids.nil?
@@ -59,7 +60,22 @@ module Chat::Configurable
     false
   end
 
+  def supports_thinking?
+    Chat.thinking_supported?(registry_model)
+  rescue RubyLLM::ModelNotFoundError
+    false
+  end
+
   class_methods do
+    # Whether RubyLLM knows how to switch thinking on for +model+: the registry lists an effort,
+    # budget or toggle for it. Models that always think, or never do, have no switch.
+    # ponytail: Thinking::Controls is RubyLLM's private API, like WebSearch's check.
+    def thinking_supported?(model)
+      model.present? && RubyLLM::Thinking::Controls.new(model).enable.is_a?(Hash)
+    rescue StandardError
+      false
+    end
+
     # Whether this app and host can run model-written code at all (config/llm.yml, app/sandboxes).
     def code_execution_available?
       Rails.configuration.x.llm.dig(:code_execution, :enabled) == true && ApplicationSandbox.available?
@@ -92,6 +108,7 @@ module Chat::Configurable
     with_tools(nil).with_mcp(nil).with_provider_tools(nil).with_code_execution(false)
     with_tool_options(rounds: Rails.configuration.x.llm[:tool_rounds], calls: Rails.configuration.x.llm[:tool_calls])
     with_provider_tools(:web_search) if web_search? && supports_web_search?
+    with_thinking if think? && supports_thinking?
 
     if supports_tools?
       case mode
