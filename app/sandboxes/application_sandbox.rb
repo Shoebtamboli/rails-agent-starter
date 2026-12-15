@@ -1,4 +1,4 @@
-# Where model-written code runs (see the Code execution section of the README). By default
+# Where model-written code runs (see docs/chat.md). By default
 # a sandbox reads system programs and libraries, writes only its own run folder, and has no network.
 class ApplicationSandbox < MXC::Sandbox
   timeout 60

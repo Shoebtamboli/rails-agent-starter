@@ -34,6 +34,6 @@ class GoogleAccountsController < ApplicationController
   private
 
   def require_google_setup
-    redirect_to connectors_path, alert: "Google isn't set up on this server yet. See the README's Google Drive section." unless GoogleAccount.configured?
+    redirect_to connectors_path, alert: "Google isn't set up on this server yet. See docs/connectors.md." unless GoogleAccount.configured?
   end
 end
