@@ -9,6 +9,17 @@ class ProviderKeyTest < ActiveSupport::TestCase
     assert_equal "••••1234", key.masked_key
   end
 
+  test "every RubyLLM provider that needs only an API key can get one" do
+    providers = Rails.configuration.x.llm_providers
+
+    assert_includes providers.keys, "perplexity"
+    assert_includes providers.keys, "cohere"
+    assert_equal "xAI", providers["xai"]
+    # These need cloud settings or are servers found as endpoints, not a key.
+    assert_empty providers.keys & %w[azure bedrock vertexai ollama gpustack]
+    assert users(:one).provider_keys.new(provider: "perplexity", api_key: "pplx-test").valid?
+  end
+
   test "only known providers, one key each per user" do
     assert_not users(:one).provider_keys.new(provider: "nope", api_key: "x").valid?
 
