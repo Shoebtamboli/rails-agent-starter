@@ -109,7 +109,7 @@ ActionItemsAgent.new.ask("Dana will send the deck by Friday. Sam books the room.
 # => { "items" => [{ "task" => "Send the deck", "owner" => "Dana", "due" => "2026-12-18" }, ...] }
 ```
 
-Its instructions are in `app/prompts/action_items_agent/instructions.txt.erb`, its schema is `ActionItemsSchema` in `app/schemas`, and it uses the `CurrentTime` tool to resolve "next Friday". Its test uses `RubyLLM::TestHelper` to script the model's replies, so it runs without a provider.
+Its instructions are in `app/prompts/action_items_agent/instructions.txt.erb`, its schema is `ActionItemsSchema` in `app/schemas`, and it has the `CurrentTime` tool. Today's date is written into its instructions, because local models can't call tools while a schema constrains their reply. Its test uses `RubyLLM::TestHelper` to script the model's replies, so it runs without a provider.
 
 ### Starter prompts — `config/starter.yml`
 

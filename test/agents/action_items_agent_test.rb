@@ -17,9 +17,11 @@ class ActionItemsAgentTest < ActiveSupport::TestCase
   end
 
   test "its instructions, tool and schema come from app/prompts, app/tools and app/schemas" do
-    chat = ActionItemsAgent.new(model: "test-model", provider: :openai).chat
+    chat = travel_to(Date.new(2026, 12, 15)) { ActionItemsAgent.new(model: "test-model", provider: :openai).chat }
 
     assert_includes chat.messages.first.content, "You extract action items"
+    # Local models can't call tools while a schema constrains their output, so the date is given up front.
+    assert_includes chat.messages.first.content, "Today is Tuesday, 2026-12-15"
     assert_equal [ :current_time ], chat.tools.keys
     assert_equal "ActionItemsSchema", chat.schema[:name]
   end
