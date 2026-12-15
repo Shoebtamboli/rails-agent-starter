@@ -38,3 +38,12 @@ no_tools_model:
   modalities: { input: ["text"], output: ["text"] }
   pricing: {}
   metadata: { endpoint: ollama }
+
+thinking_model:
+  model_id: test-claude-thinking
+  provider: anthropic
+  name: Test Claude Thinking
+  capabilities: ["function_calling", "streaming", "reasoning"]
+  modalities: { input: ["text"], output: ["text"] }
+  pricing: {}
+  metadata: { reasoning_options: [{ type: effort, values: [low, medium, high] }] }

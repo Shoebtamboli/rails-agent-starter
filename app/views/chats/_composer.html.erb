@@ -43,6 +43,14 @@
         Search
       </label>
 
+      <%= hidden_field_tag :think, "0", id: nil %>
+      <label data-composer-target="thinking" hidden title="Let the model think before it answers (slower, uses more tokens)"
+             class="composer-button cursor-pointer gap-1 px-2.5 text-xs has-checked:bg-neutral-900 has-checked:text-white dark:has-checked:bg-white dark:has-checked:text-neutral-900">
+        <%= checkbox_tag :think, "1", chat.think, id: nil, class: "peer sr-only" %>
+        <svg class="size-3.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 15.5h5M8 18h4M10 2.5a5 5 0 00-3 9c.6.5 1 1.2 1 2v.5h4v-.5c0-.8.4-1.5 1-2a5 5 0 00-3-9z" /></svg>
+        Think
+      </label>
+
       <% if Chat.code_execution_available? %>
         <%= hidden_field_tag :run_code, "0", id: nil %>
         <label title="Let the model run code in a sandbox on this server"
@@ -65,7 +73,7 @@
       <div class="ml-auto flex items-center gap-1">
         <% if model_options.present? %>
           <%= select_tag :model, model_options, aria: { label: "Model" },
-                data: { composer_target: "model", action: "composer#updateWebSearch" },
+                data: { composer_target: "model", action: "composer#updateToggles" },
                 class: "max-w-44 truncate rounded-lg border-0 bg-transparent py-1 pr-7 pl-2 text-xs text-neutral-600 hover:bg-neutral-100 focus:ring-2 focus:ring-neutral-300 dark:text-neutral-300 dark:hover:bg-neutral-800" %>
         <% else %>
           <%= link_to "Connect a model", models_path, class: "px-2 text-xs underline" %>
