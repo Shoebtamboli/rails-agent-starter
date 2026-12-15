@@ -18,7 +18,7 @@
               data-action="keydown->composer#submitOnEnter input->composer#resize turbo:before-morph-element->composer#keepDraft"
               class="block max-h-60 w-full resize-none bg-transparent px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none"></textarea>
 
-    <input type="file" name="attachments[]" id="composer_files" multiple class="hidden"
+    <input type="file" name="attachments[]" id="composer_files" multiple class="hidden" accept="<%= ComposerParams.attachment_types.join(",") %>"
            data-composer-target="files" data-action="change->composer#showFiles">
 
     <div class="flex flex-wrap items-center gap-1 px-1 pt-1">

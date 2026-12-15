@@ -212,7 +212,7 @@ Change what code may reach (folders, hosts, limits) in `app/sandboxes/applicatio
 
 **Chat controls.** **Stop** ends a reply mid-stream and keeps what was written. Replies can be copied or regenerated, and chats renamed. Titles are written after the first reply, with one short extra request to the chat's model; turn that off with `auto_title` in `config/llm.yml`.
 
-**Attachments and voice.** Files up to 25 MB are stored with Active Storage (`MAX_ATTACHMENT_SIZE` in `app/controllers/concerns/composer_params.rb`). What a model can read depends on its provider. The mic button dictates with the browser's Web Speech API, in Chrome, Edge and Safari. It's hidden where that isn't supported.
+**Attachments and voice.** Files up to 25 MB are stored with Active Storage. Change the size limit, or allow only some file types, with `attachments` in `config/llm.yml`. What a model can read depends on its provider. The mic button dictates with the browser's Web Speech API, in Chrome, Edge and Safari. It's hidden where that isn't supported.
 
 ## Accounts and limits
 

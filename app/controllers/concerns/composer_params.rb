@@ -1,6 +1,20 @@
 # What the composer form sends: the message, its files, and the chat settings beside it.
 module ComposerParams
-  MAX_ATTACHMENT_SIZE = 25.megabytes
+  # Size and type limits from attachments in config/llm.yml. Types are patterns like image/* or application/pdf.
+  def self.max_attachment_size
+    (Rails.configuration.x.llm.dig(:attachments, :max_size_mb) || 25).to_f.megabytes
+  end
+
+  def self.attachment_types
+    Array(Rails.configuration.x.llm.dig(:attachments, :types)).map(&:to_s)
+  end
+
+  # ponytail: trusts the browser's content type, which the composer's accept= already narrows.
+  # Check the bytes (Marcel) if a wrong type could do harm in your app.
+  def self.allowed_attachment?(file)
+    file.is_a?(ActionDispatch::Http::UploadedFile) && file.size <= max_attachment_size &&
+      (attachment_types.empty? || attachment_types.any? { |type| File.fnmatch?(type, file.content_type.to_s) })
+  end
 
   private
 
@@ -14,8 +28,6 @@ module ComposerParams
 
   # Uploads only: never a String, which Active Storage would treat as a path or URL.
   def uploaded_files
-    Array(params[:attachments]).select do |file|
-      file.is_a?(ActionDispatch::Http::UploadedFile) && file.size <= MAX_ATTACHMENT_SIZE
-    end
+    Array(params[:attachments]).select { |file| ComposerParams.allowed_attachment?(file) }
   end
 end
