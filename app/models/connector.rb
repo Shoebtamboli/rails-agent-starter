@@ -1,3 +1,5 @@
+require "resolv"
+
 # An MCP server reached over Streamable HTTP.
 class Connector < ApplicationRecord
   # Hosts that resolve to these, besides private, loopback and link-local ones, aren't public servers.
