@@ -7,6 +7,9 @@ module Chat::Configurable
     "plan" => "Read-only: proposes a plan for you to approve first."
   }.freeze
 
+  # Effort levels offered beside Think. Blank leaves it to the model's default.
+  THINK_EFFORTS = %w[low medium high].freeze
+
   PLAN_INSTRUCTIONS = <<~TEXT.squish
     You are in plan mode. Do not carry out the task yet. If useful, investigate
     with the read-only tools you have, then reply with a short numbered plan of
@@ -29,10 +32,11 @@ module Chat::Configurable
     LlmEndpoint.find(model&.metadata&.dig("endpoint"))
   end
 
-  def apply_settings(model: nil, mode: nil, skill_names: nil, connector_ids: nil, web_search: nil, run_code: nil, think: nil)
+  def apply_settings(model: nil, mode: nil, skill_names: nil, connector_ids: nil, web_search: nil, run_code: nil, think: nil, think_effort: nil)
     self.mode = mode if MODES.key?(mode)
     self.web_search = web_search unless web_search.nil?
     self.think = think unless think.nil?
+    self.think_effort = (think_effort if THINK_EFFORTS.include?(think_effort)) unless think_effort.nil?
     self.run_code = run_code unless run_code.nil?
     self.skill_names = Array(skill_names).compact_blank & Skill.all.map(&:slug) unless skill_names.nil?
     self.connector_ids = user.connectors.where(id: Array(connector_ids).compact_blank).ids unless connector_ids.nil?
@@ -64,6 +68,12 @@ module Chat::Configurable
     Chat.thinking_supported?(registry_model)
   rescue RubyLLM::ModelNotFoundError
     false
+  end
+
+  # The chosen effort, when the model lists it; otherwise RubyLLM picks the model's default.
+  # Budget-only models have no effort levels, so they always get their default.
+  def thinking_options
+    think_effort && registry_model.reasoning_option_values(:effort).include?(think_effort) ? { effort: think_effort } : {}
   end
 
   class_methods do
@@ -108,7 +118,7 @@ module Chat::Configurable
     with_tools(nil).with_mcp(nil).with_provider_tools(nil).with_code_execution(false)
     with_tool_options(rounds: Rails.configuration.x.llm[:tool_rounds], calls: Rails.configuration.x.llm[:tool_calls])
     with_provider_tools(:web_search) if web_search? && supports_web_search?
-    with_thinking if think? && supports_thinking?
+    with_thinking(**thinking_options) if think? && supports_thinking?
     # No ttl: some providers (Mistral, Cohere) refuse cache options they don't support.
     with_caching if Rails.configuration.x.llm[:prompt_caching]
 

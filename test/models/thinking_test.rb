@@ -20,6 +20,21 @@ class ThinkingTest < ActiveSupport::TestCase
     assert_nil Chat.find(chat.id).prepare.to_llm.thinking
   end
 
+  test "an effort level the model lists is sent; unknown or blank ones leave the model's default" do
+    chat = users(:one).chats.create!(model: "test-claude-thinking", provider: "anthropic")
+
+    chat.apply_settings(think: "1", think_effort: "low")
+    assert_equal({ effort: :low }, chat.prepare.to_llm.thinking)
+
+    chat.apply_settings(think_effort: "ultra")
+    assert_nil chat.think_effort
+    assert_equal({ effort: :medium }, Chat.find(chat.id).prepare.to_llm.thinking)
+
+    chat.apply_settings(think_effort: "high")
+    chat.apply_settings(think_effort: "")
+    assert_nil chat.think_effort
+  end
+
   test "it is ignored on models that can't think, so the request doesn't fail" do
     chat = users(:one).chats.create!(model: "test-claude", provider: "anthropic", think: true)
     assert_nil chat.prepare.to_llm.thinking
