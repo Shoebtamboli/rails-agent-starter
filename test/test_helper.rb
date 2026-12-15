@@ -7,7 +7,7 @@ require_relative "test_helpers/session_test_helper"
 RubyLLM.configure { |config| config.openai_api_key ||= "test-key" }
 
 require "turbo/broadcastable/test_helper"
-require_relative "support/current_time"
+require "ruby_llm/test_helper"
 
 module ActiveSupport
   class TestCase

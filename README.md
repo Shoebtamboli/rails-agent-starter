@@ -63,7 +63,7 @@ To give every user a model, set server-wide keys instead. Use `bin/rails credent
 | Change the message box | `app/views/chats/_composer.html.erb` |
 | Add roles or teams | `app/models/user.rb`, and the `Current.user` lookups in the controllers |
 
-RubyLLM's [docs](https://rubyllm.com) cover agents, structured output, embeddings and more. `app/agents`, `app/schemas` and `app/prompts` are ready for them.
+Each of these folders ships with one small, tested example to copy: the `CurrentTime` tool, the **Dates and times** skill, and `ActionItemsAgent`. RubyLLM's [docs](https://rubyllm.com) cover agents, structured output, embeddings and more.
 
 ### Tools — `app/tools`
 
@@ -98,7 +98,18 @@ When the user mentions an order, look it up with the lookup_order tool
 before answering. Never guess an order's status.
 ```
 
-`tools:` names classes in `app/tools` by file name. Skills show up in the composer's **Skills** menu on their own, with nothing to register. The starter ships with none.
+`tools:` names classes in `app/tools` by file name. Skills show up in the composer's **Skills** menu on their own, with nothing to register. The example, `app/skills/dates`, has models check the date with `current_time` before answering.
+
+### Agents — `app/agents`
+
+An agent is a chat set up once as a class, to call from a job, a controller or the console. `ActionItemsAgent` turns notes into a list of action items as structured data:
+
+```ruby
+ActionItemsAgent.new.ask("Dana will send the deck by Friday. Sam books the room.").parsed
+# => { "items" => [{ "task" => "Send the deck", "owner" => "Dana", "due" => "2026-12-18" }, ...] }
+```
+
+Its instructions are in `app/prompts/action_items_agent/instructions.txt.erb`, its schema is `ActionItemsSchema` in `app/schemas`, and it uses the `CurrentTime` tool to resolve "next Friday". Its test uses `RubyLLM::TestHelper` to script the model's replies, so it runs without a provider.
 
 ### Starter prompts — `config/starter.yml`
 
