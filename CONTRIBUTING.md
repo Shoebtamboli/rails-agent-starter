@@ -22,7 +22,7 @@ It runs the style, security and test checks that GitHub runs. Please also:
 - script model replies with `RubyLLM::TestHelper`, so tests never call a model;
 - look records up through `Current.user`, so one user can't reach another's data;
 - keep what people write out of the logs;
-- update the README when behavior changes.
+- update the README or `docs/` when behavior changes.
 
 Found a security problem? Don't open an issue; see [SECURITY.md](SECURITY.md).
 

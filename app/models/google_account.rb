@@ -1,11 +1,11 @@
 # A user's connected Google account, for the Google Drive tools (app/tools/google_drive_*.rb).
 #
-# Whoever runs the app creates one OAuth client in Google Cloud (see the README) and puts its id and
+# Whoever runs the app creates one OAuth client in Google Cloud (see docs/connectors.md) and puts its id and
 # secret in credentials (google: client_id, client_secret) or GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET, which win.
 # Each user then connects their own account; their tokens are stored encrypted.
 class GoogleAccount < ApplicationRecord
   # drive.readonly is a restricted scope: fine for up to 100 test users while the Google app is in
-  # testing, but opening it to anyone needs Google's verification. See the README.
+  # testing, but opening it to anyone needs Google's verification. See docs/connectors.md.
   SCOPES = %w[openid email https://www.googleapis.com/auth/drive.readonly].freeze
   AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth".freeze
   TOKEN_URL = "https://oauth2.googleapis.com/token".freeze

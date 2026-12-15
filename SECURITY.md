@@ -22,7 +22,7 @@ Reports are especially welcome for:
 
 Out of scope:
 
-- risks the README leaves to you, such as `ALLOW_PRIVATE_CONNECTORS=true` or opening sign-ups without [limits](README.md#limits);
+- risks the docs leave to you, such as `ALLOW_PRIVATE_CONNECTORS=true` or opening sign-ups without [limits](docs/production.md#limits);
 - bugs in Rails, RubyLLM or other dependencies. Please report those to their projects.
 
-The protections the starter ships with are listed under [Security](README.md#security) in the README.
+The protections the starter ships with are listed under [Security](docs/production.md#security).
