@@ -140,6 +140,11 @@ module Chat::Configurable
     self
   end
 
+  # The system prompt each request carries: the user's instructions, skills, plan mode and the summary.
+  def instructions
+    [ user_instructions, *skills.map(&:instructions), (PLAN_INSTRUCTIONS if plan?), summary_instructions ].compact.join("\n\n")
+  end
+
   private
 
   def registry_model
@@ -159,10 +164,6 @@ module Chat::Configurable
     registry_model
   rescue RubyLLM::ModelNotFoundError
     RubyLLM.models.load_from_store
-  end
-
-  def instructions
-    [ user_instructions, *skills.map(&:instructions), (PLAN_INSTRUCTIONS if plan?), summary_instructions ].compact.join("\n\n")
   end
 
   # The user's own instructions from Settings → Preferences, sent with every chat of theirs.

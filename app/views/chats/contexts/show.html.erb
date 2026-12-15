@@ -1,0 +1,52 @@
+<%= turbo_frame_tag "context_breakdown" do %>
+  <% breakdown = @breakdown %>
+  <% window, used = breakdown.window, breakdown.used %>
+  <div class="space-y-3">
+    <div>
+      <div class="flex items-baseline justify-between gap-3">
+        <span class="text-sm font-medium"><%= window ? "#{breakdown.percent(used).round}% used" : "#{compact_tokens(used)} tokens used" %></span>
+        <span class="text-xs text-neutral-500"><%= compact_tokens(used) %><% if window %> / <%= compact_tokens(window) %><% end %></span>
+      </div>
+      <% if window %>
+        <div class="mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700" aria-hidden="true">
+          <% breakdown.parts.each do |part| %>
+            <span class="<%= part.color %>" style="width: <%= breakdown.percent(part.tokens) %>%"></span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <table class="w-full text-xs">
+      <tbody>
+        <% breakdown.parts.each do |part| %>
+          <tr>
+            <td class="py-0.5"><span class="mr-2 inline-block size-2.5 rounded-sm align-middle <%= part.color %>"></span><%= part.label %></td>
+            <td class="py-0.5 text-right text-neutral-500 tabular-nums"><%= compact_tokens(part.tokens) %></td>
+            <td class="w-14 py-0.5 text-right tabular-nums"><%= breakdown.percent(part.tokens)&.then { |p| "#{p}%" } || "—" %></td>
+          </tr>
+        <% end %>
+        <% if breakdown.summarize_buffer %>
+          <tr>
+            <td class="py-0.5"><span class="mr-2 inline-block size-2.5 rounded-sm bg-neutral-300 align-middle dark:bg-neutral-500"></span>Summary buffer</td>
+            <td class="py-0.5 text-right text-neutral-500 tabular-nums"><%= compact_tokens(breakdown.summarize_buffer) %></td>
+            <td class="py-0.5 text-right tabular-nums"><%= breakdown.percent(breakdown.summarize_buffer) %>%</td>
+          </tr>
+        <% end %>
+        <% if breakdown.free %>
+          <tr>
+            <td class="py-0.5"><span class="mr-2 inline-block size-2.5 rounded-sm bg-neutral-200 align-middle dark:bg-neutral-700"></span>Free space</td>
+            <td class="py-0.5 text-right text-neutral-500 tabular-nums"><%= compact_tokens(breakdown.free) %></td>
+            <td class="py-0.5 text-right tabular-nums"><%= breakdown.percent(breakdown.free) %>%</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <p class="text-xs text-neutral-500">
+      <% if breakdown.summarize_buffer %>Older messages are summarized at <%= (breakdown.chat.summarize_at * 100).round %>%.<% end %>
+      <%= breakdown.measured? ? "The total is the model's own count from the last request; parts are estimated." : "Estimated: the model hasn't replied in this chat yet." %>
+      <% if breakdown.tools_error %><br>Tools couldn't be counted: <%= breakdown.tools_error %><% end %>
+      <% unless window %><br>This model's window size is unknown.<% end %>
+    </p>
+  </div>
+<% end %>
