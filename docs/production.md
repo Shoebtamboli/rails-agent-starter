@@ -39,6 +39,7 @@ All are optional.
 
 Accounts use Rails 8's authentication generator, with no extra gems. Every chat, connector and key lookup goes through `Current.user`, so users can't see or act on each other's data.
 
+- **Visitors** can see the new-chat page, including the names of the models you offer, but sending a message opens a sign-in window. To keep the app private, remove `allow_unauthenticated_access` from `ChatsController`.
 - **Sign-ups** are open except in production. Set `ALLOW_SIGNUPS=true` to open them there, or create users yourself:
 
   ```bash

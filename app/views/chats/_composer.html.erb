@@ -1,6 +1,6 @@
 <%# locals: (chat:, url:, starter_prompts: [], model_options: grouped_model_options(chat.model_key)) %>
 <%= form_with url:, id: "composer", multipart: true,
-    data: { controller: "composer speech", action: "turbo:submit-end->composer#reset" } do %>
+    data: { controller: "composer speech", action: class_names("turbo:submit-end->composer#reset", "submit->auth-modal#open:prevent" => !chat.user) } do %>
   <%= hidden_field_tag "skill_names[]", "", id: nil %>
   <%= hidden_field_tag "connector_ids[]", "", id: nil %>
 
@@ -33,7 +33,7 @@
 
       <%= render "chats/composer_menu", id: "connectors_menu", label: "Connectors", field: "connector_ids[]",
             options: connector_options(chat.user),
-            selected: selected_connectors(chat), empty: "No connectors yet.", manage: connectors_path %>
+            selected: selected_connectors(chat), empty: chat.user ? "No connectors yet." : "Sign in to use connectors.", manage: connectors_path %>
 
       <%= hidden_field_tag :web_search, "0", id: nil %>
       <label data-composer-target="webSearch" hidden title="Let the model search the web"
@@ -71,7 +71,7 @@
           <%= select_tag :model, model_options, aria: { label: "Model" },
                 data: { composer_target: "model", action: "composer#updateToggles" },
                 class: "max-w-44 truncate rounded-lg border-0 bg-transparent py-1 pr-7 pl-2 text-xs text-neutral-600 hover:bg-neutral-100 focus:ring-2 focus:ring-neutral-300 dark:text-neutral-300 dark:hover:bg-neutral-800" %>
-        <% else %>
+        <% elsif chat.user %>
           <%= link_to "Connect a model", models_path, class: "px-2 text-xs underline" %>
         <% end %>
 

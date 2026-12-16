@@ -4,8 +4,17 @@ export default class extends Controller {
   static targets = ["input", "files", "chips", "chip", "model", "webSearch", "thinking", "menu", "badge", "option", "mode", "send"]
 
   connect() {
+    this.restoreDraft()
     this.resize()
     this.updateToggles()
+  }
+
+  // What a visitor typed before signing in (auth-modal controller).
+  restoreDraft() {
+    const draft = sessionStorage.getItem("draft")
+    if (!draft || this.inputTarget.value) return
+    this.inputTarget.value = draft
+    sessionStorage.removeItem("draft")
   }
 
   // Search and Think show only for models that support them (data-web-search / data-thinking on each option).

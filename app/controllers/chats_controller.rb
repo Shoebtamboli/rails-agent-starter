@@ -1,6 +1,8 @@
 class ChatsController < ApplicationController
   include ComposerParams
 
+  # Visitors can look at the new-chat page; sending opens the sign-in modal, and create needs an account.
+  allow_unauthenticated_access only: :new
   before_action :set_chat, only: %i[show update destroy]
   rate_limit to: Rails.configuration.x.llm[:messages_per_minute], within: 1.minute, by: -> { Current.user.id }, only: :create,
     with: -> { redirect_back_or_to root_path, alert: "You're sending messages too quickly. Wait a minute and try again." }
@@ -13,10 +15,10 @@ class ChatsController < ApplicationController
   end
 
   def new
-    @chat = Current.user.chats.new(mode: Current.user.default_mode || "auto")
-    @model_options = helpers.grouped_model_options(Current.user.default_model)
+    @chat = Chat.new(user: Current.user, mode: Current.user&.default_mode || "auto")
+    @model_options = helpers.grouped_model_options(Current.user&.default_model)
 
-    if @model_options.blank? && Rails.configuration.x.detect_local_models
+    if Current.user && @model_options.blank? && Rails.configuration.x.detect_local_models
       LlmEndpoint.sync_all(local_only: true)
       @model_options = helpers.grouped_model_options(Current.user.default_model)
     end

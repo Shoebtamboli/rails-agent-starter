@@ -7,6 +7,6 @@ export default class extends Controller {
   connect() {
     const hour = new Date().getHours()
     const part = hour < 5 ? "evening" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"
-    this.element.textContent = `Good ${part}, ${this.nameValue}`
+    this.element.textContent = `Good ${part}${this.nameValue && `, ${this.nameValue}`}`
   }
 }

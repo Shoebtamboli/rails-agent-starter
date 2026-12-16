@@ -3,7 +3,7 @@ module ChatsHelper
     allowed = Array(Rails.configuration.x.llm[:models])
     endpoints = LlmEndpoint.all.map(&:name)
     providers = RubyLLM::Provider.configured_providers(RubyLLM.config).map { |provider| provider.slug.to_s } |
-                Current.user.provider_keys.pluck(:provider)
+                (Current.user ? Current.user.provider_keys.pluck(:provider) : [])
 
     groups = RubyLLM.models.chat_models.all.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |model, grouped|
       value = "#{model.provider}:#{model.id}"
@@ -32,8 +32,10 @@ module ChatsHelper
     Skill.all.map { |skill| [ skill.slug, skill.name, skill.description ] }
   end
 
-  # The user's enabled connectors, then Google Drive once they've connected a Google account.
+  # None for visitors. Otherwise the user's enabled connectors, then Google Drive once they've connected a Google account.
   def connector_options(user)
+    return [] unless user
+
     options = user.connectors.enabled.order(:name).map { |connector| [ connector.id.to_s, connector.name, connector.url ] }
     user.google_account ? options + [ [ Chat::GOOGLE_DRIVE, "Google Drive", user.google_account.email ] ] : options
   end

@@ -1,9 +1,46 @@
 require "test_helper"
 
 class AuthenticationTest < ActionDispatch::IntegrationTest
-  test "signed-out visitors are sent to sign in" do
+  test "signed-out visitors are sent to sign in from every page but the new-chat page" do
+    [ chats_path, agents_path, scheduled_tasks_path, account_path ].each do |path|
+      get path
+      assert_redirected_to new_session_path
+    end
+  end
+
+  test "visitors see the chat page, where sending opens the sign-in modal" do
     get root_path
+
+    assert_response :success
+    assert_select "header a[href=?][data-action=?][data-turbo-prefetch=false]", new_session_path, "auth-modal#open:prevent", text: "Sign in"
+    assert_select "form#composer[data-action~=?]", "submit->auth-modal#open:prevent"
+    assert_select "dialog turbo-frame#auth"
+    assert_select "aside", count: 0
+
+    sign_in_as users(:one)
+    get root_path
+    assert_select "dialog", count: 0
+    assert_select "form#composer[data-action~=?]", "submit->auth-modal#open:prevent", count: 0
+  end
+
+  test "a visitor's message is refused, whatever the page does" do
+    assert_no_difference("Chat.count") { assert_no_enqueued_jobs { post chats_path, params: { content: "hi", model: "openai:test-model" } } }
     assert_redirected_to new_session_path
+  end
+
+  test "sign-in, sign-up and password reset load in the modal, with their errors" do
+    in_modal = { "Turbo-Frame" => "auth" }
+    [ new_session_path, new_registration_path, new_password_path ].each do |path|
+      get path, headers: in_modal
+      assert_select "turbo-frame#auth form"
+    end
+
+    post session_path, params: { email_address: "one@example.com", password: "wrong" }, headers: in_modal
+    get new_session_path, headers: in_modal
+    assert_select "turbo-frame#auth [role=alert]", "Try another email address or password."
+
+    get new_session_path
+    assert_select "turbo-frame", count: 0 # the full page works without the modal
   end
 
   test "signing up creates the account with the starter connectors and signs in" do

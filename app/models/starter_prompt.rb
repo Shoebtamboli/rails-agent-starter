@@ -1,7 +1,7 @@
 StarterPrompt = Data.define(:title, :feature, :prompt, :skills, :connector_ids, :mode, :attach) do
   def self.for(user)
     skill_slugs = Skill.all.map(&:slug)
-    connectors = user.connectors.enabled.pluck(:name, :id).to_h
+    connectors = user ? user.connectors.enabled.pluck(:name, :id).to_h : {} # visitors have none
 
     Array(Rails.configuration.x.starter[:prompts]).filter_map do |entry|
       entry = entry.to_h.symbolize_keys

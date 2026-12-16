@@ -1,7 +1,18 @@
 <%# locals: (title:) %>
-<div class="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-10">
-  <div class="w-full max-w-sm">
-    <h1 class="mb-6 text-center text-2xl font-semibold"><%= title %></h1>
+<% if turbo_frame_request? %>
+  <%# In the sign-in modal (chats/visitor_bar). The layout's notices aren't in a frame, so they show here. %>
+  <%= turbo_frame_tag "auth" do %>
+    <h2 class="mb-6 text-center text-2xl font-semibold"><%= title %></h2>
+    <% if (message = alert || notice) %>
+      <p role="alert" class="<%= class_names("mb-4 rounded-lg px-3 py-2 text-sm", alert ? "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300" : "bg-neutral-100 text-neutral-700 dark:bg-neutral-700 dark:text-neutral-200") %>"><%= message %></p>
+    <% end %>
     <%= yield %>
+  <% end %>
+<% else %>
+  <div class="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-10">
+    <div class="w-full max-w-sm">
+      <h1 class="mb-6 text-center text-2xl font-semibold"><%= title %></h1>
+      <%= yield %>
+    </div>
   </div>
-</div>
+<% end %>
