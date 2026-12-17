@@ -4,6 +4,9 @@ class User < ApplicationRecord
   has_secure_password
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
+  # The link in the confirmation email; changing the address voids it.
+  generates_token_for(:email_verification, expires_in: 1.day) { email_address }
+
   has_many :sessions, dependent: :destroy
   has_many :scheduled_tasks, dependent: :destroy
   has_many :chats, dependent: :destroy

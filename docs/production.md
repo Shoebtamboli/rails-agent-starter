@@ -9,7 +9,7 @@ It's a standard Rails 8 app: SQLite, Solid Queue for jobs, Solid Cable for live 
 1. **Credentials:** run `bin/rails credentials:edit` to create your own credentials and `config/master.key`. Keep the key out of git.
 2. **Server:** put your server, registry and domain in `config/deploy.yml`.
 3. **HTTPS:** turn on `config.assume_ssl` and `config.force_ssl` in `config/environments/production.rb`. They're off, as in a new Rails app; without them, sign-in cookies can travel unencrypted. Set `config.hosts` to your domain there too.
-4. **Email:** set `MAIL_FROM`, the mailer's `default_url_options` and SMTP, or password reset won't arrive.
+4. **Email:** set `MAIL_FROM`, the mailer's `default_url_options` and SMTP, or sign-up confirmation and password reset won't arrive.
 5. **Access:** decide on `ALLOW_SIGNUPS`, and review the [limits](#limits).
 6. **Jobs:** keep `SOLID_QUEUE_IN_PUMA` set, as `config/deploy.yml` does, or run `bin/jobs` separately. Without either, chats don't answer and scheduled tasks don't run.
 7. **Models:** after the first deploy, run `bin/rails ruby_llm:load_models`, and `bin/rails llm:sync_endpoints` if you have your own model servers.
@@ -28,6 +28,7 @@ All are optional.
 | `LLM_MONTHLY_BUDGET` | Monthly budget per user, in US dollars |
 | `OLLAMA_API_BASE`, `LM_STUDIO_API_BASE` | Where those servers are, if not on this machine |
 | `ALLOW_SIGNUPS` | `true` lets anyone create an account |
+| `VERIFY_EMAILS` | `false` lets new accounts sign in without confirming their email |
 | `ALLOW_PRIVATE_CONNECTORS` | `true` lets connectors reach private addresses |
 | `CODE_EXECUTION` | `true` or `false` switches code execution on or off |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Turn on [Google Drive](connectors.md#google-drive) |
@@ -46,6 +47,7 @@ Accounts use Rails 8's authentication generator, with no extra gems. Every chat,
   bin/rails runner 'User.create!(email_address: "you@example.com", password: "a long password").add_starter_connectors'
   ```
 
+- **Email confirmation:** in production, people who sign up must open a link sent to their address before they can sign in. Signing in before that sends a new link. Accounts you create yourself don't need it, and changing the address later isn't checked. It's off in development; start with `VERIFY_EMAILS=true` to try it, and copy the link from the log.
 - **Passwords** need at least 10 characters.
 - **Password reset** sends an email. In development nothing is sent; preview it at http://localhost:3000/rails/mailers/passwords_mailer/reset. In production, set `MAIL_FROM`, `config.action_mailer.default_url_options` and your SMTP settings.
 - **Settings → Account** changes the email or password and signs out other devices. Each of these, and deleting the account, needs the current password.

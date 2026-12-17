@@ -46,6 +46,11 @@ module Authentication
     end
   end
 
+  def request_email_verification(user)
+    EmailVerificationsMailer.verify(user).deliver_later
+    redirect_to new_session_path, notice: "Check your email for a link to confirm your address, then sign in."
+  end
+
   def terminate_session
     Current.session.destroy
     cookies.delete(:session_id)

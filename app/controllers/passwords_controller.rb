@@ -18,7 +18,8 @@ class PasswordsController < ApplicationController
   end
 
   def update
-    if @user.update(params.permit(:password, :password_confirmation))
+    # The reset link came by email, so it confirms the address too.
+    if @user.update(params.permit(:password, :password_confirmation).merge(email_verified: true))
       @user.sessions.destroy_all
       redirect_to new_session_path, notice: "Password has been reset."
     else

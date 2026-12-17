@@ -13,6 +13,9 @@ module RailsAgentStarter
     config.x.starter = config_for(:starter)
     config.x.connector_directory = config_for(:connector_directory)
     config.x.allow_signups = ENV.fetch("ALLOW_SIGNUPS") { Rails.env.production? ? "false" : "true" } == "true"
+
+    # New accounts confirm their email before they can sign in. Off outside production, where no email is sent.
+    config.x.verify_emails = ENV.fetch("VERIFY_EMAILS") { Rails.env.production?.to_s } == "true"
     config.x.detect_local_models = !Rails.env.test?
     config.x.allow_private_connectors = ENV.fetch("ALLOW_PRIVATE_CONNECTORS") { Rails.env.production? ? "false" : "true" } == "true"
 

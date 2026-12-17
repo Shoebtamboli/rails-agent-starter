@@ -1,0 +1,5 @@
+<p>
+  <%= link_to "Confirm your email", email_verification_url(@user.generate_token_for(:email_verification)) %> to finish creating your account.
+
+  This link will expire in 1 day. If you didn't sign up, ignore this email.
+</p>

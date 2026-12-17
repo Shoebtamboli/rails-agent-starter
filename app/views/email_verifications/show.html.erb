@@ -1,0 +1,6 @@
+<% content_for :title, "Confirm email" %>
+
+<%= render layout: "shared/auth_card", locals: { title: "Confirm your email" } do %>
+  <p class="mb-4 text-center text-sm text-neutral-500">Confirm that <%= @user.email_address %> is yours.</p>
+  <%= button_to "Confirm email", email_verification_path(params[:token]), method: :patch, class: "btn-primary w-full cursor-pointer py-2" %>
+<% end %>

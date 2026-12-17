@@ -9,11 +9,16 @@ class RegistrationsController < ApplicationController
 
   def create
     @user = User.new(params.expect(user: %i[email_address password password_confirmation]))
+    @user.email_verified = !Rails.configuration.x.verify_emails
 
     if @user.save
       @user.add_starter_connectors
-      start_new_session_for @user
-      redirect_to root_path
+      if @user.email_verified
+        start_new_session_for @user
+        redirect_to root_path
+      else
+        request_email_verification @user
+      end
     else
       render :new, status: :unprocessable_content
     end
